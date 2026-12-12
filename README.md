@@ -183,6 +183,7 @@ cd frontend && bun test && bun run typecheck    # 前端：以假 fetch 取代�
 | `session_probe.py` | 用真實 app 讀完一份教材，輸出筆記與題目及其依據 |
 | `prefetch_probe.py` | 預取開或關時，讀者實際要等多久 |
 | `vision_probe.py` | 模型能否從頁面截圖讀出符號 |
+| `slim_results.py` | 把 B70 的執行結果縮成只含數字的版本，再放進 `results/b70/` |
 | `b70_report.py` | 從 `eval_reading.py` 的結果計算 E1 指標（發布率、第一份導讀時間、保留率） |
 | `ollama_bench.py` | 同一個 Ollama 模型在 B70 與只用 CPU 時的解碼與長提示處理速度（E2） |
 | `offline_workload.py`、`offline_check.sh` | 網路隔離檢查（E6） |

@@ -2,7 +2,11 @@
 
 這裡放 [docs/eval-protocol.md](../../docs/eval-protocol.md)（tag `final-b70-protocol`）定義的各項測試的原始結果。測試在主辦方提供的伺服器上執行，使用一張 Intel Arc Pro B70 與 Ollama 0.40.21（Vulkan）。
 
-每次執行一個資料夾，裡面是測試寫出的原始檔案，以及執行完當下在伺服器上產生的 `SHA256SUMS`。用 `shasum -a 256 -c SHA256SUMS` 可以核對檔案沒有被改過。
+每次執行一個資料夾。伺服器上的原始檔案含有教材原文、提示詞與模型的完整輸出；放進 repo 前，`backend/scripts/slim_results.py` 只保留計算數字需要的欄位（狀態、時間、token 數、檢查計數），E6 另外拿掉 app 的資料目錄。
+
+- `SHA256SUMS`：repo 裡這些檔案的雜湊，用 `shasum -a 256 -c SHA256SUMS` 可以核對。
+- `SHA256SUMS.full`：執行完當下在伺服器上對完整檔案產生的雜湊。完整檔案由團隊保存，可以用它核對。
+- E2 的速度量測不含教材內容，資料夾維持原樣，只有伺服器產生的 `SHA256SUMS`。
 
 | 實驗 | 執行 | 結果 |
 |---|---|---|
