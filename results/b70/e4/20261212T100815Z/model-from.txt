@@ -1,0 +1,1 @@
+FROM /home/devcloud/.ollama/models/blobs/sha256-9c3e4853af40205c11b5d1000dfcf08e96454adfd872e48b934cd67d59ec3097

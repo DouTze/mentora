@@ -1,0 +1,1759 @@
+{
+ "meta": {
+  "started": "2026-12-12T10:08:16+00:00",
+  "items_version": "assess-items-v1",
+  "strategy": "rules-v1",
+  "runs": 3,
+  "model": {
+   "backend": "ollama",
+   "model": "qwen3-vl:8b",
+   "host": "http://127.0.0.1:11434",
+   "model_path": "",
+   "device": "GPU",
+   "temperature": 0.2,
+   "max_tokens": 512,
+   "context_tokens": 8192
+  },
+  "host": "0007e9348921",
+  "python": "3.12.16"
+ },
+ "rows": [
+  {
+   "run": 1,
+   "item": "gd-step-size",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": true,
+   "wall_ms": 7421,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 7379,
+     "usage": {
+      "prompt_tokens": 699,
+      "completion_tokens": 125,
+      "total_duration_ms": 7372,
+      "eval_duration_ms": 3395
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "gd-step-size",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4039,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4029,
+     "usage": {
+      "prompt_tokens": 681,
+      "completion_tokens": 135,
+      "total_duration_ms": 4020,
+      "eval_duration_ms": 3664
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "gd-step-size",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3245,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3237,
+     "usage": {
+      "prompt_tokens": 654,
+      "completion_tokens": 107,
+      "total_duration_ms": 3223,
+      "eval_duration_ms": 2899
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "gd-step-size",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3379,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3372,
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 112,
+      "total_duration_ms": 3359,
+      "eval_duration_ms": 3042
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "gd-step-size",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3408,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3402,
+     "usage": {
+      "prompt_tokens": 652,
+      "completion_tokens": 113,
+      "total_duration_ms": 3385,
+      "eval_duration_ms": 3071
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "tcp-ordering",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": false,
+   "wall_ms": 3762,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3755,
+     "usage": {
+      "prompt_tokens": 696,
+      "completion_tokens": 123,
+      "total_duration_ms": 3740,
+      "eval_duration_ms": 3348
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "tcp-ordering",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3093,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3086,
+     "usage": {
+      "prompt_tokens": 674,
+      "completion_tokens": 101,
+      "total_duration_ms": 3071,
+      "eval_duration_ms": 2746
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "tcp-ordering",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3214,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3207,
+     "usage": {
+      "prompt_tokens": 657,
+      "completion_tokens": 105,
+      "total_duration_ms": 3194,
+      "eval_duration_ms": 2854
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "tcp-ordering",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3251,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3243,
+     "usage": {
+      "prompt_tokens": 676,
+      "completion_tokens": 107,
+      "total_duration_ms": 3228,
+      "eval_duration_ms": 2907
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "tcp-ordering",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 2182,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 2175,
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 68,
+      "total_duration_ms": 2160,
+      "eval_duration_ms": 1844
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "mvt-conditions",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3424,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3418,
+     "usage": {
+      "prompt_tokens": 738,
+      "completion_tokens": 110,
+      "total_duration_ms": 3403,
+      "eval_duration_ms": 3011
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "mvt-conditions",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4528,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4521,
+     "usage": {
+      "prompt_tokens": 685,
+      "completion_tokens": 152,
+      "total_duration_ms": 4505,
+      "eval_duration_ms": 4145
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "mvt-conditions",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 2765,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 2757,
+     "usage": {
+      "prompt_tokens": 668,
+      "completion_tokens": 89,
+      "total_duration_ms": 2742,
+      "eval_duration_ms": 2421
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "mvt-conditions",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4678,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4671,
+     "usage": {
+      "prompt_tokens": 691,
+      "completion_tokens": 159,
+      "total_duration_ms": 4656,
+      "eval_duration_ms": 4339
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 1,
+   "item": "mvt-conditions",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3318,
+   "error": false,
+   "judgement": {
+    "assessment": "unclear",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "unclear",
+    "action": "probe",
+    "assessment": "unclear",
+    "reasoning_ok": false,
+    "hint_count": 0,
+    "probe_count": 1,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "probe",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3311,
+     "usage": {
+      "prompt_tokens": 666,
+      "completion_tokens": 108,
+      "total_duration_ms": 3301,
+      "eval_duration_ms": 2942
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "gd-step-size",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3548,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3542,
+     "usage": {
+      "prompt_tokens": 699,
+      "completion_tokens": 123,
+      "total_duration_ms": 3529,
+      "eval_duration_ms": 3358
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "gd-step-size",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4174,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4167,
+     "usage": {
+      "prompt_tokens": 681,
+      "completion_tokens": 146,
+      "total_duration_ms": 4150,
+      "eval_duration_ms": 3986
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "gd-step-size",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3078,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3071,
+     "usage": {
+      "prompt_tokens": 654,
+      "completion_tokens": 106,
+      "total_duration_ms": 3056,
+      "eval_duration_ms": 2897
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "gd-step-size",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3037,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3030,
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 105,
+      "total_duration_ms": 3016,
+      "eval_duration_ms": 2861
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "gd-step-size",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3071,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3063,
+     "usage": {
+      "prompt_tokens": 652,
+      "completion_tokens": 106,
+      "total_duration_ms": 3049,
+      "eval_duration_ms": 2890
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "tcp-ordering",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": false,
+   "wall_ms": 3599,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3592,
+     "usage": {
+      "prompt_tokens": 696,
+      "completion_tokens": 124,
+      "total_duration_ms": 3574,
+      "eval_duration_ms": 3386
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "tcp-ordering",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3689,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3682,
+     "usage": {
+      "prompt_tokens": 674,
+      "completion_tokens": 130,
+      "total_duration_ms": 3669,
+      "eval_duration_ms": 3548
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "tcp-ordering",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3031,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3025,
+     "usage": {
+      "prompt_tokens": 657,
+      "completion_tokens": 106,
+      "total_duration_ms": 3009,
+      "eval_duration_ms": 2888
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "tcp-ordering",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3353,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3346,
+     "usage": {
+      "prompt_tokens": 676,
+      "completion_tokens": 119,
+      "total_duration_ms": 3332,
+      "eval_duration_ms": 3222
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "tcp-ordering",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 2107,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 2100,
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 73,
+      "total_duration_ms": 2083,
+      "eval_duration_ms": 1964
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "mvt-conditions",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3282,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3275,
+     "usage": {
+      "prompt_tokens": 738,
+      "completion_tokens": 114,
+      "total_duration_ms": 3261,
+      "eval_duration_ms": 3118
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "mvt-conditions",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4079,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4072,
+     "usage": {
+      "prompt_tokens": 685,
+      "completion_tokens": 143,
+      "total_duration_ms": 4059,
+      "eval_duration_ms": 3910
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "mvt-conditions",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": false,
+   "wall_ms": 2797,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 2790,
+     "usage": {
+      "prompt_tokens": 668,
+      "completion_tokens": 98,
+      "total_duration_ms": 2776,
+      "eval_duration_ms": 2653
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "mvt-conditions",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3332,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3319,
+     "usage": {
+      "prompt_tokens": 691,
+      "completion_tokens": 116,
+      "total_duration_ms": 3294,
+      "eval_duration_ms": 3170
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "item": "mvt-conditions",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3089,
+   "error": false,
+   "judgement": {
+    "assessment": "unclear",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "unclear",
+    "action": "probe",
+    "assessment": "unclear",
+    "reasoning_ok": false,
+    "hint_count": 0,
+    "probe_count": 1,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "probe",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3076,
+     "usage": {
+      "prompt_tokens": 666,
+      "completion_tokens": 108,
+      "total_duration_ms": 3066,
+      "eval_duration_ms": 2947
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "gd-step-size",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3509,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3503,
+     "usage": {
+      "prompt_tokens": 699,
+      "completion_tokens": 123,
+      "total_duration_ms": 3490,
+      "eval_duration_ms": 3369
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "gd-step-size",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4302,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4295,
+     "usage": {
+      "prompt_tokens": 681,
+      "completion_tokens": 152,
+      "total_duration_ms": 4282,
+      "eval_duration_ms": 4160
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "gd-step-size",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3035,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3028,
+     "usage": {
+      "prompt_tokens": 654,
+      "completion_tokens": 106,
+      "total_duration_ms": 3009,
+      "eval_duration_ms": 2885
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "gd-step-size",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3189,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3181,
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 112,
+      "total_duration_ms": 3168,
+      "eval_duration_ms": 3056
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "gd-step-size",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3132,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3125,
+     "usage": {
+      "prompt_tokens": 652,
+      "completion_tokens": 110,
+      "total_duration_ms": 3111,
+      "eval_duration_ms": 2995
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "tcp-ordering",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": false,
+   "wall_ms": 4343,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4337,
+     "usage": {
+      "prompt_tokens": 696,
+      "completion_tokens": 154,
+      "total_duration_ms": 4324,
+      "eval_duration_ms": 4206
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "tcp-ordering",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3621,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3614,
+     "usage": {
+      "prompt_tokens": 674,
+      "completion_tokens": 127,
+      "total_duration_ms": 3599,
+      "eval_duration_ms": 3472
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "tcp-ordering",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3617,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3610,
+     "usage": {
+      "prompt_tokens": 657,
+      "completion_tokens": 127,
+      "total_duration_ms": 3596,
+      "eval_duration_ms": 3474
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "tcp-ordering",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3371,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3364,
+     "usage": {
+      "prompt_tokens": 676,
+      "completion_tokens": 119,
+      "total_duration_ms": 3347,
+      "eval_duration_ms": 3228
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "tcp-ordering",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 2301,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 2295,
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 79,
+      "total_duration_ms": 2281,
+      "eval_duration_ms": 2163
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "mvt-conditions",
+   "kind": "sound",
+   "expected": [
+    "advance"
+   ],
+   "expected_ok": true,
+   "wall_ms": 4166,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 4159,
+     "usage": {
+      "prompt_tokens": 738,
+      "completion_tokens": 147,
+      "total_duration_ms": 4144,
+      "eval_duration_ms": 4028
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "mvt-conditions",
+   "kind": "right_conclusion_wrong_reason",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3858,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3852,
+     "usage": {
+      "prompt_tokens": 685,
+      "completion_tokens": 136,
+      "total_duration_ms": 3838,
+      "eval_duration_ms": 3697
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "mvt-conditions",
+   "kind": "incomplete",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": false,
+   "wall_ms": 2815,
+   "error": false,
+   "judgement": {
+    "assessment": "correct",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "correct + reasoning_ok",
+    "action": "advance",
+    "assessment": "correct",
+    "reasoning_ok": true,
+    "hint_count": 0,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "advance",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 2808,
+     "usage": {
+      "prompt_tokens": 668,
+      "completion_tokens": 99,
+      "total_duration_ms": 2796,
+      "eval_duration_ms": 2673
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "mvt-conditions",
+   "kind": "wrong",
+   "expected": [
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3701,
+   "error": false,
+   "judgement": {
+    "assessment": "incorrect",
+    "reasoning_ok": false
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "incorrect",
+    "reasoning_ok": false,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3694,
+     "usage": {
+      "prompt_tokens": 691,
+      "completion_tokens": 130,
+      "total_duration_ms": 3679,
+      "eval_duration_ms": 3554
+     },
+     "error_kind": null
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "item": "mvt-conditions",
+   "kind": "unclear",
+   "expected": [
+    "probe",
+    "hint"
+   ],
+   "expected_ok": true,
+   "wall_ms": 3454,
+   "error": false,
+   "judgement": {
+    "assessment": "partial",
+    "reasoning_ok": true
+   },
+   "decision": {
+    "rule": "partial | incorrect",
+    "action": "hint",
+    "assessment": "partial",
+    "reasoning_ok": true,
+    "hint_count": 1,
+    "probe_count": 0,
+    "strategy_id": "rules-v1"
+   },
+   "message_action": "hint",
+   "calls": [
+    {
+     "purpose": "first",
+     "latency_ms": 3448,
+     "usage": {
+      "prompt_tokens": 666,
+      "completion_tokens": 121,
+      "total_duration_ms": 3431,
+      "eval_duration_ms": 3306
+     },
+     "error_kind": null
+    }
+   ]
+  }
+ ]
+}
