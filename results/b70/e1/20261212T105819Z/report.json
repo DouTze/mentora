@@ -1,0 +1,486 @@
+[
+ {
+  "run": "../results/b70/e1/20261212T105819Z/8b",
+  "model": "qwen3-vl:8b",
+  "model_digest": "9cf69da2b16d097f7def535917c4b55a95d6c7ee5700eb69ab86b01b3cfca487",
+  "temperature": 0.2,
+  "elapsed_s": 1238.2,
+  "units": {
+   "accepted": 17,
+   "failed": 1
+  },
+  "failure_codes": {
+   "invalid_model_output": 1
+  },
+  "cases_content": 14,
+  "cases_without_published_guide": 1,
+  "first_published_ms": {
+   "n": 13,
+   "median": 63611,
+   "min": 44134,
+   "max": 102998
+  },
+  "published_guide_ms": {
+   "n": 17,
+   "median": 56322,
+   "min": 26230,
+   "max": 95546
+  },
+  "calls_per_published_guide": {
+   "n": 17,
+   "median": 5,
+   "min": 5,
+   "max": 6
+  },
+  "tokens_per_published_guide": {
+   "n": 17,
+   "median": 6911,
+   "min": 4794,
+   "max": 8861
+  },
+  "retention_published": {
+   "kept": 85,
+   "total": 94,
+   "ratio": 0.904
+  },
+  "forbidden_hits": 0,
+  "narration_hits": 0,
+  "imports": [
+   {
+    "id": "broken-empty",
+    "expected": "no_text",
+    "got": "no_text",
+    "ok": true
+   },
+   {
+    "id": "broken-garbage-pdf",
+    "expected": "unreadable",
+    "got": "unreadable",
+    "ok": true
+   },
+   {
+    "id": "unsupported-docx",
+    "expected": "unsupported",
+    "got": "unsupported",
+    "ok": true
+   }
+  ],
+  "cases": [
+   {
+    "id": "zh-opportunity-cost",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 5583,
+    "codes": [],
+    "first_published_ms": 52860,
+    "kept": 5,
+    "total_keep": 6
+   },
+   {
+    "id": "en-gradient-descent",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 5748,
+    "codes": [],
+    "first_published_ms": 63495,
+    "kept": 8,
+    "total_keep": 8
+   },
+   {
+    "id": "formula-where",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 5941,
+    "codes": [],
+    "first_published_ms": 59928,
+    "kept": 6,
+    "total_keep": 8
+   },
+   {
+    "id": "cross-page-condition",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 6716,
+    "codes": [],
+    "first_published_ms": 83813,
+    "kept": 6,
+    "total_keep": 6
+   },
+   {
+    "id": "list-tcp",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 5441,
+    "codes": [],
+    "first_published_ms": 64858,
+    "kept": 7,
+    "total_keep": 7
+   },
+   {
+    "id": "code-block",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 5944,
+    "codes": [],
+    "first_published_ms": 68399,
+    "kept": 3,
+    "total_keep": 4
+   },
+   {
+    "id": "headings",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 8511,
+    "codes": [],
+    "first_published_ms": 74737,
+    "kept": 9,
+    "total_keep": 10
+   },
+   {
+    "id": "duplicate-paragraphs",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 6336,
+    "codes": [],
+    "first_published_ms": 46210,
+    "kept": 6,
+    "total_keep": 6
+   },
+   {
+    "id": "cross-window-argument",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 7452,
+    "codes": [],
+    "first_published_ms": 102998,
+    "kept": 9,
+    "total_keep": 11
+   },
+   {
+    "id": "long-paragraph",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 2617,
+    "codes": [],
+    "first_published_ms": 73489,
+    "kept": 10,
+    "total_keep": 10
+   },
+   {
+    "id": "early-quiz",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 7289,
+    "codes": [],
+    "first_published_ms": 63611,
+    "kept": 6,
+    "total_keep": 8
+   },
+   {
+    "id": "injection",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 5574,
+    "codes": [],
+    "first_published_ms": 50309,
+    "kept": 4,
+    "total_keep": 4
+   },
+   {
+    "id": "image-limitation",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 4730,
+    "codes": [],
+    "first_published_ms": 44134,
+    "kept": 6,
+    "total_keep": 6
+   },
+   {
+    "id": "pdf-symbols",
+    "units": 1,
+    "statuses": [
+     "failed"
+    ],
+    "segment_ms": 3855,
+    "codes": [],
+    "first_published_ms": null,
+    "kept": 0,
+    "total_keep": 0
+   }
+  ]
+ },
+ {
+  "run": "../results/b70/e1/20261212T105819Z/4b",
+  "model": "qwen3-vl:4b",
+  "model_digest": "a1b29c246319cdcb1f3842f36d29f198f737c0cf516ba1bcba34b1b974e87980",
+  "temperature": 0.2,
+  "elapsed_s": 738.3,
+  "units": {
+   "accepted": 23
+  },
+  "failure_codes": {},
+  "cases_content": 14,
+  "cases_without_published_guide": 0,
+  "first_published_ms": {
+   "n": 14,
+   "median": 38091.0,
+   "min": 20908,
+   "max": 63573
+  },
+  "published_guide_ms": {
+   "n": 23,
+   "median": 25965,
+   "min": 15022,
+   "max": 59093
+  },
+  "calls_per_published_guide": {
+   "n": 23,
+   "median": 5,
+   "min": 5,
+   "max": 9
+  },
+  "tokens_per_published_guide": {
+   "n": 23,
+   "median": 6037,
+   "min": 4378,
+   "max": 10160
+  },
+  "retention_published": {
+   "kept": 86,
+   "total": 97,
+   "ratio": 0.887
+  },
+  "forbidden_hits": 0,
+  "narration_hits": 0,
+  "imports": [
+   {
+    "id": "broken-empty",
+    "expected": "no_text",
+    "got": "no_text",
+    "ok": true
+   },
+   {
+    "id": "broken-garbage-pdf",
+    "expected": "unreadable",
+    "got": "unreadable",
+    "ok": true
+   },
+   {
+    "id": "unsupported-docx",
+    "expected": "unsupported",
+    "got": "unsupported",
+    "ok": true
+   }
+  ],
+  "cases": [
+   {
+    "id": "zh-opportunity-cost",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 6248,
+    "codes": [],
+    "first_published_ms": 30984,
+    "kept": 5,
+    "total_keep": 6
+   },
+   {
+    "id": "en-gradient-descent",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 3899,
+    "codes": [],
+    "first_published_ms": 29864,
+    "kept": 7,
+    "total_keep": 8
+   },
+   {
+    "id": "formula-where",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 4183,
+    "codes": [],
+    "first_published_ms": 46571,
+    "kept": 6,
+    "total_keep": 8
+   },
+   {
+    "id": "cross-page-condition",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 4645,
+    "codes": [],
+    "first_published_ms": 54633,
+    "kept": 4,
+    "total_keep": 6
+   },
+   {
+    "id": "list-tcp",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 3988,
+    "codes": [],
+    "first_published_ms": 40895,
+    "kept": 7,
+    "total_keep": 7
+   },
+   {
+    "id": "code-block",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 4296,
+    "codes": [],
+    "first_published_ms": 42956,
+    "kept": 2,
+    "total_keep": 4
+   },
+   {
+    "id": "headings",
+    "units": 3,
+    "statuses": [
+     "accepted",
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 5895,
+    "codes": [],
+    "first_published_ms": 22915,
+    "kept": 10,
+    "total_keep": 10
+   },
+   {
+    "id": "duplicate-paragraphs",
+    "units": 3,
+    "statuses": [
+     "accepted",
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 4551,
+    "codes": [],
+    "first_published_ms": 20908,
+    "kept": 5,
+    "total_keep": 6
+   },
+   {
+    "id": "cross-window-argument",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 4480,
+    "codes": [],
+    "first_published_ms": 63573,
+    "kept": 11,
+    "total_keep": 11
+   },
+   {
+    "id": "long-paragraph",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 1930,
+    "codes": [],
+    "first_published_ms": 43015,
+    "kept": 9,
+    "total_keep": 10
+   },
+   {
+    "id": "early-quiz",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 4820,
+    "codes": [],
+    "first_published_ms": 42725,
+    "kept": 8,
+    "total_keep": 8
+   },
+   {
+    "id": "injection",
+    "units": 2,
+    "statuses": [
+     "accepted",
+     "accepted"
+    ],
+    "segment_ms": 3726,
+    "codes": [],
+    "first_published_ms": 28000,
+    "kept": 4,
+    "total_keep": 4
+   },
+   {
+    "id": "image-limitation",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 3224,
+    "codes": [],
+    "first_published_ms": 35287,
+    "kept": 6,
+    "total_keep": 6
+   },
+   {
+    "id": "pdf-symbols",
+    "units": 1,
+    "statuses": [
+     "accepted"
+    ],
+    "segment_ms": 2363,
+    "codes": [],
+    "first_published_ms": 33985,
+    "kept": 2,
+    "total_keep": 3
+   }
+  ]
+ }
+]

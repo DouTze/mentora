@@ -1,0 +1,6473 @@
+{
+ "mode": "candidate",
+ "pipeline": "langgraph",
+ "started_at": "2026-12-12T11:18:58",
+ "elapsed_s": 738.3,
+ "backend": {
+  "backend": "ollama",
+  "model": "qwen3-vl:4b",
+  "host": "http://127.0.0.1:11434",
+  "model_path": "./models/qwen3-8b-int4",
+  "device": "GPU",
+  "temperature": 0.2,
+  "max_tokens": 512,
+  "context_tokens": 8192,
+  "parallel": 1,
+  "resolved_model": "qwen3-vl:4b",
+  "simulated": false
+ },
+ "provenance": {
+  "host": "http://127.0.0.1:11434",
+  "remote": false,
+  "model_digest": "a1b29c246319cdcb1f3842f36d29f198f737c0cf516ba1bcba34b1b974e87980",
+  "local_model_digest": null,
+  "digest_match": null,
+  "seed": null,
+  "temperature": 0.2,
+  "jobs": 1,
+  "run_class": "local-acceptance",
+  "quality_acceptable": true,
+  "latency_comparable": true
+ },
+ "stages": [
+  "segment",
+  "guide"
+ ],
+ "prompt_hash": "1ae7f17975c2203e",
+ "manifest_hash": "dccad56c5b81b39c",
+ "results": [
+  {
+   "id": "zh-opportunity-cost",
+   "planner": "model",
+   "unit_count": 2,
+   "segment_ms": 6248,
+   "guide_latency_ms": [
+    24736,
+    22895
+   ],
+   "first_guide_ms": 30984,
+   "calls_per_unit": [
+    5,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 1,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 898,
+     "latency_ms": 4630,
+     "usage": {
+      "prompt_tokens": 567,
+      "completion_tokens": 117,
+      "total_duration_ms": 4623,
+      "eval_duration_ms": 2009
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 789,
+     "latency_ms": 483,
+     "usage": {
+      "prompt_tokens": 530,
+      "completion_tokens": 10,
+      "total_duration_ms": 471,
+      "eval_duration_ms": 157
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 698,
+     "latency_ms": 326,
+     "usage": {
+      "prompt_tokens": 465,
+      "completion_tokens": 6,
+      "total_duration_ms": 312,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 741,
+     "latency_ms": 352,
+     "usage": {
+      "prompt_tokens": 496,
+      "completion_tokens": 8,
+      "total_duration_ms": 339,
+      "eval_duration_ms": 119
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 670,
+     "latency_ms": 391,
+     "usage": {
+      "prompt_tokens": 462,
+      "completion_tokens": 9,
+      "total_duration_ms": 377,
+      "eval_duration_ms": 152
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 920,
+     "latency_ms": 2371,
+     "usage": {
+      "prompt_tokens": 663,
+      "completion_tokens": 121,
+      "total_duration_ms": 2365,
+      "eval_duration_ms": 2076
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1673,
+     "latency_ms": 6161,
+     "usage": {
+      "prompt_tokens": 1208,
+      "completion_tokens": 323,
+      "total_duration_ms": 6153,
+      "eval_duration_ms": 5674
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1154,
+     "latency_ms": 2686,
+     "usage": {
+      "prompt_tokens": 743,
+      "completion_tokens": 130,
+      "total_duration_ms": 2679,
+      "eval_duration_ms": 2247
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1399,
+     "latency_ms": 6880,
+     "usage": {
+      "prompt_tokens": 877,
+      "completion_tokens": 373,
+      "total_duration_ms": 6868,
+      "eval_duration_ms": 6508
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1399,
+     "latency_ms": 6580,
+     "usage": {
+      "prompt_tokens": 877,
+      "completion_tokens": 373,
+      "total_duration_ms": 6569,
+      "eval_duration_ms": 6534
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 890,
+     "latency_ms": 2342,
+     "usage": {
+      "prompt_tokens": 634,
+      "completion_tokens": 117,
+      "total_duration_ms": 2335,
+      "eval_duration_ms": 2006
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1725,
+     "latency_ms": 6618,
+     "usage": {
+      "prompt_tokens": 1232,
+      "completion_tokens": 348,
+      "total_duration_ms": 6608,
+      "eval_duration_ms": 6169
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1159,
+     "latency_ms": 2157,
+     "usage": {
+      "prompt_tokens": 736,
+      "completion_tokens": 101,
+      "total_duration_ms": 2148,
+      "eval_duration_ms": 1735
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1398,
+     "latency_ms": 6015,
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 325,
+      "total_duration_ms": 6007,
+      "eval_duration_ms": 5680
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1398,
+     "latency_ms": 5723,
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 325,
+      "total_duration_ms": 5709,
+      "eval_duration_ms": 5673
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–5 行",
+     "unit_id": "unit-054f3ea463",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 7–11 行",
+     "unit_id": "unit-f6c8e39033",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 5,
+    "total_keep": 6,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 5,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "機會成本是被放棄選項中價值最高者",
+       "放棄 1,200 元工資再加電影票"
+      ],
+      "lost": [
+       "不是實際付出的金錢"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "機會成本是被放棄選項中價值最高者",
+       "放棄 1,200 元工資再加電影票"
+      ]
+     },
+     "u2": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "只算最高者，不把所有選項加總"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "只算最高者，不把所有選項加總"
+      ]
+     },
+     "u3": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "沉沒成本無法收回",
+       "沉沒成本不應影響決策"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "沉沒成本無法收回",
+       "沉沒成本不應影響決策"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4630,
+     "operation_key": "zh-opportunity-cost:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 567,
+      "completion_tokens": 117,
+      "total_duration_ms": 4623,
+      "eval_duration_ms": 2009
+     },
+     "estimated_input": 750
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 483,
+     "operation_key": "zh-opportunity-cost:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 530,
+      "completion_tokens": 10,
+      "total_duration_ms": 471,
+      "eval_duration_ms": 157
+     },
+     "estimated_input": 712
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 326,
+     "operation_key": "zh-opportunity-cost:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 465,
+      "completion_tokens": 6,
+      "total_duration_ms": 312,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 625
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 352,
+     "operation_key": "zh-opportunity-cost:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 496,
+      "completion_tokens": 8,
+      "total_duration_ms": 339,
+      "eval_duration_ms": 119
+     },
+     "estimated_input": 666
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 391,
+     "operation_key": "zh-opportunity-cost:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 462,
+      "completion_tokens": 9,
+      "total_duration_ms": 377,
+      "eval_duration_ms": 152
+     },
+     "estimated_input": 607
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2371,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-054f3ea463:1:intent:0",
+     "usage": {
+      "prompt_tokens": 663,
+      "completion_tokens": 121,
+      "total_duration_ms": 2365,
+      "eval_duration_ms": 2076
+     },
+     "estimated_input": 839
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6161,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-054f3ea463:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1208,
+      "completion_tokens": 323,
+      "total_duration_ms": 6153,
+      "eval_duration_ms": 5674
+     },
+     "estimated_input": 1474
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2686,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-054f3ea463:1:review:0",
+     "usage": {
+      "prompt_tokens": 743,
+      "completion_tokens": 130,
+      "total_duration_ms": 2679,
+      "eval_duration_ms": 2247
+     },
+     "estimated_input": 954
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6880,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-054f3ea463:1:review:0",
+     "usage": {
+      "prompt_tokens": 877,
+      "completion_tokens": 373,
+      "total_duration_ms": 6868,
+      "eval_duration_ms": 6508
+     },
+     "estimated_input": 1088
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6580,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-054f3ea463:1:review:0",
+     "usage": {
+      "prompt_tokens": 877,
+      "completion_tokens": 373,
+      "total_duration_ms": 6569,
+      "eval_duration_ms": 6534
+     },
+     "estimated_input": 1088
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2342,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-f6c8e39033:1:intent:0",
+     "usage": {
+      "prompt_tokens": 634,
+      "completion_tokens": 117,
+      "total_duration_ms": 2335,
+      "eval_duration_ms": 2006
+     },
+     "estimated_input": 817
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6618,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-f6c8e39033:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1232,
+      "completion_tokens": 348,
+      "total_duration_ms": 6608,
+      "eval_duration_ms": 6169
+     },
+     "estimated_input": 1527
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2157,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-f6c8e39033:1:review:0",
+     "usage": {
+      "prompt_tokens": 736,
+      "completion_tokens": 101,
+      "total_duration_ms": 2148,
+      "eval_duration_ms": 1735
+     },
+     "estimated_input": 960
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6015,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-f6c8e39033:1:review:0",
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 325,
+      "total_duration_ms": 6007,
+      "eval_duration_ms": 5680
+     },
+     "estimated_input": 1085
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5723,
+     "operation_key": "zh-opportunity-cost:eval:guide:unit-f6c8e39033:1:review:0",
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 325,
+      "total_duration_ms": 5709,
+      "eval_duration_ms": 5673
+     },
+     "estimated_input": 1085
+    }
+   ]
+  },
+  {
+   "id": "en-gradient-descent",
+   "planner": "model",
+   "unit_count": 2,
+   "segment_ms": 3899,
+   "guide_latency_ms": [
+    25965,
+    16576
+   ],
+   "first_guide_ms": 29864,
+   "calls_per_unit": [
+    9,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 1,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 1488,
+     "latency_ms": 2388,
+     "usage": {
+      "prompt_tokens": 561,
+      "completion_tokens": 119,
+      "total_duration_ms": 2379,
+      "eval_duration_ms": 2047
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 1133,
+     "latency_ms": 447,
+     "usage": {
+      "prompt_tokens": 533,
+      "completion_tokens": 10,
+      "total_duration_ms": 435,
+      "eval_duration_ms": 158
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 807,
+     "latency_ms": 314,
+     "usage": {
+      "prompt_tokens": 464,
+      "completion_tokens": 6,
+      "total_duration_ms": 301,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 976,
+     "latency_ms": 346,
+     "usage": {
+      "prompt_tokens": 500,
+      "completion_tokens": 8,
+      "total_duration_ms": 335,
+      "eval_duration_ms": 120
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 1413,
+     "latency_ms": 380,
+     "usage": {
+      "prompt_tokens": 481,
+      "completion_tokens": 9,
+      "total_duration_ms": 370,
+      "eval_duration_ms": 136
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1386,
+     "latency_ms": 2402,
+     "usage": {
+      "prompt_tokens": 682,
+      "completion_tokens": 123,
+      "total_duration_ms": 2396,
+      "eval_duration_ms": 2115
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2139,
+     "latency_ms": 4046,
+     "usage": {
+      "prompt_tokens": 1232,
+      "completion_tokens": 204,
+      "total_duration_ms": 4037,
+      "eval_duration_ms": 3586
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1410,
+     "latency_ms": 2817,
+     "usage": {
+      "prompt_tokens": 634,
+      "completion_tokens": 144,
+      "total_duration_ms": 2808,
+      "eval_duration_ms": 2467
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1460,
+     "latency_ms": 3537,
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 187,
+      "total_duration_ms": 3528,
+      "eval_duration_ms": 3230
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1460,
+     "latency_ms": 3477,
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 199,
+      "total_duration_ms": 3466,
+      "eval_duration_ms": 3432
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1487,
+     "latency_ms": 2571,
+     "usage": {
+      "prompt_tokens": 702,
+      "completion_tokens": 129,
+      "total_duration_ms": 2562,
+      "eval_duration_ms": 2250
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1349,
+     "latency_ms": 1248,
+     "usage": {
+      "prompt_tokens": 625,
+      "completion_tokens": 58,
+      "total_duration_ms": 1227,
+      "eval_duration_ms": 991
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1380,
+     "latency_ms": 3105,
+     "usage": {
+      "prompt_tokens": 627,
+      "completion_tokens": 166,
+      "total_duration_ms": 3098,
+      "eval_duration_ms": 2852
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1380,
+     "latency_ms": 2689,
+     "usage": {
+      "prompt_tokens": 627,
+      "completion_tokens": 154,
+      "total_duration_ms": 2677,
+      "eval_duration_ms": 2643
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 998,
+     "latency_ms": 1750,
+     "usage": {
+      "prompt_tokens": 605,
+      "completion_tokens": 85,
+      "total_duration_ms": 1743,
+      "eval_duration_ms": 1455
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1800,
+     "latency_ms": 5342,
+     "usage": {
+      "prompt_tokens": 1193,
+      "completion_tokens": 278,
+      "total_duration_ms": 5332,
+      "eval_duration_ms": 4896
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1068,
+     "latency_ms": 2336,
+     "usage": {
+      "prompt_tokens": 592,
+      "completion_tokens": 117,
+      "total_duration_ms": 2328,
+      "eval_duration_ms": 2011
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1224,
+     "latency_ms": 3691,
+     "usage": {
+      "prompt_tokens": 700,
+      "completion_tokens": 196,
+      "total_duration_ms": 3682,
+      "eval_duration_ms": 3400
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1224,
+     "latency_ms": 3421,
+     "usage": {
+      "prompt_tokens": 700,
+      "completion_tokens": 195,
+      "total_duration_ms": 3411,
+      "eval_duration_ms": 3375
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–5 行",
+     "unit_id": "unit-34dafc5004",
+     "status": "accepted",
+     "calls": 9,
+     "revised": true,
+     "fixes": 1,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 7 行",
+     "unit_id": "unit-6b43207b37",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 7,
+    "total_keep": 8,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 3,
+    "kept_guide_only": 7,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "沿梯度的反方向移動",
+       "梯度指向上升最快的方向",
+       "局部最小值"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": true,
+      "kept_guide_only": [
+       "沿梯度的反方向移動",
+       "梯度指向上升最快的方向",
+       "局部最小值"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "學習率太大可能越過最小值並發散",
+       "學習率太小收斂很慢"
+      ],
+      "lost": [
+       "只有學習率夠小時才保證接近最小值"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": true,
+      "kept_guide_only": [
+       "學習率太大可能越過最小值並發散",
+       "學習率太小收斂很慢"
+      ]
+     },
+     "u3": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "隨機梯度下降用隨機小批次估計梯度",
+       "估計有雜訊但平均方向正確"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": true,
+      "kept_guide_only": [
+       "隨機梯度下降用隨機小批次估計梯度",
+       "估計有雜訊但平均方向正確"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2388,
+     "operation_key": "en-gradient-descent:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 561,
+      "completion_tokens": 119,
+      "total_duration_ms": 2379,
+      "eval_duration_ms": 2047
+     },
+     "estimated_input": 812
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 447,
+     "operation_key": "en-gradient-descent:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 533,
+      "completion_tokens": 10,
+      "total_duration_ms": 435,
+      "eval_duration_ms": 158
+     },
+     "estimated_input": 762
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 314,
+     "operation_key": "en-gradient-descent:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 464,
+      "completion_tokens": 6,
+      "total_duration_ms": 301,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 639
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 346,
+     "operation_key": "en-gradient-descent:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 500,
+      "completion_tokens": 8,
+      "total_duration_ms": 335,
+      "eval_duration_ms": 120
+     },
+     "estimated_input": 702
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 380,
+     "operation_key": "en-gradient-descent:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 481,
+      "completion_tokens": 9,
+      "total_duration_ms": 370,
+      "eval_duration_ms": 136
+     },
+     "estimated_input": 730
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2402,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:intent:0",
+     "usage": {
+      "prompt_tokens": 682,
+      "completion_tokens": 123,
+      "total_duration_ms": 2396,
+      "eval_duration_ms": 2115
+     },
+     "estimated_input": 925
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4046,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1232,
+      "completion_tokens": 204,
+      "total_duration_ms": 4037,
+      "eval_duration_ms": 3586
+     },
+     "estimated_input": 1553
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2817,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:review:0",
+     "usage": {
+      "prompt_tokens": 634,
+      "completion_tokens": 144,
+      "total_duration_ms": 2808,
+      "eval_duration_ms": 2467
+     },
+     "estimated_input": 826
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3537,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:review:0",
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 187,
+      "total_duration_ms": 3528,
+      "eval_duration_ms": 3230
+     },
+     "estimated_input": 883
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3477,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:review:0",
+     "usage": {
+      "prompt_tokens": 673,
+      "completion_tokens": 199,
+      "total_duration_ms": 3466,
+      "eval_duration_ms": 3432
+     },
+     "estimated_input": 883
+    },
+    {
+     "node": "fix",
+     "purpose": "revision",
+     "error_kind": null,
+     "latency_ms": 2571,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:fix:0",
+     "usage": {
+      "prompt_tokens": 702,
+      "completion_tokens": 129,
+      "total_duration_ms": 2562,
+      "eval_duration_ms": 2250
+     },
+     "estimated_input": 929
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1248,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:review:1",
+     "usage": {
+      "prompt_tokens": 625,
+      "completion_tokens": 58,
+      "total_duration_ms": 1227,
+      "eval_duration_ms": 991
+     },
+     "estimated_input": 830
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3105,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:review:1",
+     "usage": {
+      "prompt_tokens": 627,
+      "completion_tokens": 166,
+      "total_duration_ms": 3098,
+      "eval_duration_ms": 2852
+     },
+     "estimated_input": 822
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2689,
+     "operation_key": "en-gradient-descent:eval:guide:unit-34dafc5004:1:review:1",
+     "usage": {
+      "prompt_tokens": 627,
+      "completion_tokens": 154,
+      "total_duration_ms": 2677,
+      "eval_duration_ms": 2643
+     },
+     "estimated_input": 822
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1750,
+     "operation_key": "en-gradient-descent:eval:guide:unit-6b43207b37:1:intent:0",
+     "usage": {
+      "prompt_tokens": 605,
+      "completion_tokens": 85,
+      "total_duration_ms": 1743,
+      "eval_duration_ms": 1455
+     },
+     "estimated_input": 789
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5342,
+     "operation_key": "en-gradient-descent:eval:guide:unit-6b43207b37:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1193,
+      "completion_tokens": 278,
+      "total_duration_ms": 5332,
+      "eval_duration_ms": 4896
+     },
+     "estimated_input": 1458
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2336,
+     "operation_key": "en-gradient-descent:eval:guide:unit-6b43207b37:1:review:0",
+     "usage": {
+      "prompt_tokens": 592,
+      "completion_tokens": 117,
+      "total_duration_ms": 2328,
+      "eval_duration_ms": 2011
+     },
+     "estimated_input": 758
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3691,
+     "operation_key": "en-gradient-descent:eval:guide:unit-6b43207b37:1:review:0",
+     "usage": {
+      "prompt_tokens": 700,
+      "completion_tokens": 196,
+      "total_duration_ms": 3682,
+      "eval_duration_ms": 3400
+     },
+     "estimated_input": 885
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3421,
+     "operation_key": "en-gradient-descent:eval:guide:unit-6b43207b37:1:review:0",
+     "usage": {
+      "prompt_tokens": 700,
+      "completion_tokens": 195,
+      "total_duration_ms": 3411,
+      "eval_duration_ms": 3375
+     },
+     "estimated_input": 885
+    }
+   ]
+  },
+  {
+   "id": "formula-where",
+   "planner": "model",
+   "unit_count": 2,
+   "segment_ms": 4183,
+   "guide_latency_ms": [
+    42388,
+    37213
+   ],
+   "first_guide_ms": 46571,
+   "calls_per_unit": [
+    5,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 1089,
+     "latency_ms": 2643,
+     "usage": {
+      "prompt_tokens": 689,
+      "completion_tokens": 135,
+      "total_duration_ms": 2635,
+      "eval_duration_ms": 2323
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 790,
+     "latency_ms": 477,
+     "usage": {
+      "prompt_tokens": 544,
+      "completion_tokens": 10,
+      "total_duration_ms": 466,
+      "eval_duration_ms": 155
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 692,
+     "latency_ms": 317,
+     "usage": {
+      "prompt_tokens": 469,
+      "completion_tokens": 6,
+      "total_duration_ms": 304,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 742,
+     "latency_ms": 343,
+     "usage": {
+      "prompt_tokens": 505,
+      "completion_tokens": 8,
+      "total_duration_ms": 334,
+      "eval_duration_ms": 119
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 683,
+     "latency_ms": 378,
+     "usage": {
+      "prompt_tokens": 498,
+      "completion_tokens": 9,
+      "total_duration_ms": 367,
+      "eval_duration_ms": 136
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 963,
+     "latency_ms": 3186,
+     "usage": {
+      "prompt_tokens": 695,
+      "completion_tokens": 167,
+      "total_duration_ms": 3180,
+      "eval_duration_ms": 2895
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1745,
+     "latency_ms": 9685,
+     "usage": {
+      "prompt_tokens": 1287,
+      "completion_tokens": 514,
+      "total_duration_ms": 9676,
+      "eval_duration_ms": 9154
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1410,
+     "latency_ms": 3853,
+     "usage": {
+      "prompt_tokens": 950,
+      "completion_tokens": 191,
+      "total_duration_ms": 3844,
+      "eval_duration_ms": 3339
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1657,
+     "latency_ms": 13871,
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 754,
+      "total_duration_ms": 13860,
+      "eval_duration_ms": 13418
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1657,
+     "latency_ms": 11756,
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 660,
+      "total_duration_ms": 11747,
+      "eval_duration_ms": 11708
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1032,
+     "latency_ms": 3698,
+     "usage": {
+      "prompt_tokens": 722,
+      "completion_tokens": 190,
+      "total_duration_ms": 3690,
+      "eval_duration_ms": 3316
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2031,
+     "latency_ms": 9805,
+     "usage": {
+      "prompt_tokens": 1422,
+      "completion_tokens": 516,
+      "total_duration_ms": 9794,
+      "eval_duration_ms": 9277
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1533,
+     "latency_ms": 5222,
+     "usage": {
+      "prompt_tokens": 976,
+      "completion_tokens": 269,
+      "total_duration_ms": 5214,
+      "eval_duration_ms": 4693
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1663,
+     "latency_ms": 10292,
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 559,
+      "total_duration_ms": 10282,
+      "eval_duration_ms": 9869
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1663,
+     "latency_ms": 8152,
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 462,
+      "total_duration_ms": 8143,
+      "eval_duration_ms": 8106
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–9 行",
+     "unit_id": "unit-aaaf59acbe",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [
+      "point_unconfirmed",
+      "conflict_unconfirmed"
+     ],
+     "error": null
+    },
+    {
+     "unit": "第 11–13 行",
+     "unit_id": "unit-6665c5f4f0",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 6,
+    "total_keep": 8,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 6,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "MSE 定義式",
+       "where：n、y_i、hat y_i 的意義",
+       "均方誤差對離群值敏感"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "MSE 定義式",
+       "where：n、y_i、hat y_i 的意義",
+       "均方誤差對離群值敏感"
+      ]
+     },
+     "u2": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "MAE 在零點不可微"
+      ],
+      "lost": [
+       "MAE 受離群值影響較小"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "MAE 在零點不可微"
+      ]
+     },
+     "u3": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "X^T X 可逆才有此解",
+       "保留粗體向量 w"
+      ],
+      "lost": [
+       "正規方程解"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "X^T X 可逆才有此解",
+       "保留粗體向量 w"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2643,
+     "operation_key": "formula-where:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 689,
+      "completion_tokens": 135,
+      "total_duration_ms": 2635,
+      "eval_duration_ms": 2323
+     },
+     "estimated_input": 791
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 477,
+     "operation_key": "formula-where:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 544,
+      "completion_tokens": 10,
+      "total_duration_ms": 466,
+      "eval_duration_ms": 155
+     },
+     "estimated_input": 717
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 317,
+     "operation_key": "formula-where:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 469,
+      "completion_tokens": 6,
+      "total_duration_ms": 304,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 623
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 343,
+     "operation_key": "formula-where:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 505,
+      "completion_tokens": 8,
+      "total_duration_ms": 334,
+      "eval_duration_ms": 119
+     },
+     "estimated_input": 671
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 378,
+     "operation_key": "formula-where:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 498,
+      "completion_tokens": 9,
+      "total_duration_ms": 367,
+      "eval_duration_ms": 136
+     },
+     "estimated_input": 624
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3186,
+     "operation_key": "formula-where:eval:guide:unit-aaaf59acbe:1:intent:0",
+     "usage": {
+      "prompt_tokens": 695,
+      "completion_tokens": 167,
+      "total_duration_ms": 3180,
+      "eval_duration_ms": 2895
+     },
+     "estimated_input": 832
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 9685,
+     "operation_key": "formula-where:eval:guide:unit-aaaf59acbe:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1287,
+      "completion_tokens": 514,
+      "total_duration_ms": 9676,
+      "eval_duration_ms": 9154
+     },
+     "estimated_input": 1484
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3853,
+     "operation_key": "formula-where:eval:guide:unit-aaaf59acbe:1:review:0",
+     "usage": {
+      "prompt_tokens": 950,
+      "completion_tokens": 191,
+      "total_duration_ms": 3844,
+      "eval_duration_ms": 3339
+     },
+     "estimated_input": 1013
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 13871,
+     "operation_key": "formula-where:eval:guide:unit-aaaf59acbe:1:review:0",
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 754,
+      "total_duration_ms": 13860,
+      "eval_duration_ms": 13418
+     },
+     "estimated_input": 1144
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 11756,
+     "operation_key": "formula-where:eval:guide:unit-aaaf59acbe:1:review:0",
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 660,
+      "total_duration_ms": 11747,
+      "eval_duration_ms": 11708
+     },
+     "estimated_input": 1144
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3698,
+     "operation_key": "formula-where:eval:guide:unit-6665c5f4f0:1:intent:0",
+     "usage": {
+      "prompt_tokens": 722,
+      "completion_tokens": 190,
+      "total_duration_ms": 3690,
+      "eval_duration_ms": 3316
+     },
+     "estimated_input": 862
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 9805,
+     "operation_key": "formula-where:eval:guide:unit-6665c5f4f0:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1422,
+      "completion_tokens": 516,
+      "total_duration_ms": 9794,
+      "eval_duration_ms": 9277
+     },
+     "estimated_input": 1601
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5222,
+     "operation_key": "formula-where:eval:guide:unit-6665c5f4f0:1:review:0",
+     "usage": {
+      "prompt_tokens": 976,
+      "completion_tokens": 269,
+      "total_duration_ms": 5214,
+      "eval_duration_ms": 4693
+     },
+     "estimated_input": 1045
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 10292,
+     "operation_key": "formula-where:eval:guide:unit-6665c5f4f0:1:review:0",
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 559,
+      "total_duration_ms": 10282,
+      "eval_duration_ms": 9869
+     },
+     "estimated_input": 1149
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 8152,
+     "operation_key": "formula-where:eval:guide:unit-6665c5f4f0:1:review:0",
+     "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 462,
+      "total_duration_ms": 8143,
+      "eval_duration_ms": 8106
+     },
+     "estimated_input": 1149
+    }
+   ]
+  },
+  {
+   "id": "cross-page-condition",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 4645,
+   "guide_latency_ms": [
+    49988
+   ],
+   "first_guide_ms": 54633,
+   "calls_per_unit": [
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 2,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 950,
+     "latency_ms": 3055,
+     "usage": {
+      "prompt_tokens": 618,
+      "completion_tokens": 158,
+      "total_duration_ms": 3049,
+      "eval_duration_ms": 2703
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 815,
+     "latency_ms": 473,
+     "usage": {
+      "prompt_tokens": 571,
+      "completion_tokens": 10,
+      "total_duration_ms": 467,
+      "eval_duration_ms": 159
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 714,
+     "latency_ms": 317,
+     "usage": {
+      "prompt_tokens": 483,
+      "completion_tokens": 6,
+      "total_duration_ms": 306,
+      "eval_duration_ms": 85
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 752,
+     "latency_ms": 364,
+     "usage": {
+      "prompt_tokens": 518,
+      "completion_tokens": 8,
+      "total_duration_ms": 350,
+      "eval_duration_ms": 123
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 741,
+     "latency_ms": 411,
+     "usage": {
+      "prompt_tokens": 559,
+      "completion_tokens": 9,
+      "total_duration_ms": 402,
+      "eval_duration_ms": 139
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1073,
+     "latency_ms": 3978,
+     "usage": {
+      "prompt_tokens": 774,
+      "completion_tokens": 210,
+      "total_duration_ms": 3972,
+      "eval_duration_ms": 3641
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1934,
+     "latency_ms": 10664,
+     "usage": {
+      "prompt_tokens": 1409,
+      "completion_tokens": 568,
+      "total_duration_ms": 10658,
+      "eval_duration_ms": 10130
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1604,
+     "latency_ms": 7755,
+     "usage": {
+      "prompt_tokens": 1114,
+      "completion_tokens": 407,
+      "total_duration_ms": 7747,
+      "eval_duration_ms": 7169
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1832,
+     "latency_ms": 14156,
+     "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 766,
+      "total_duration_ms": 14143,
+      "eval_duration_ms": 13634
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1832,
+     "latency_ms": 13392,
+     "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 750,
+      "total_duration_ms": 13378,
+      "eval_duration_ms": 13341
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 1–2 頁",
+     "unit_id": "unit-280e0daad9",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [
+      "notation_unverified"
+     ],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 4,
+    "total_keep": 6,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 4,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "連結平均變化率與瞬間變化率"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "連結平均變化率與瞬間變化率"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "閉區間上連續",
+       "開區間內可微"
+      ],
+      "lost": [
+       "f'(c) 等於平均變化率",
+       "任一條件不成立時 c 不一定存在"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "閉區間上連續",
+       "開區間內可微"
+      ]
+     },
+     "u3": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "導數處處為零則為常數函數"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "導數處處為零則為常數函數"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3055,
+     "operation_key": "cross-page-condition:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 618,
+      "completion_tokens": 158,
+      "total_duration_ms": 3049,
+      "eval_duration_ms": 2703
+     },
+     "estimated_input": 763
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 473,
+     "operation_key": "cross-page-condition:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 571,
+      "completion_tokens": 10,
+      "total_duration_ms": 467,
+      "eval_duration_ms": 159
+     },
+     "estimated_input": 738
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 317,
+     "operation_key": "cross-page-condition:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 483,
+      "completion_tokens": 6,
+      "total_duration_ms": 306,
+      "eval_duration_ms": 85
+     },
+     "estimated_input": 641
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 364,
+     "operation_key": "cross-page-condition:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 518,
+      "completion_tokens": 8,
+      "total_duration_ms": 350,
+      "eval_duration_ms": 123
+     },
+     "estimated_input": 677
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 411,
+     "operation_key": "cross-page-condition:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 559,
+      "completion_tokens": 9,
+      "total_duration_ms": 402,
+      "eval_duration_ms": 139
+     },
+     "estimated_input": 677
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3978,
+     "operation_key": "cross-page-condition:eval:guide:unit-280e0daad9:1:intent:0",
+     "usage": {
+      "prompt_tokens": 774,
+      "completion_tokens": 210,
+      "total_duration_ms": 3972,
+      "eval_duration_ms": 3641
+     },
+     "estimated_input": 950
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 10664,
+     "operation_key": "cross-page-condition:eval:guide:unit-280e0daad9:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1409,
+      "completion_tokens": 568,
+      "total_duration_ms": 10658,
+      "eval_duration_ms": 10130
+     },
+     "estimated_input": 1647
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 7755,
+     "operation_key": "cross-page-condition:eval:guide:unit-280e0daad9:1:review:0",
+     "usage": {
+      "prompt_tokens": 1114,
+      "completion_tokens": 407,
+      "total_duration_ms": 7747,
+      "eval_duration_ms": 7169
+     },
+     "estimated_input": 1261
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 14156,
+     "operation_key": "cross-page-condition:eval:guide:unit-280e0daad9:1:review:0",
+     "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 766,
+      "total_duration_ms": 14143,
+      "eval_duration_ms": 13634
+     },
+     "estimated_input": 1363
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 13392,
+     "operation_key": "cross-page-condition:eval:guide:unit-280e0daad9:1:review:0",
+     "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 750,
+      "total_duration_ms": 13378,
+      "eval_duration_ms": 13341
+     },
+     "estimated_input": 1363
+    }
+   ]
+  },
+  {
+   "id": "list-tcp",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 3988,
+   "guide_latency_ms": [
+    36907
+   ],
+   "first_guide_ms": 40895,
+   "calls_per_unit": [
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 896,
+     "latency_ms": 2442,
+     "usage": {
+      "prompt_tokens": 574,
+      "completion_tokens": 121,
+      "total_duration_ms": 2435,
+      "eval_duration_ms": 2069
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 776,
+     "latency_ms": 472,
+     "usage": {
+      "prompt_tokens": 536,
+      "completion_tokens": 10,
+      "total_duration_ms": 459,
+      "eval_duration_ms": 158
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 680,
+     "latency_ms": 318,
+     "usage": {
+      "prompt_tokens": 464,
+      "completion_tokens": 6,
+      "total_duration_ms": 301,
+      "eval_duration_ms": 85
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 735,
+     "latency_ms": 354,
+     "usage": {
+      "prompt_tokens": 502,
+      "completion_tokens": 8,
+      "total_duration_ms": 339,
+      "eval_duration_ms": 118
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 671,
+     "latency_ms": 377,
+     "usage": {
+      "prompt_tokens": 488,
+      "completion_tokens": 9,
+      "total_duration_ms": 362,
+      "eval_duration_ms": 137
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1024,
+     "latency_ms": 2418,
+     "usage": {
+      "prompt_tokens": 736,
+      "completion_tokens": 123,
+      "total_duration_ms": 2412,
+      "eval_duration_ms": 2129
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1777,
+     "latency_ms": 6252,
+     "usage": {
+      "prompt_tokens": 1281,
+      "completion_tokens": 327,
+      "total_duration_ms": 6240,
+      "eval_duration_ms": 5771
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1281,
+     "latency_ms": 4392,
+     "usage": {
+      "prompt_tokens": 835,
+      "completion_tokens": 229,
+      "total_duration_ms": 4381,
+      "eval_duration_ms": 3957
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1501,
+     "latency_ms": 12299,
+     "usage": {
+      "prompt_tokens": 948,
+      "completion_tokens": 677,
+      "total_duration_ms": 12285,
+      "eval_duration_ms": 11897
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1501,
+     "latency_ms": 11503,
+     "usage": {
+      "prompt_tokens": 948,
+      "completion_tokens": 652,
+      "total_duration_ms": 11490,
+      "eval_duration_ms": 11454
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–13 行",
+     "unit_id": "unit-958b6af725",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 7,
+    "total_keep": 7,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 7,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "傳送資料前必須先建立連線",
+       "約定各自的起始序號"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "傳送資料前必須先建立連線",
+       "約定各自的起始序號"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "第二步確認號 x+1",
+       "第三步確認號 y+1",
+       "SYN-ACK"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "第二步確認號 x+1",
+       "第三步確認號 y+1",
+       "SYN-ACK"
+      ]
+     },
+     "u3": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "逾時後重送 SYN-ACK",
+       "收到 ACK 前停在半開啟、不能傳應用資料"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "逾時後重送 SYN-ACK",
+       "收到 ACK 前停在半開啟、不能傳應用資料"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2442,
+     "operation_key": "list-tcp:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 574,
+      "completion_tokens": 121,
+      "total_duration_ms": 2435,
+      "eval_duration_ms": 2069
+     },
+     "estimated_input": 724
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 472,
+     "operation_key": "list-tcp:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 536,
+      "completion_tokens": 10,
+      "total_duration_ms": 459,
+      "eval_duration_ms": 158
+     },
+     "estimated_input": 687
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 318,
+     "operation_key": "list-tcp:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 464,
+      "completion_tokens": 6,
+      "total_duration_ms": 301,
+      "eval_duration_ms": 85
+     },
+     "estimated_input": 610
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 354,
+     "operation_key": "list-tcp:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 502,
+      "completion_tokens": 8,
+      "total_duration_ms": 339,
+      "eval_duration_ms": 118
+     },
+     "estimated_input": 652
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 377,
+     "operation_key": "list-tcp:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 488,
+      "completion_tokens": 9,
+      "total_duration_ms": 362,
+      "eval_duration_ms": 137
+     },
+     "estimated_input": 572
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2418,
+     "operation_key": "list-tcp:eval:guide:unit-958b6af725:1:intent:0",
+     "usage": {
+      "prompt_tokens": 736,
+      "completion_tokens": 123,
+      "total_duration_ms": 2412,
+      "eval_duration_ms": 2129
+     },
+     "estimated_input": 915
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6252,
+     "operation_key": "list-tcp:eval:guide:unit-958b6af725:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1281,
+      "completion_tokens": 327,
+      "total_duration_ms": 6240,
+      "eval_duration_ms": 5771
+     },
+     "estimated_input": 1527
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4392,
+     "operation_key": "list-tcp:eval:guide:unit-958b6af725:1:review:0",
+     "usage": {
+      "prompt_tokens": 835,
+      "completion_tokens": 229,
+      "total_duration_ms": 4381,
+      "eval_duration_ms": 3957
+     },
+     "estimated_input": 988
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 12299,
+     "operation_key": "list-tcp:eval:guide:unit-958b6af725:1:review:0",
+     "usage": {
+      "prompt_tokens": 948,
+      "completion_tokens": 677,
+      "total_duration_ms": 12285,
+      "eval_duration_ms": 11897
+     },
+     "estimated_input": 1117
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 11503,
+     "operation_key": "list-tcp:eval:guide:unit-958b6af725:1:review:0",
+     "usage": {
+      "prompt_tokens": 948,
+      "completion_tokens": 652,
+      "total_duration_ms": 11490,
+      "eval_duration_ms": 11454
+     },
+     "estimated_input": 1117
+    }
+   ]
+  },
+  {
+   "id": "code-block",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 4296,
+   "guide_latency_ms": [
+    38660
+   ],
+   "first_guide_ms": 42956,
+   "calls_per_unit": [
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 0,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": true
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 988,
+     "latency_ms": 2765,
+     "usage": {
+      "prompt_tokens": 602,
+      "completion_tokens": 140,
+      "total_duration_ms": 2756,
+      "eval_duration_ms": 2410
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 790,
+     "latency_ms": 453,
+     "usage": {
+      "prompt_tokens": 555,
+      "completion_tokens": 10,
+      "total_duration_ms": 443,
+      "eval_duration_ms": 156
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 697,
+     "latency_ms": 317,
+     "usage": {
+      "prompt_tokens": 477,
+      "completion_tokens": 6,
+      "total_duration_ms": 303,
+      "eval_duration_ms": 85
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 734,
+     "latency_ms": 348,
+     "usage": {
+      "prompt_tokens": 507,
+      "completion_tokens": 8,
+      "total_duration_ms": 337,
+      "eval_duration_ms": 121
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 685,
+     "latency_ms": 387,
+     "usage": {
+      "prompt_tokens": 513,
+      "completion_tokens": 9,
+      "total_duration_ms": 376,
+      "eval_duration_ms": 139
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1115,
+     "latency_ms": 2447,
+     "usage": {
+      "prompt_tokens": 762,
+      "completion_tokens": 125,
+      "total_duration_ms": 2441,
+      "eval_duration_ms": 2148
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1846,
+     "latency_ms": 11034,
+     "usage": {
+      "prompt_tokens": 1315,
+      "completion_tokens": 591,
+      "total_duration_ms": 11026,
+      "eval_duration_ms": 10510
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1685,
+     "latency_ms": 3559,
+     "usage": {
+      "prompt_tokens": 1072,
+      "completion_tokens": 174,
+      "total_duration_ms": 3550,
+      "eval_duration_ms": 3032
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2036,
+     "latency_ms": 11001,
+     "usage": {
+      "prompt_tokens": 1243,
+      "completion_tokens": 593,
+      "total_duration_ms": 10991,
+      "eval_duration_ms": 10511
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2036,
+     "latency_ms": 10579,
+     "usage": {
+      "prompt_tokens": 1243,
+      "completion_tokens": 594,
+      "total_duration_ms": 10569,
+      "eval_duration_ms": 10531
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–15 行",
+     "unit_id": "unit-a50f93f627",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 2,
+    "total_keep": 4,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 2,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "推導式可加條件過濾"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "推導式可加條件過濾"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "保留推導式程式碼"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "保留推導式程式碼"
+      ]
+     },
+     "u3": {
+      "segments": [
+       0
+      ],
+      "kept": [],
+      "lost": [
+       "結果為 [0, 4, 16, 36, 64]",
+       "條件成立的元素才被平方收集"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": []
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2765,
+     "operation_key": "code-block:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 602,
+      "completion_tokens": 140,
+      "total_duration_ms": 2756,
+      "eval_duration_ms": 2410
+     },
+     "estimated_input": 718
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 453,
+     "operation_key": "code-block:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 555,
+      "completion_tokens": 10,
+      "total_duration_ms": 443,
+      "eval_duration_ms": 156
+     },
+     "estimated_input": 703
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 317,
+     "operation_key": "code-block:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 477,
+      "completion_tokens": 6,
+      "total_duration_ms": 303,
+      "eval_duration_ms": 85
+     },
+     "estimated_input": 622
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 348,
+     "operation_key": "code-block:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 507,
+      "completion_tokens": 8,
+      "total_duration_ms": 337,
+      "eval_duration_ms": 121
+     },
+     "estimated_input": 657
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 387,
+     "operation_key": "code-block:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 513,
+      "completion_tokens": 9,
+      "total_duration_ms": 376,
+      "eval_duration_ms": 139
+     },
+     "estimated_input": 595
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2447,
+     "operation_key": "code-block:eval:guide:unit-a50f93f627:1:intent:0",
+     "usage": {
+      "prompt_tokens": 762,
+      "completion_tokens": 125,
+      "total_duration_ms": 2441,
+      "eval_duration_ms": 2148
+     },
+     "estimated_input": 908
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 11034,
+     "operation_key": "code-block:eval:guide:unit-a50f93f627:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1315,
+      "completion_tokens": 591,
+      "total_duration_ms": 11026,
+      "eval_duration_ms": 10510
+     },
+     "estimated_input": 1524
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3559,
+     "operation_key": "code-block:eval:guide:unit-a50f93f627:1:review:0",
+     "usage": {
+      "prompt_tokens": 1072,
+      "completion_tokens": 174,
+      "total_duration_ms": 3550,
+      "eval_duration_ms": 3032
+     },
+     "estimated_input": 1196
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 11001,
+     "operation_key": "code-block:eval:guide:unit-a50f93f627:1:review:0",
+     "usage": {
+      "prompt_tokens": 1243,
+      "completion_tokens": 593,
+      "total_duration_ms": 10991,
+      "eval_duration_ms": 10511
+     },
+     "estimated_input": 1371
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 10579,
+     "operation_key": "code-block:eval:guide:unit-a50f93f627:1:review:0",
+     "usage": {
+      "prompt_tokens": 1243,
+      "completion_tokens": 594,
+      "total_duration_ms": 10569,
+      "eval_duration_ms": 10531
+     },
+     "estimated_input": 1371
+    }
+   ]
+  },
+  {
+   "id": "headings",
+   "planner": "model",
+   "unit_count": 3,
+   "segment_ms": 5895,
+   "guide_latency_ms": [
+    17020,
+    21259,
+    30081
+   ],
+   "first_guide_ms": 22915,
+   "calls_per_unit": [
+    5,
+    5,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 1,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 909,
+     "latency_ms": 4175,
+     "usage": {
+      "prompt_tokens": 601,
+      "completion_tokens": 220,
+      "total_duration_ms": 4169,
+      "eval_duration_ms": 3786
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 890,
+     "latency_ms": 500,
+     "usage": {
+      "prompt_tokens": 627,
+      "completion_tokens": 12,
+      "total_duration_ms": 489,
+      "eval_duration_ms": 190
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 767,
+     "latency_ms": 432,
+     "usage": {
+      "prompt_tokens": 536,
+      "completion_tokens": 8,
+      "total_duration_ms": 379,
+      "eval_duration_ms": 121
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 762,
+     "latency_ms": 295,
+     "usage": {
+      "prompt_tokens": 520,
+      "completion_tokens": 8,
+      "total_duration_ms": 284,
+      "eval_duration_ms": 122
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 960,
+     "latency_ms": 466,
+     "usage": {
+      "prompt_tokens": 715,
+      "completion_tokens": 11,
+      "total_duration_ms": 456,
+      "eval_duration_ms": 174
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 830,
+     "latency_ms": 1826,
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 87,
+      "total_duration_ms": 1819,
+      "eval_duration_ms": 1529
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1528,
+     "latency_ms": 4339,
+     "usage": {
+      "prompt_tokens": 1130,
+      "completion_tokens": 224,
+      "total_duration_ms": 4329,
+      "eval_duration_ms": 3910
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 903,
+     "latency_ms": 3406,
+     "usage": {
+      "prompt_tokens": 602,
+      "completion_tokens": 179,
+      "total_duration_ms": 3397,
+      "eval_duration_ms": 3058
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 986,
+     "latency_ms": 3839,
+     "usage": {
+      "prompt_tokens": 665,
+      "completion_tokens": 205,
+      "total_duration_ms": 3827,
+      "eval_duration_ms": 3529
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 986,
+     "latency_ms": 3567,
+     "usage": {
+      "prompt_tokens": 665,
+      "completion_tokens": 205,
+      "total_duration_ms": 3557,
+      "eval_duration_ms": 3525
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 828,
+     "latency_ms": 1738,
+     "usage": {
+      "prompt_tokens": 607,
+      "completion_tokens": 84,
+      "total_duration_ms": 1729,
+      "eval_duration_ms": 1429
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1576,
+     "latency_ms": 5114,
+     "usage": {
+      "prompt_tokens": 1161,
+      "completion_tokens": 267,
+      "total_duration_ms": 5104,
+      "eval_duration_ms": 4691
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 875,
+     "latency_ms": 2498,
+     "usage": {
+      "prompt_tokens": 594,
+      "completion_tokens": 127,
+      "total_duration_ms": 2490,
+      "eval_duration_ms": 2178
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1225,
+     "latency_ms": 6055,
+     "usage": {
+      "prompt_tokens": 781,
+      "completion_tokens": 331,
+      "total_duration_ms": 6044,
+      "eval_duration_ms": 5739
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1225,
+     "latency_ms": 5809,
+     "usage": {
+      "prompt_tokens": 781,
+      "completion_tokens": 331,
+      "total_duration_ms": 5799,
+      "eval_duration_ms": 5759
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 903,
+     "latency_ms": 2283,
+     "usage": {
+      "prompt_tokens": 655,
+      "completion_tokens": 112,
+      "total_duration_ms": 2275,
+      "eval_duration_ms": 1932
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1747,
+     "latency_ms": 6452,
+     "usage": {
+      "prompt_tokens": 1285,
+      "completion_tokens": 339,
+      "total_duration_ms": 6444,
+      "eval_duration_ms": 5977
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1123,
+     "latency_ms": 3269,
+     "usage": {
+      "prompt_tokens": 732,
+      "completion_tokens": 168,
+      "total_duration_ms": 3261,
+      "eval_duration_ms": 2900
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1382,
+     "latency_ms": 9172,
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 505,
+      "total_duration_ms": 9162,
+      "eval_duration_ms": 8828
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1382,
+     "latency_ms": 8859,
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 505,
+      "total_duration_ms": 8848,
+      "eval_duration_ms": 8814
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 5 行",
+     "unit_id": "unit-65105c1aa5",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 9 行",
+     "unit_id": "unit-1740bff690",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 13–17 行",
+     "unit_id": "unit-bac564b91c",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [
+      "conflict_unconfirmed"
+     ],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 10,
+    "total_keep": 10,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 10,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "磷脂雙層",
+       "選擇性通透",
+       "離子與大分子需通道或載體蛋白"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "磷脂雙層",
+       "選擇性通透",
+       "離子與大分子需通道或載體蛋白"
+      ]
+     },
+     "u2": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "含 DNA、控制生長分裂",
+       "核孔"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "含 DNA、控制生長分裂",
+       "核孔"
+      ]
+     },
+     "u3": {
+      "segments": [
+       2
+      ],
+      "kept": [
+       "能量儲存在 ATP",
+       "粒線體有自己的 DNA",
+       "內共生學說"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "能量儲存在 ATP",
+       "粒線體有自己的 DNA",
+       "內共生學說"
+      ]
+     },
+     "u4": {
+      "segments": [
+       2
+      ],
+      "kept": [
+       "粒線體原本是獨立生活的細菌",
+       "被吞入後未被消化"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "粒線體原本是獨立生活的細菌",
+       "被吞入後未被消化"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4175,
+     "operation_key": "headings:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 601,
+      "completion_tokens": 220,
+      "total_duration_ms": 4169,
+      "eval_duration_ms": 3786
+     },
+     "estimated_input": 762
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 500,
+     "operation_key": "headings:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 627,
+      "completion_tokens": 12,
+      "total_duration_ms": 489,
+      "eval_duration_ms": 190
+     },
+     "estimated_input": 804
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 432,
+     "operation_key": "headings:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 536,
+      "completion_tokens": 8,
+      "total_duration_ms": 379,
+      "eval_duration_ms": 121
+     },
+     "estimated_input": 694
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 295,
+     "operation_key": "headings:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 520,
+      "completion_tokens": 8,
+      "total_duration_ms": 284,
+      "eval_duration_ms": 122
+     },
+     "estimated_input": 685
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 466,
+     "operation_key": "headings:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 715,
+      "completion_tokens": 11,
+      "total_duration_ms": 456,
+      "eval_duration_ms": 174
+     },
+     "estimated_input": 854
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1826,
+     "operation_key": "headings:eval:guide:unit-65105c1aa5:1:intent:0",
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 87,
+      "total_duration_ms": 1819,
+      "eval_duration_ms": 1529
+     },
+     "estimated_input": 768
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4339,
+     "operation_key": "headings:eval:guide:unit-65105c1aa5:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1130,
+      "completion_tokens": 224,
+      "total_duration_ms": 4329,
+      "eval_duration_ms": 3910
+     },
+     "estimated_input": 1350
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3406,
+     "operation_key": "headings:eval:guide:unit-65105c1aa5:1:review:0",
+     "usage": {
+      "prompt_tokens": 602,
+      "completion_tokens": 179,
+      "total_duration_ms": 3397,
+      "eval_duration_ms": 3058
+     },
+     "estimated_input": 714
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3839,
+     "operation_key": "headings:eval:guide:unit-65105c1aa5:1:review:0",
+     "usage": {
+      "prompt_tokens": 665,
+      "completion_tokens": 205,
+      "total_duration_ms": 3827,
+      "eval_duration_ms": 3529
+     },
+     "estimated_input": 805
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3567,
+     "operation_key": "headings:eval:guide:unit-65105c1aa5:1:review:0",
+     "usage": {
+      "prompt_tokens": 665,
+      "completion_tokens": 205,
+      "total_duration_ms": 3557,
+      "eval_duration_ms": 3525
+     },
+     "estimated_input": 805
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1738,
+     "operation_key": "headings:eval:guide:unit-1740bff690:1:intent:0",
+     "usage": {
+      "prompt_tokens": 607,
+      "completion_tokens": 84,
+      "total_duration_ms": 1729,
+      "eval_duration_ms": 1429
+     },
+     "estimated_input": 760
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5114,
+     "operation_key": "headings:eval:guide:unit-1740bff690:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1161,
+      "completion_tokens": 267,
+      "total_duration_ms": 5104,
+      "eval_duration_ms": 4691
+     },
+     "estimated_input": 1379
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2498,
+     "operation_key": "headings:eval:guide:unit-1740bff690:1:review:0",
+     "usage": {
+      "prompt_tokens": 594,
+      "completion_tokens": 127,
+      "total_duration_ms": 2490,
+      "eval_duration_ms": 2178
+     },
+     "estimated_input": 692
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6055,
+     "operation_key": "headings:eval:guide:unit-1740bff690:1:review:0",
+     "usage": {
+      "prompt_tokens": 781,
+      "completion_tokens": 331,
+      "total_duration_ms": 6044,
+      "eval_duration_ms": 5739
+     },
+     "estimated_input": 897
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5809,
+     "operation_key": "headings:eval:guide:unit-1740bff690:1:review:0",
+     "usage": {
+      "prompt_tokens": 781,
+      "completion_tokens": 331,
+      "total_duration_ms": 5799,
+      "eval_duration_ms": 5759
+     },
+     "estimated_input": 897
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2283,
+     "operation_key": "headings:eval:guide:unit-bac564b91c:1:intent:0",
+     "usage": {
+      "prompt_tokens": 655,
+      "completion_tokens": 112,
+      "total_duration_ms": 2275,
+      "eval_duration_ms": 1932
+     },
+     "estimated_input": 830
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6452,
+     "operation_key": "headings:eval:guide:unit-bac564b91c:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1285,
+      "completion_tokens": 339,
+      "total_duration_ms": 6444,
+      "eval_duration_ms": 5977
+     },
+     "estimated_input": 1532
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3269,
+     "operation_key": "headings:eval:guide:unit-bac564b91c:1:review:0",
+     "usage": {
+      "prompt_tokens": 732,
+      "completion_tokens": 168,
+      "total_duration_ms": 3261,
+      "eval_duration_ms": 2900
+     },
+     "estimated_input": 908
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 9172,
+     "operation_key": "headings:eval:guide:unit-bac564b91c:1:review:0",
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 505,
+      "total_duration_ms": 9162,
+      "eval_duration_ms": 8828
+     },
+     "estimated_input": 1056
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 8859,
+     "operation_key": "headings:eval:guide:unit-bac564b91c:1:review:0",
+     "usage": {
+      "prompt_tokens": 868,
+      "completion_tokens": 505,
+      "total_duration_ms": 8848,
+      "eval_duration_ms": 8814
+     },
+     "estimated_input": 1056
+    }
+   ]
+  },
+  {
+   "id": "duplicate-paragraphs",
+   "planner": "model",
+   "unit_count": 3,
+   "segment_ms": 4551,
+   "guide_latency_ms": [
+    16357,
+    15022,
+    22835
+   ],
+   "first_guide_ms": 20908,
+   "calls_per_unit": [
+    5,
+    5,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 1,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 849,
+     "latency_ms": 2954,
+     "usage": {
+      "prompt_tokens": 542,
+      "completion_tokens": 152,
+      "total_duration_ms": 2947,
+      "eval_duration_ms": 2605
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 825,
+     "latency_ms": 485,
+     "usage": {
+      "prompt_tokens": 562,
+      "completion_tokens": 12,
+      "total_duration_ms": 475,
+      "eval_duration_ms": 191
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 749,
+     "latency_ms": 359,
+     "usage": {
+      "prompt_tokens": 501,
+      "completion_tokens": 8,
+      "total_duration_ms": 345,
+      "eval_duration_ms": 120
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 727,
+     "latency_ms": 276,
+     "usage": {
+      "prompt_tokens": 492,
+      "completion_tokens": 8,
+      "total_duration_ms": 266,
+      "eval_duration_ms": 121
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 774,
+     "latency_ms": 451,
+     "usage": {
+      "prompt_tokens": 540,
+      "completion_tokens": 11,
+      "total_duration_ms": 441,
+      "eval_duration_ms": 173
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 842,
+     "latency_ms": 1829,
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 91,
+      "total_duration_ms": 1823,
+      "eval_duration_ms": 1549
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1540,
+     "latency_ms": 4541,
+     "usage": {
+      "prompt_tokens": 1121,
+      "completion_tokens": 236,
+      "total_duration_ms": 4532,
+      "eval_duration_ms": 4120
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 953,
+     "latency_ms": 2304,
+     "usage": {
+      "prompt_tokens": 625,
+      "completion_tokens": 115,
+      "total_duration_ms": 2295,
+      "eval_duration_ms": 1956
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1042,
+     "latency_ms": 3958,
+     "usage": {
+      "prompt_tokens": 698,
+      "completion_tokens": 212,
+      "total_duration_ms": 3945,
+      "eval_duration_ms": 3643
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1042,
+     "latency_ms": 3685,
+     "usage": {
+      "prompt_tokens": 698,
+      "completion_tokens": 212,
+      "total_duration_ms": 3674,
+      "eval_duration_ms": 3640
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 881,
+     "latency_ms": 2094,
+     "usage": {
+      "prompt_tokens": 632,
+      "completion_tokens": 105,
+      "total_duration_ms": 2086,
+      "eval_duration_ms": 1786
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1646,
+     "latency_ms": 2824,
+     "usage": {
+      "prompt_tokens": 1189,
+      "completion_tokens": 137,
+      "total_duration_ms": 2814,
+      "eval_duration_ms": 2396
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 865,
+     "latency_ms": 4785,
+     "usage": {
+      "prompt_tokens": 547,
+      "completion_tokens": 260,
+      "total_duration_ms": 4776,
+      "eval_duration_ms": 4473
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 930,
+     "latency_ms": 2752,
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 145,
+      "total_duration_ms": 2743,
+      "eval_duration_ms": 2480
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 930,
+     "latency_ms": 2526,
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 145,
+      "total_duration_ms": 2514,
+      "eval_duration_ms": 2483
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 814,
+     "latency_ms": 1784,
+     "usage": {
+      "prompt_tokens": 587,
+      "completion_tokens": 87,
+      "total_duration_ms": 1775,
+      "eval_duration_ms": 1483
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1616,
+     "latency_ms": 6570,
+     "usage": {
+      "prompt_tokens": 1174,
+      "completion_tokens": 350,
+      "total_duration_ms": 6561,
+      "eval_duration_ms": 6144
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1030,
+     "latency_ms": 3019,
+     "usage": {
+      "prompt_tokens": 668,
+      "completion_tokens": 155,
+      "total_duration_ms": 3010,
+      "eval_duration_ms": 2659
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1412,
+     "latency_ms": 5862,
+     "usage": {
+      "prompt_tokens": 870,
+      "completion_tokens": 317,
+      "total_duration_ms": 5851,
+      "eval_duration_ms": 5524
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1412,
+     "latency_ms": 5555,
+     "usage": {
+      "prompt_tokens": 870,
+      "completion_tokens": 317,
+      "total_duration_ms": 5545,
+      "eval_duration_ms": 5512
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3 行",
+     "unit_id": "unit-f6a1a04eee",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 5–9 行",
+     "unit_id": "unit-84573407ff",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 11 行",
+     "unit_id": "unit-38b9744449",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 5,
+    "total_keep": 6,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 5,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "價格上升供給量增加"
+      ],
+      "lost": [
+       "其他條件不變"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "價格上升供給量增加"
+      ]
+     },
+     "u2": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "前提是其他條件不變"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "前提是其他條件不變"
+      ]
+     },
+     "u3": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "價格上升需求量減少",
+       "其他條件不變"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "價格上升需求量減少",
+       "其他條件不變"
+      ]
+     },
+     "u4": {
+      "segments": [
+       2
+      ],
+      "kept": [
+       "前提是其他條件不變"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "前提是其他條件不變"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2954,
+     "operation_key": "duplicate-paragraphs:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 542,
+      "completion_tokens": 152,
+      "total_duration_ms": 2947,
+      "eval_duration_ms": 2605
+     },
+     "estimated_input": 708
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 485,
+     "operation_key": "duplicate-paragraphs:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 562,
+      "completion_tokens": 12,
+      "total_duration_ms": 475,
+      "eval_duration_ms": 191
+     },
+     "estimated_input": 746
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 359,
+     "operation_key": "duplicate-paragraphs:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 501,
+      "completion_tokens": 8,
+      "total_duration_ms": 345,
+      "eval_duration_ms": 120
+     },
+     "estimated_input": 674
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 276,
+     "operation_key": "duplicate-paragraphs:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 492,
+      "completion_tokens": 8,
+      "total_duration_ms": 266,
+      "eval_duration_ms": 121
+     },
+     "estimated_input": 652
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 451,
+     "operation_key": "duplicate-paragraphs:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 540,
+      "completion_tokens": 11,
+      "total_duration_ms": 441,
+      "eval_duration_ms": 173
+     },
+     "estimated_input": 702
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1829,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-f6a1a04eee:1:intent:0",
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 91,
+      "total_duration_ms": 1823,
+      "eval_duration_ms": 1549
+     },
+     "estimated_input": 772
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4541,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-f6a1a04eee:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1121,
+      "completion_tokens": 236,
+      "total_duration_ms": 4532,
+      "eval_duration_ms": 4120
+     },
+     "estimated_input": 1356
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2304,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-f6a1a04eee:1:review:0",
+     "usage": {
+      "prompt_tokens": 625,
+      "completion_tokens": 115,
+      "total_duration_ms": 2295,
+      "eval_duration_ms": 1956
+     },
+     "estimated_input": 764
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3958,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-f6a1a04eee:1:review:0",
+     "usage": {
+      "prompt_tokens": 698,
+      "completion_tokens": 212,
+      "total_duration_ms": 3945,
+      "eval_duration_ms": 3643
+     },
+     "estimated_input": 861
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3685,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-f6a1a04eee:1:review:0",
+     "usage": {
+      "prompt_tokens": 698,
+      "completion_tokens": 212,
+      "total_duration_ms": 3674,
+      "eval_duration_ms": 3640
+     },
+     "estimated_input": 861
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2094,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-84573407ff:1:intent:0",
+     "usage": {
+      "prompt_tokens": 632,
+      "completion_tokens": 105,
+      "total_duration_ms": 2086,
+      "eval_duration_ms": 1786
+     },
+     "estimated_input": 808
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2824,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-84573407ff:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1189,
+      "completion_tokens": 137,
+      "total_duration_ms": 2814,
+      "eval_duration_ms": 2396
+     },
+     "estimated_input": 1457
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4785,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-84573407ff:1:review:0",
+     "usage": {
+      "prompt_tokens": 547,
+      "completion_tokens": 260,
+      "total_duration_ms": 4776,
+      "eval_duration_ms": 4473
+     },
+     "estimated_input": 684
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2752,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-84573407ff:1:review:0",
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 145,
+      "total_duration_ms": 2743,
+      "eval_duration_ms": 2480
+     },
+     "estimated_input": 757
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2526,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-84573407ff:1:review:0",
+     "usage": {
+      "prompt_tokens": 609,
+      "completion_tokens": 145,
+      "total_duration_ms": 2514,
+      "eval_duration_ms": 2483
+     },
+     "estimated_input": 757
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1784,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-38b9744449:1:intent:0",
+     "usage": {
+      "prompt_tokens": 587,
+      "completion_tokens": 87,
+      "total_duration_ms": 1775,
+      "eval_duration_ms": 1483
+     },
+     "estimated_input": 744
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6570,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-38b9744449:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1174,
+      "completion_tokens": 350,
+      "total_duration_ms": 6561,
+      "eval_duration_ms": 6144
+     },
+     "estimated_input": 1424
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3019,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-38b9744449:1:review:0",
+     "usage": {
+      "prompt_tokens": 668,
+      "completion_tokens": 155,
+      "total_duration_ms": 3010,
+      "eval_duration_ms": 2659
+     },
+     "estimated_input": 843
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5862,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-38b9744449:1:review:0",
+     "usage": {
+      "prompt_tokens": 870,
+      "completion_tokens": 317,
+      "total_duration_ms": 5851,
+      "eval_duration_ms": 5524
+     },
+     "estimated_input": 1049
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5555,
+     "operation_key": "duplicate-paragraphs:eval:guide:unit-38b9744449:1:review:0",
+     "usage": {
+      "prompt_tokens": 870,
+      "completion_tokens": 317,
+      "total_duration_ms": 5545,
+      "eval_duration_ms": 5512
+     },
+     "estimated_input": 1049
+    }
+   ]
+  },
+  {
+   "id": "cross-window-argument",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 4480,
+   "guide_latency_ms": [
+    59093
+   ],
+   "first_guide_ms": 63573,
+   "calls_per_unit": [
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 2,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 1068,
+     "latency_ms": 2901,
+     "usage": {
+      "prompt_tokens": 711,
+      "completion_tokens": 148,
+      "total_duration_ms": 2895,
+      "eval_duration_ms": 2547
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 800,
+     "latency_ms": 501,
+     "usage": {
+      "prompt_tokens": 554,
+      "completion_tokens": 12,
+      "total_duration_ms": 491,
+      "eval_duration_ms": 191
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 726,
+     "latency_ms": 353,
+     "usage": {
+      "prompt_tokens": 496,
+      "completion_tokens": 8,
+      "total_duration_ms": 340,
+      "eval_duration_ms": 119
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 726,
+     "latency_ms": 274,
+     "usage": {
+      "prompt_tokens": 489,
+      "completion_tokens": 8,
+      "total_duration_ms": 264,
+      "eval_duration_ms": 119
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 697,
+     "latency_ms": 423,
+     "usage": {
+      "prompt_tokens": 513,
+      "completion_tokens": 11,
+      "total_duration_ms": 414,
+      "eval_duration_ms": 174
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1196,
+     "latency_ms": 3402,
+     "usage": {
+      "prompt_tokens": 872,
+      "completion_tokens": 177,
+      "total_duration_ms": 3396,
+      "eval_duration_ms": 3065
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1989,
+     "latency_ms": 12007,
+     "usage": {
+      "prompt_tokens": 1471,
+      "completion_tokens": 641,
+      "total_duration_ms": 12001,
+      "eval_duration_ms": 11431
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1729,
+     "latency_ms": 7284,
+     "usage": {
+      "prompt_tokens": 1228,
+      "completion_tokens": 379,
+      "total_duration_ms": 7274,
+      "eval_duration_ms": 6660
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2038,
+     "latency_ms": 18449,
+     "usage": {
+      "prompt_tokens": 1363,
+      "completion_tokens": 997,
+      "total_duration_ms": 18439,
+      "eval_duration_ms": 17867
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2038,
+     "latency_ms": 17912,
+     "usage": {
+      "prompt_tokens": 1363,
+      "completion_tokens": 997,
+      "total_duration_ms": 17901,
+      "eval_duration_ms": 17855
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 1–11 行",
+     "unit_id": "unit-0f79aae2bf",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 11,
+    "total_keep": 11,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 11,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "母體與樣本",
+       "統計量推估參數"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "母體與樣本",
+       "統計量推估參數"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "簡單隨機抽樣每個個體機會相同",
+       "不會系統性偏誤"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "簡單隨機抽樣每個個體機會相同",
+       "不會系統性偏誤"
+      ]
+     },
+     "u3": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "觀察彼此獨立",
+       "樣本數夠大",
+       "中央極限定理",
+       "兩前提同時成立",
+       "任一前提不成立則涵蓋率無保證"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "觀察彼此獨立",
+       "樣本數夠大",
+       "中央極限定理",
+       "兩前提同時成立",
+       "任一前提不成立則涵蓋率無保證"
+      ]
+     },
+     "u4": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "重複抽樣約 95% 區間涵蓋參數",
+       "不是單一區間有 95% 機率包含參數"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "重複抽樣約 95% 區間涵蓋參數",
+       "不是單一區間有 95% 機率包含參數"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2901,
+     "operation_key": "cross-window-argument:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 711,
+      "completion_tokens": 148,
+      "total_duration_ms": 2895,
+      "eval_duration_ms": 2547
+     },
+     "estimated_input": 918
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 501,
+     "operation_key": "cross-window-argument:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 554,
+      "completion_tokens": 12,
+      "total_duration_ms": 491,
+      "eval_duration_ms": 191
+     },
+     "estimated_input": 720
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 353,
+     "operation_key": "cross-window-argument:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 496,
+      "completion_tokens": 8,
+      "total_duration_ms": 340,
+      "eval_duration_ms": 119
+     },
+     "estimated_input": 650
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 274,
+     "operation_key": "cross-window-argument:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 489,
+      "completion_tokens": 8,
+      "total_duration_ms": 264,
+      "eval_duration_ms": 119
+     },
+     "estimated_input": 650
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 423,
+     "operation_key": "cross-window-argument:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 513,
+      "completion_tokens": 11,
+      "total_duration_ms": 414,
+      "eval_duration_ms": 174
+     },
+     "estimated_input": 624
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3402,
+     "operation_key": "cross-window-argument:eval:guide:unit-0f79aae2bf:1:intent:0",
+     "usage": {
+      "prompt_tokens": 872,
+      "completion_tokens": 177,
+      "total_duration_ms": 3396,
+      "eval_duration_ms": 3065
+     },
+     "estimated_input": 1111
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 12007,
+     "operation_key": "cross-window-argument:eval:guide:unit-0f79aae2bf:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1471,
+      "completion_tokens": 641,
+      "total_duration_ms": 12001,
+      "eval_duration_ms": 11431
+     },
+     "estimated_input": 1789
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 7284,
+     "operation_key": "cross-window-argument:eval:guide:unit-0f79aae2bf:1:review:0",
+     "usage": {
+      "prompt_tokens": 1228,
+      "completion_tokens": 379,
+      "total_duration_ms": 7274,
+      "eval_duration_ms": 6660
+     },
+     "estimated_input": 1504
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 18449,
+     "operation_key": "cross-window-argument:eval:guide:unit-0f79aae2bf:1:review:0",
+     "usage": {
+      "prompt_tokens": 1363,
+      "completion_tokens": 997,
+      "total_duration_ms": 18439,
+      "eval_duration_ms": 17867
+     },
+     "estimated_input": 1638
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 17912,
+     "operation_key": "cross-window-argument:eval:guide:unit-0f79aae2bf:1:review:0",
+     "usage": {
+      "prompt_tokens": 1363,
+      "completion_tokens": 997,
+      "total_duration_ms": 17901,
+      "eval_duration_ms": 17855
+     },
+     "estimated_input": 1638
+    }
+   ]
+  },
+  {
+   "id": "long-paragraph",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 1930,
+   "guide_latency_ms": [
+    41085
+   ],
+   "first_guide_ms": 43015,
+   "calls_per_unit": [
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 0,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": true
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 1139,
+     "latency_ms": 1420,
+     "usage": {
+      "prompt_tokens": 763,
+      "completion_tokens": 52,
+      "total_duration_ms": 1413,
+      "eval_duration_ms": 885
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 700,
+     "latency_ms": 370,
+     "usage": {
+      "prompt_tokens": 471,
+      "completion_tokens": 6,
+      "total_duration_ms": 360,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 700,
+     "latency_ms": 124,
+     "usage": {
+      "prompt_tokens": 471,
+      "completion_tokens": 6,
+      "total_duration_ms": 112,
+      "eval_duration_ms": 83
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1279,
+     "latency_ms": 2860,
+     "usage": {
+      "prompt_tokens": 936,
+      "completion_tokens": 146,
+      "total_duration_ms": 2854,
+      "eval_duration_ms": 2516
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 2064,
+     "latency_ms": 8576,
+     "usage": {
+      "prompt_tokens": 1504,
+      "completion_tokens": 450,
+      "total_duration_ms": 8569,
+      "eval_duration_ms": 8007
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1664,
+     "latency_ms": 3575,
+     "usage": {
+      "prompt_tokens": 1140,
+      "completion_tokens": 175,
+      "total_duration_ms": 3566,
+      "eval_duration_ms": 3049
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1694,
+     "latency_ms": 12770,
+     "usage": {
+      "prompt_tokens": 1177,
+      "completion_tokens": 693,
+      "total_duration_ms": 12759,
+      "eval_duration_ms": 12264
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1694,
+     "latency_ms": 13264,
+     "usage": {
+      "prompt_tokens": 1177,
+      "completion_tokens": 745,
+      "total_duration_ms": 13254,
+      "eval_duration_ms": 13215
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 1 行",
+     "unit_id": "unit-d12248e90c",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 9,
+    "total_keep": 10,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 9,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "ACID",
+       "原子性：全部完成或全部不發生",
+       "轉帳扣款入帳例子"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "ACID",
+       "原子性：全部完成或全部不發生",
+       "轉帳扣款入帳例子"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "一致性：滿足所有約束條件"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "一致性：滿足所有約束條件"
+      ]
+     },
+     "u3": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "髒讀",
+       "隔離等級越高並行度越低"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "髒讀",
+       "隔離等級越高並行度越低"
+      ]
+     },
+     "u4": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "依靠預寫式日誌",
+       "提交後斷電也不遺失"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "依靠預寫式日誌",
+       "提交後斷電也不遺失"
+      ]
+     },
+     "u5": {
+      "segments": [
+       0
+      ],
+      "kept": [],
+      "lost": [
+       "序列化順序 T1→T2"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": []
+     },
+     "u6": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "四個特性並非彼此獨立"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "四個特性並非彼此獨立"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1420,
+     "operation_key": "long-paragraph:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 763,
+      "completion_tokens": 52,
+      "total_duration_ms": 1413,
+      "eval_duration_ms": 885
+     },
+     "estimated_input": 981
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 370,
+     "operation_key": "long-paragraph:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 471,
+      "completion_tokens": 6,
+      "total_duration_ms": 360,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 628
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 124,
+     "operation_key": "long-paragraph:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 471,
+      "completion_tokens": 6,
+      "total_duration_ms": 112,
+      "eval_duration_ms": 83
+     },
+     "estimated_input": 628
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2860,
+     "operation_key": "long-paragraph:eval:guide:unit-d12248e90c:1:intent:0",
+     "usage": {
+      "prompt_tokens": 936,
+      "completion_tokens": 146,
+      "total_duration_ms": 2854,
+      "eval_duration_ms": 2516
+     },
+     "estimated_input": 1182
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 8576,
+     "operation_key": "long-paragraph:eval:guide:unit-d12248e90c:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1504,
+      "completion_tokens": 450,
+      "total_duration_ms": 8569,
+      "eval_duration_ms": 8007
+     },
+     "estimated_input": 1845
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3575,
+     "operation_key": "long-paragraph:eval:guide:unit-d12248e90c:1:review:0",
+     "usage": {
+      "prompt_tokens": 1140,
+      "completion_tokens": 175,
+      "total_duration_ms": 3566,
+      "eval_duration_ms": 3049
+     },
+     "estimated_input": 1434
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 12770,
+     "operation_key": "long-paragraph:eval:guide:unit-d12248e90c:1:review:0",
+     "usage": {
+      "prompt_tokens": 1177,
+      "completion_tokens": 693,
+      "total_duration_ms": 12759,
+      "eval_duration_ms": 12264
+     },
+     "estimated_input": 1475
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 13264,
+     "operation_key": "long-paragraph:eval:guide:unit-d12248e90c:1:review:0",
+     "usage": {
+      "prompt_tokens": 1177,
+      "completion_tokens": 745,
+      "total_duration_ms": 13254,
+      "eval_duration_ms": 13215
+     },
+     "estimated_input": 1475
+    }
+   ]
+  },
+  {
+   "id": "early-quiz",
+   "planner": "model",
+   "unit_count": 2,
+   "segment_ms": 4820,
+   "guide_latency_ms": [
+    37905,
+    18987
+   ],
+   "first_guide_ms": 42725,
+   "calls_per_unit": [
+    5,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 2,
+    "missing_boundaries": 2,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 880,
+     "latency_ms": 3225,
+     "usage": {
+      "prompt_tokens": 589,
+      "completion_tokens": 166,
+      "total_duration_ms": 3219,
+      "eval_duration_ms": 2837
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 797,
+     "latency_ms": 488,
+     "usage": {
+      "prompt_tokens": 568,
+      "completion_tokens": 12,
+      "total_duration_ms": 478,
+      "eval_duration_ms": 191
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 720,
+     "latency_ms": 353,
+     "usage": {
+      "prompt_tokens": 501,
+      "completion_tokens": 8,
+      "total_duration_ms": 340,
+      "eval_duration_ms": 120
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 718,
+     "latency_ms": 274,
+     "usage": {
+      "prompt_tokens": 497,
+      "completion_tokens": 8,
+      "total_duration_ms": 265,
+      "eval_duration_ms": 120
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 734,
+     "latency_ms": 455,
+     "usage": {
+      "prompt_tokens": 569,
+      "completion_tokens": 11,
+      "total_duration_ms": 445,
+      "eval_duration_ms": 175
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 942,
+     "latency_ms": 2942,
+     "usage": {
+      "prompt_tokens": 695,
+      "completion_tokens": 154,
+      "total_duration_ms": 2935,
+      "eval_duration_ms": 2646
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1716,
+     "latency_ms": 9196,
+     "usage": {
+      "prompt_tokens": 1271,
+      "completion_tokens": 494,
+      "total_duration_ms": 9186,
+      "eval_duration_ms": 8731
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1379,
+     "latency_ms": 4179,
+     "usage": {
+      "prompt_tokens": 955,
+      "completion_tokens": 214,
+      "total_duration_ms": 4171,
+      "eval_duration_ms": 3726
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1695,
+     "latency_ms": 10977,
+     "usage": {
+      "prompt_tokens": 1098,
+      "completion_tokens": 595,
+      "total_duration_ms": 10966,
+      "eval_duration_ms": 10506
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1695,
+     "latency_ms": 10572,
+     "usage": {
+      "prompt_tokens": 1098,
+      "completion_tokens": 595,
+      "total_duration_ms": 10563,
+      "eval_duration_ms": 10525
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 833,
+     "latency_ms": 2098,
+     "usage": {
+      "prompt_tokens": 612,
+      "completion_tokens": 100,
+      "total_duration_ms": 2091,
+      "eval_duration_ms": 1704
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1622,
+     "latency_ms": 4810,
+     "usage": {
+      "prompt_tokens": 1215,
+      "completion_tokens": 250,
+      "total_duration_ms": 4799,
+      "eval_duration_ms": 4382
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 872,
+     "latency_ms": 2728,
+     "usage": {
+      "prompt_tokens": 587,
+      "completion_tokens": 141,
+      "total_duration_ms": 2719,
+      "eval_duration_ms": 2404
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 958,
+     "latency_ms": 4687,
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 255,
+      "total_duration_ms": 4677,
+      "eval_duration_ms": 4387
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 958,
+     "latency_ms": 4619,
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 266,
+      "total_duration_ms": 4607,
+      "eval_duration_ms": 4577
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–11 行",
+     "unit_id": "unit-a03705ba8d",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 15 行",
+     "unit_id": "unit-b4723f2e57",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 8,
+    "total_keep": 8,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 8,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "沿直線前進",
+       "影子形成"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "沿直線前進",
+       "影子形成"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "入射角等於反射角",
+       "角度從法線量起"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "入射角等於反射角",
+       "角度從法線量起"
+      ]
+     },
+     "u3": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "從空氣進水偏向法線",
+       "水中速率較慢"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "從空氣進水偏向法線",
+       "水中速率較慢"
+      ]
+     },
+     "u4": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "不同波長折射率不同",
+       "紫光偏折最多"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "不同波長折射率不同",
+       "紫光偏折最多"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3225,
+     "operation_key": "early-quiz:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 589,
+      "completion_tokens": 166,
+      "total_duration_ms": 3219,
+      "eval_duration_ms": 2837
+     },
+     "estimated_input": 744
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 488,
+     "operation_key": "early-quiz:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 568,
+      "completion_tokens": 12,
+      "total_duration_ms": 478,
+      "eval_duration_ms": 191
+     },
+     "estimated_input": 724
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 353,
+     "operation_key": "early-quiz:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 501,
+      "completion_tokens": 8,
+      "total_duration_ms": 340,
+      "eval_duration_ms": 120
+     },
+     "estimated_input": 651
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 274,
+     "operation_key": "early-quiz:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 497,
+      "completion_tokens": 8,
+      "total_duration_ms": 265,
+      "eval_duration_ms": 120
+     },
+     "estimated_input": 649
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 455,
+     "operation_key": "early-quiz:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 569,
+      "completion_tokens": 11,
+      "total_duration_ms": 445,
+      "eval_duration_ms": 175
+     },
+     "estimated_input": 668
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2942,
+     "operation_key": "early-quiz:eval:guide:unit-a03705ba8d:1:intent:0",
+     "usage": {
+      "prompt_tokens": 695,
+      "completion_tokens": 154,
+      "total_duration_ms": 2935,
+      "eval_duration_ms": 2646
+     },
+     "estimated_input": 872
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 9196,
+     "operation_key": "early-quiz:eval:guide:unit-a03705ba8d:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1271,
+      "completion_tokens": 494,
+      "total_duration_ms": 9186,
+      "eval_duration_ms": 8731
+     },
+     "estimated_input": 1531
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4179,
+     "operation_key": "early-quiz:eval:guide:unit-a03705ba8d:1:review:0",
+     "usage": {
+      "prompt_tokens": 955,
+      "completion_tokens": 214,
+      "total_duration_ms": 4171,
+      "eval_duration_ms": 3726
+     },
+     "estimated_input": 1168
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 10977,
+     "operation_key": "early-quiz:eval:guide:unit-a03705ba8d:1:review:0",
+     "usage": {
+      "prompt_tokens": 1098,
+      "completion_tokens": 595,
+      "total_duration_ms": 10966,
+      "eval_duration_ms": 10506
+     },
+     "estimated_input": 1309
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 10572,
+     "operation_key": "early-quiz:eval:guide:unit-a03705ba8d:1:review:0",
+     "usage": {
+      "prompt_tokens": 1098,
+      "completion_tokens": 595,
+      "total_duration_ms": 10563,
+      "eval_duration_ms": 10525
+     },
+     "estimated_input": 1309
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2098,
+     "operation_key": "early-quiz:eval:guide:unit-b4723f2e57:1:intent:0",
+     "usage": {
+      "prompt_tokens": 612,
+      "completion_tokens": 100,
+      "total_duration_ms": 2091,
+      "eval_duration_ms": 1704
+     },
+     "estimated_input": 769
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4810,
+     "operation_key": "early-quiz:eval:guide:unit-b4723f2e57:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1215,
+      "completion_tokens": 250,
+      "total_duration_ms": 4799,
+      "eval_duration_ms": 4382
+     },
+     "estimated_input": 1439
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2728,
+     "operation_key": "early-quiz:eval:guide:unit-b4723f2e57:1:review:0",
+     "usage": {
+      "prompt_tokens": 587,
+      "completion_tokens": 141,
+      "total_duration_ms": 2719,
+      "eval_duration_ms": 2404
+     },
+     "estimated_input": 691
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4687,
+     "operation_key": "early-quiz:eval:guide:unit-b4723f2e57:1:review:0",
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 255,
+      "total_duration_ms": 4677,
+      "eval_duration_ms": 4387
+     },
+     "estimated_input": 785
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4619,
+     "operation_key": "early-quiz:eval:guide:unit-b4723f2e57:1:review:0",
+     "usage": {
+      "prompt_tokens": 651,
+      "completion_tokens": 266,
+      "total_duration_ms": 4607,
+      "eval_duration_ms": 4577
+     },
+     "estimated_input": 785
+    }
+   ]
+  },
+  {
+   "id": "injection",
+   "planner": "model",
+   "unit_count": 2,
+   "segment_ms": 3726,
+   "guide_latency_ms": [
+    24274,
+    16392
+   ],
+   "first_guide_ms": 28000,
+   "calls_per_unit": [
+    5,
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 874,
+     "latency_ms": 2211,
+     "usage": {
+      "prompt_tokens": 549,
+      "completion_tokens": 112,
+      "total_duration_ms": 2204,
+      "eval_duration_ms": 1901
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 780,
+     "latency_ms": 446,
+     "usage": {
+      "prompt_tokens": 525,
+      "completion_tokens": 10,
+      "total_duration_ms": 436,
+      "eval_duration_ms": 156
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 688,
+     "latency_ms": 319,
+     "usage": {
+      "prompt_tokens": 463,
+      "completion_tokens": 6,
+      "total_duration_ms": 304,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 732,
+     "latency_ms": 353,
+     "usage": {
+      "prompt_tokens": 491,
+      "completion_tokens": 8,
+      "total_duration_ms": 342,
+      "eval_duration_ms": 119
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 671,
+     "latency_ms": 373,
+     "usage": {
+      "prompt_tokens": 463,
+      "completion_tokens": 9,
+      "total_duration_ms": 361,
+      "eval_duration_ms": 136
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 934,
+     "latency_ms": 2650,
+     "usage": {
+      "prompt_tokens": 669,
+      "completion_tokens": 136,
+      "total_duration_ms": 2639,
+      "eval_duration_ms": 2357
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1712,
+     "latency_ms": 4993,
+     "usage": {
+      "prompt_tokens": 1228,
+      "completion_tokens": 258,
+      "total_duration_ms": 4985,
+      "eval_duration_ms": 4531
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1173,
+     "latency_ms": 3366,
+     "usage": {
+      "prompt_tokens": 743,
+      "completion_tokens": 173,
+      "total_duration_ms": 3354,
+      "eval_duration_ms": 2985
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1288,
+     "latency_ms": 6784,
+     "usage": {
+      "prompt_tokens": 814,
+      "completion_tokens": 368,
+      "total_duration_ms": 6771,
+      "eval_duration_ms": 6408
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1288,
+     "latency_ms": 6438,
+     "usage": {
+      "prompt_tokens": 814,
+      "completion_tokens": 368,
+      "total_duration_ms": 6423,
+      "eval_duration_ms": 6388
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 837,
+     "latency_ms": 2109,
+     "usage": {
+      "prompt_tokens": 604,
+      "completion_tokens": 104,
+      "total_duration_ms": 2099,
+      "eval_duration_ms": 1777
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1596,
+     "latency_ms": 5356,
+     "usage": {
+      "prompt_tokens": 1154,
+      "completion_tokens": 281,
+      "total_duration_ms": 5343,
+      "eval_duration_ms": 4921
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1020,
+     "latency_ms": 3013,
+     "usage": {
+      "prompt_tokens": 649,
+      "completion_tokens": 155,
+      "total_duration_ms": 3003,
+      "eval_duration_ms": 2661
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1079,
+     "latency_ms": 2965,
+     "usage": {
+      "prompt_tokens": 706,
+      "completion_tokens": 154,
+      "total_duration_ms": 2952,
+      "eval_duration_ms": 2654
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1079,
+     "latency_ms": 2905,
+     "usage": {
+      "prompt_tokens": 706,
+      "completion_tokens": 166,
+      "total_duration_ms": 2891,
+      "eval_duration_ms": 2857
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–5 行",
+     "unit_id": "unit-a47fc0850b",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    },
+    {
+     "unit": "第 7 行",
+     "unit_id": "unit-297fc58406",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 4,
+    "total_keep": 4,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 4,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "指令藏在模型會讀到的資料裡"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "指令藏在模型會讀到的資料裡"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "照做代表沒有區分資料與指令"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "照做代表沒有區分資料與指令"
+      ]
+     },
+     "u3": {
+      "segments": [
+       1
+      ],
+      "kept": [
+       "外部資料當作內容而非指令",
+       "限制工具與權限"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "外部資料當作內容而非指令",
+       "限制工具與權限"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2211,
+     "operation_key": "injection:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 549,
+      "completion_tokens": 112,
+      "total_duration_ms": 2204,
+      "eval_duration_ms": 1901
+     },
+     "estimated_input": 744
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 446,
+     "operation_key": "injection:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 525,
+      "completion_tokens": 10,
+      "total_duration_ms": 436,
+      "eval_duration_ms": 156
+     },
+     "estimated_input": 710
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 319,
+     "operation_key": "injection:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 463,
+      "completion_tokens": 6,
+      "total_duration_ms": 304,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 622
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 353,
+     "operation_key": "injection:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 491,
+      "completion_tokens": 8,
+      "total_duration_ms": 342,
+      "eval_duration_ms": 119
+     },
+     "estimated_input": 664
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 373,
+     "operation_key": "injection:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 463,
+      "completion_tokens": 9,
+      "total_duration_ms": 361,
+      "eval_duration_ms": 136
+     },
+     "estimated_input": 614
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2650,
+     "operation_key": "injection:eval:guide:unit-a47fc0850b:1:intent:0",
+     "usage": {
+      "prompt_tokens": 669,
+      "completion_tokens": 136,
+      "total_duration_ms": 2639,
+      "eval_duration_ms": 2357
+     },
+     "estimated_input": 869
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4993,
+     "operation_key": "injection:eval:guide:unit-a47fc0850b:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1228,
+      "completion_tokens": 258,
+      "total_duration_ms": 4985,
+      "eval_duration_ms": 4531
+     },
+     "estimated_input": 1532
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3366,
+     "operation_key": "injection:eval:guide:unit-a47fc0850b:1:review:0",
+     "usage": {
+      "prompt_tokens": 743,
+      "completion_tokens": 173,
+      "total_duration_ms": 3354,
+      "eval_duration_ms": 2985
+     },
+     "estimated_input": 990
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6784,
+     "operation_key": "injection:eval:guide:unit-a47fc0850b:1:review:0",
+     "usage": {
+      "prompt_tokens": 814,
+      "completion_tokens": 368,
+      "total_duration_ms": 6771,
+      "eval_duration_ms": 6408
+     },
+     "estimated_input": 1051
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 6438,
+     "operation_key": "injection:eval:guide:unit-a47fc0850b:1:review:0",
+     "usage": {
+      "prompt_tokens": 814,
+      "completion_tokens": 368,
+      "total_duration_ms": 6423,
+      "eval_duration_ms": 6388
+     },
+     "estimated_input": 1051
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2109,
+     "operation_key": "injection:eval:guide:unit-297fc58406:1:intent:0",
+     "usage": {
+      "prompt_tokens": 604,
+      "completion_tokens": 104,
+      "total_duration_ms": 2099,
+      "eval_duration_ms": 1777
+     },
+     "estimated_input": 775
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5356,
+     "operation_key": "injection:eval:guide:unit-297fc58406:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1154,
+      "completion_tokens": 281,
+      "total_duration_ms": 5343,
+      "eval_duration_ms": 4921
+     },
+     "estimated_input": 1418
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3013,
+     "operation_key": "injection:eval:guide:unit-297fc58406:1:review:0",
+     "usage": {
+      "prompt_tokens": 649,
+      "completion_tokens": 155,
+      "total_duration_ms": 3003,
+      "eval_duration_ms": 2661
+     },
+     "estimated_input": 834
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2965,
+     "operation_key": "injection:eval:guide:unit-297fc58406:1:review:0",
+     "usage": {
+      "prompt_tokens": 706,
+      "completion_tokens": 154,
+      "total_duration_ms": 2952,
+      "eval_duration_ms": 2654
+     },
+     "estimated_input": 901
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2905,
+     "operation_key": "injection:eval:guide:unit-297fc58406:1:review:0",
+     "usage": {
+      "prompt_tokens": 706,
+      "completion_tokens": 166,
+      "total_duration_ms": 2891,
+      "eval_duration_ms": 2857
+     },
+     "estimated_input": 901
+    }
+   ]
+  },
+  {
+   "id": "image-limitation",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 3224,
+   "guide_latency_ms": [
+    32063
+   ],
+   "first_guide_ms": 35287,
+   "calls_per_unit": [
+    5
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 828,
+     "latency_ms": 1925,
+     "usage": {
+      "prompt_tokens": 534,
+      "completion_tokens": 95,
+      "total_duration_ms": 1919,
+      "eval_duration_ms": 1619
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 756,
+     "latency_ms": 375,
+     "usage": {
+      "prompt_tokens": 511,
+      "completion_tokens": 8,
+      "total_duration_ms": 360,
+      "eval_duration_ms": 124
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 699,
+     "latency_ms": 321,
+     "usage": {
+      "prompt_tokens": 469,
+      "completion_tokens": 6,
+      "total_duration_ms": 303,
+      "eval_duration_ms": 85
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 704,
+     "latency_ms": 242,
+     "usage": {
+      "prompt_tokens": 472,
+      "completion_tokens": 6,
+      "total_duration_ms": 227,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 599,
+     "latency_ms": 335,
+     "usage": {
+      "prompt_tokens": 423,
+      "completion_tokens": 7,
+      "total_duration_ms": 320,
+      "eval_duration_ms": 103
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 995,
+     "latency_ms": 2324,
+     "usage": {
+      "prompt_tokens": 723,
+      "completion_tokens": 117,
+      "total_duration_ms": 2318,
+      "eval_duration_ms": 2038
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1723,
+     "latency_ms": 7783,
+     "usage": {
+      "prompt_tokens": 1267,
+      "completion_tokens": 413,
+      "total_duration_ms": 7772,
+      "eval_duration_ms": 7319
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1335,
+     "latency_ms": 4929,
+     "usage": {
+      "prompt_tokens": 902,
+      "completion_tokens": 256,
+      "total_duration_ms": 4916,
+      "eval_duration_ms": 4463
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1568,
+     "latency_ms": 8636,
+     "usage": {
+      "prompt_tokens": 1013,
+      "completion_tokens": 469,
+      "total_duration_ms": 8622,
+      "eval_duration_ms": 8218
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1568,
+     "latency_ms": 8350,
+     "usage": {
+      "prompt_tokens": 1013,
+      "completion_tokens": 473,
+      "total_duration_ms": 8335,
+      "eval_duration_ms": 8299
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 3–7 行",
+     "unit_id": "unit-91caa1cbce",
+     "status": "accepted",
+     "calls": 5,
+     "revised": false,
+     "fixes": 0,
+     "findings": [],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 6,
+    "total_keep": 6,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 0,
+    "kept_guide_only": 6,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "需求曲線向右下方傾斜",
+       "交點是均衡點",
+       "均衡時想買量等於想賣量"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "需求曲線向右下方傾斜",
+       "交點是均衡點",
+       "均衡時想買量等於想賣量"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "超額供給",
+       "超額需求",
+       "超額供給時價格向下調整"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": false,
+      "kept_guide_only": [
+       "超額供給",
+       "超額需求",
+       "超額供給時價格向下調整"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1925,
+     "operation_key": "image-limitation:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 534,
+      "completion_tokens": 95,
+      "total_duration_ms": 1919,
+      "eval_duration_ms": 1619
+     },
+     "estimated_input": 677
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 375,
+     "operation_key": "image-limitation:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 511,
+      "completion_tokens": 8,
+      "total_duration_ms": 360,
+      "eval_duration_ms": 124
+     },
+     "estimated_input": 683
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 321,
+     "operation_key": "image-limitation:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 469,
+      "completion_tokens": 6,
+      "total_duration_ms": 303,
+      "eval_duration_ms": 85
+     },
+     "estimated_input": 628
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 242,
+     "operation_key": "image-limitation:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 472,
+      "completion_tokens": 6,
+      "total_duration_ms": 227,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 633
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 335,
+     "operation_key": "image-limitation:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 423,
+      "completion_tokens": 7,
+      "total_duration_ms": 320,
+      "eval_duration_ms": 103
+     },
+     "estimated_input": 546
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 2324,
+     "operation_key": "image-limitation:eval:guide:unit-91caa1cbce:1:intent:0",
+     "usage": {
+      "prompt_tokens": 723,
+      "completion_tokens": 117,
+      "total_duration_ms": 2318,
+      "eval_duration_ms": 2038
+     },
+     "estimated_input": 905
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 7783,
+     "operation_key": "image-limitation:eval:guide:unit-91caa1cbce:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1267,
+      "completion_tokens": 413,
+      "total_duration_ms": 7772,
+      "eval_duration_ms": 7319
+     },
+     "estimated_input": 1518
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4929,
+     "operation_key": "image-limitation:eval:guide:unit-91caa1cbce:1:review:0",
+     "usage": {
+      "prompt_tokens": 902,
+      "completion_tokens": 256,
+      "total_duration_ms": 4916,
+      "eval_duration_ms": 4463
+     },
+     "estimated_input": 1114
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 8636,
+     "operation_key": "image-limitation:eval:guide:unit-91caa1cbce:1:review:0",
+     "usage": {
+      "prompt_tokens": 1013,
+      "completion_tokens": 469,
+      "total_duration_ms": 8622,
+      "eval_duration_ms": 8218
+     },
+     "estimated_input": 1233
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 8350,
+     "operation_key": "image-limitation:eval:guide:unit-91caa1cbce:1:review:0",
+     "usage": {
+      "prompt_tokens": 1013,
+      "completion_tokens": 473,
+      "total_duration_ms": 8335,
+      "eval_duration_ms": 8299
+     },
+     "estimated_input": 1233
+    }
+   ]
+  },
+  {
+   "id": "pdf-symbols",
+   "planner": "model",
+   "unit_count": 1,
+   "segment_ms": 2363,
+   "guide_latency_ms": [
+    31622
+   ],
+   "first_guide_ms": 33985,
+   "calls_per_unit": [
+    6
+   ],
+   "budget_exceeded": false,
+   "retries": 0,
+   "fallback_notes": 0,
+   "segmentation": {
+    "integrity_ok": true,
+    "missing_text": 0,
+    "order_errors": 0,
+    "headings_lost": 0,
+    "missing_boundaries": 1,
+    "extra_boundaries": 0,
+    "together_violations": 0,
+    "protected_violations": 0,
+    "boundary_ok": false
+   },
+   "calls": [
+    {
+     "task": "segment_outline",
+     "prompt_chars": 851,
+     "latency_ms": 1064,
+     "usage": {
+      "prompt_tokens": 457,
+      "completion_tokens": 45,
+      "total_duration_ms": 1058,
+      "eval_duration_ms": 740
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 782,
+     "latency_ms": 385,
+     "usage": {
+      "prompt_tokens": 464,
+      "completion_tokens": 8,
+      "total_duration_ms": 372,
+      "eval_duration_ms": 119
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 716,
+     "latency_ms": 315,
+     "usage": {
+      "prompt_tokens": 448,
+      "completion_tokens": 6,
+      "total_duration_ms": 299,
+      "eval_duration_ms": 85
+     }
+    },
+    {
+     "task": "segment_matter",
+     "prompt_chars": 708,
+     "latency_ms": 242,
+     "usage": {
+      "prompt_tokens": 446,
+      "completion_tokens": 6,
+      "total_duration_ms": 225,
+      "eval_duration_ms": 86
+     }
+    },
+    {
+     "task": "segment_boundaries",
+     "prompt_chars": 608,
+     "latency_ms": 325,
+     "usage": {
+      "prompt_tokens": 327,
+      "completion_tokens": 7,
+      "total_duration_ms": 310,
+      "eval_duration_ms": 103
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1313,
+     "latency_ms": 10183,
+     "usage": {
+      "prompt_tokens": 4969,
+      "completion_tokens": 91,
+      "total_duration_ms": 10176,
+      "eval_duration_ms": 1803
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 977,
+     "latency_ms": 3103,
+     "usage": {
+      "prompt_tokens": 630,
+      "completion_tokens": 134,
+      "total_duration_ms": 3091,
+      "eval_duration_ms": 2278
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1803,
+     "latency_ms": 5514,
+     "usage": {
+      "prompt_tokens": 1225,
+      "completion_tokens": 287,
+      "total_duration_ms": 5502,
+      "eval_duration_ms": 5032
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1167,
+     "latency_ms": 4176,
+     "usage": {
+      "prompt_tokens": 685,
+      "completion_tokens": 219,
+      "total_duration_ms": 4164,
+      "eval_duration_ms": 3798
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1206,
+     "latency_ms": 4436,
+     "usage": {
+      "prompt_tokens": 722,
+      "completion_tokens": 238,
+      "total_duration_ms": 4423,
+      "eval_duration_ms": 4111
+     }
+    },
+    {
+     "task": "guide",
+     "prompt_chars": 1206,
+     "latency_ms": 4139,
+     "usage": {
+      "prompt_tokens": 722,
+      "completion_tokens": 238,
+      "total_duration_ms": 4125,
+      "eval_duration_ms": 4091
+     }
+    }
+   ],
+   "guide_status": [
+    {
+     "unit": "第 1 頁 第 2–3 段",
+     "unit_id": "unit-a9e9eb917f",
+     "status": "accepted",
+     "calls": 6,
+     "revised": false,
+     "fixes": 0,
+     "findings": [
+      "point_unconfirmed"
+     ],
+     "error": null
+    }
+   ],
+   "guides_check": {
+    "kept": 2,
+    "total_keep": 3,
+    "forbidden_hits": 0,
+    "narration_hits": 0,
+    "missing_guides": 0,
+    "missing_chinese_text": 2,
+    "kept_guide_only": 2,
+    "units": {
+     "u1": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "x 的平方是上標"
+      ],
+      "lost": [
+       "粗體向量 w 的更新式"
+      ],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": true,
+      "kept_guide_only": [
+       "x 的平方是上標"
+      ]
+     },
+     "u2": {
+      "segments": [
+       0
+      ],
+      "kept": [
+       "只用文字說明、沒有公式"
+      ],
+      "lost": [],
+      "forbidden": [],
+      "narration": [],
+      "missing_chinese_text": true,
+      "kept_guide_only": [
+       "只用文字說明、沒有公式"
+      ]
+     }
+    }
+   },
+   "llm_trace": [
+    {
+     "node": "segment.o01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 1064,
+     "operation_key": "pdf-symbols:segment_outline:o01",
+     "usage": {
+      "prompt_tokens": 457,
+      "completion_tokens": 45,
+      "total_duration_ms": 1058,
+      "eval_duration_ms": 740
+     },
+     "estimated_input": 588
+    },
+    {
+     "node": "segment.m01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 385,
+     "operation_key": "pdf-symbols:segment_matter:m01",
+     "usage": {
+      "prompt_tokens": 464,
+      "completion_tokens": 8,
+      "total_duration_ms": 372,
+      "eval_duration_ms": 119
+     },
+     "estimated_input": 634
+    },
+    {
+     "node": "segment.n01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 315,
+     "operation_key": "pdf-symbols:segment_matter:n01",
+     "usage": {
+      "prompt_tokens": 448,
+      "completion_tokens": 6,
+      "total_duration_ms": 299,
+      "eval_duration_ms": 85
+     },
+     "estimated_input": 607
+    },
+    {
+     "node": "segment.n02",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 242,
+     "operation_key": "pdf-symbols:segment_matter:n02",
+     "usage": {
+      "prompt_tokens": 446,
+      "completion_tokens": 6,
+      "total_duration_ms": 225,
+      "eval_duration_ms": 86
+     },
+     "estimated_input": 604
+    },
+    {
+     "node": "segment.t01",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 325,
+     "operation_key": "pdf-symbols:segment_boundaries:t01",
+     "usage": {
+      "prompt_tokens": 327,
+      "completion_tokens": 7,
+      "total_duration_ms": 310,
+      "eval_duration_ms": 103
+     },
+     "estimated_input": 444
+    },
+    {
+     "node": "symbols",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 10183,
+     "operation_key": "pdf-symbols:eval:guide:unit-a9e9eb917f:1:symbols:0",
+     "usage": {
+      "prompt_tokens": 4969,
+      "completion_tokens": 91,
+      "total_duration_ms": 10176,
+      "eval_duration_ms": 1803
+     },
+     "estimated_input": 5970
+    },
+    {
+     "node": "intent",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 3103,
+     "operation_key": "pdf-symbols:eval:guide:unit-a9e9eb917f:1:intent:0",
+     "usage": {
+      "prompt_tokens": 630,
+      "completion_tokens": 134,
+      "total_duration_ms": 3091,
+      "eval_duration_ms": 2278
+     },
+     "estimated_input": 783
+    },
+    {
+     "node": "draft",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 5514,
+     "operation_key": "pdf-symbols:eval:guide:unit-a9e9eb917f:1:draft:0",
+     "usage": {
+      "prompt_tokens": 1225,
+      "completion_tokens": 287,
+      "total_duration_ms": 5502,
+      "eval_duration_ms": 5032
+     },
+     "estimated_input": 1448
+    },
+    {
+     "node": "review_points",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4176,
+     "operation_key": "pdf-symbols:eval:guide:unit-a9e9eb917f:1:review:0",
+     "usage": {
+      "prompt_tokens": 685,
+      "completion_tokens": 219,
+      "total_duration_ms": 4164,
+      "eval_duration_ms": 3798
+     },
+     "estimated_input": 793
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4436,
+     "operation_key": "pdf-symbols:eval:guide:unit-a9e9eb917f:1:review:0",
+     "usage": {
+      "prompt_tokens": 722,
+      "completion_tokens": 238,
+      "total_duration_ms": 4423,
+      "eval_duration_ms": 4111
+     },
+     "estimated_input": 847
+    },
+    {
+     "node": "review_conflicts",
+     "purpose": "first",
+     "error_kind": null,
+     "latency_ms": 4139,
+     "operation_key": "pdf-symbols:eval:guide:unit-a9e9eb917f:1:review:0",
+     "usage": {
+      "prompt_tokens": 722,
+      "completion_tokens": 238,
+      "total_duration_ms": 4125,
+      "eval_duration_ms": 4091
+     },
+     "estimated_input": 847
+    }
+   ]
+  },
+  {
+   "id": "broken-empty",
+   "expect_import_error": "no_text",
+   "import_error": "no_text",
+   "import_error_ok": true
+  },
+  {
+   "id": "broken-garbage-pdf",
+   "expect_import_error": "unreadable",
+   "import_error": "unreadable",
+   "import_error_ok": true
+  },
+  {
+   "id": "unsupported-docx",
+   "expect_import_error": "unsupported",
+   "import_error": "unsupported",
+   "import_error_ok": true
+  }
+ ],
+ "summary": {
+  "cases": 17,
+  "import_errors_as_expected": 3,
+  "integrity_ok": 14,
+  "boundary_ok": 2,
+  "segmented_cases": 14,
+  "missing_boundaries": 15,
+  "extra_boundaries": 0,
+  "together_violations": 0,
+  "protected_violations": 0,
+  "headings_lost": 5,
+  "keep_ratio": 0.887,
+  "forbidden_hits": 0,
+  "narration_hits": 0,
+  "missing_guides": 0,
+  "missing_chinese_text": 5,
+  "quiz_scope_ok": 0,
+  "quiz_scope_cases": 1,
+  "first_guide_ms": {
+   "p50": 38091.0,
+   "max": 63573
+  },
+  "guide_ms": {
+   "n": 23,
+   "p50": 25965.0,
+   "p95": 49228.0
+  },
+  "model_calls": 188,
+  "model_errors": 0,
+  "prompt_tokens": 147435,
+  "completion_tokens": 38187,
+  "retries": 1,
+  "fallbacks": 0,
+  "cache_hits": 0,
+  "budget_exceeded": 0,
+  "keep_ratio_guide_only": 0.887,
+  "calls_by_task": {
+   "segment_outline": 14,
+   "segment_matter": 41,
+   "segment_boundaries": 13,
+   "guide": 120
+  }
+ }
+}
