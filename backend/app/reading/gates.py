@@ -255,7 +255,7 @@ def bound_strings(sch: dict, limit: int = FREE_TEXT_MAX) -> dict:
 # the durable per-node results of a guide operation carry it). The label is bumped on purpose; the hash of the
 # modules that decide acceptance also changes it whenever that code changes, so a forgotten bump cannot reuse a
 # stale verdict.
-GATE_RULES_LABEL = "handout-v2"
+GATE_RULES_LABEL = "handout-v3"
 
 
 def _verifier_version() -> str:
@@ -300,10 +300,24 @@ REVIEW_B_RUNS = 2   # review B reads each handout twice; a paragraph either run 
 DISPLAY_ONLY_RE = re.compile(r"^\s*\$\$.*\$\$\s*$", re.S)
 
 
+HEADING_ONLY_RE = re.compile(r"^\s*(#{1,6}\s.*|\*\*[^*\n]+\*\*[:：]?)\s*$")
+
+
 def review_paragraphs(text: str) -> list[str]:
     """The handout paragraphs review B checks: blank-line separated, a paragraph that is only a display formula left
-    to the program checks (whether a formula is written right is a fact the program compares, not a claim)."""
-    return [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip() and not DISPLAY_ONLY_RE.match(p)]
+    to the program checks (whether a formula is written right is a fact the program compares, not a claim). A
+    heading goes with the paragraph under it: alone it says nothing to compare, and a reviewer called such lines
+    conflicts it could not quote (7–15 false notes on one handout)."""
+    out, head = [], ""
+    for p in (x.strip() for x in re.split(r"\n\s*\n", text or "")):
+        if not p or DISPLAY_ONLY_RE.match(p):
+            continue
+        if HEADING_ONLY_RE.match(p):
+            head = f"{head}\n\n{p}".strip()
+            continue
+        out.append(f"{head}\n\n{p}" if head else p)
+        head = ""
+    return out
 
 
 def paragraphs_text(paras: list[str]) -> str:
@@ -376,8 +390,20 @@ def handout_chars(source: str) -> int:
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z'’-]*")
 LATIN_WORD_CHARS = 1.7     # a Latin word says about as much as this many Chinese characters
 HANDOUT_PER_SOURCE = 2     # a handout explains its passage in about twice its length …
-HANDOUT_MIN_ZH = 250       # … and a passage of a sentence or two still in a short paragraph or two
-HANDOUT_MIN_WORDS = 120
+HANDOUT_MIN_ZH = 150       # … and a passage of a sentence or two in a short paragraph (a higher floor made a
+#                            small model pad a sentence with restatements)
+HANDOUT_MIN_WORDS = 80
+
+
+HANDOUT_MIN_SHARE = 0.4   # a handout shorter than this share of its passage stopped early: on SBRL ch. 2–3 two handouts
+#                           (0.15, 0.28) taught only the passage's opening; every other one was 0.57 or more
+
+
+def text_size(text: str) -> float:
+    """How much a text says, comparable across languages: Chinese characters plus Latin words (LATIN_WORD_CHARS)."""
+    cjk = sum(len(m) for m in CJK_SCRIPT_RE.findall(text or ""))
+    words = len(WORD_RE.findall(re.sub(r"\$\$.+?\$\$|\$[^$\n]+\$", " ", text or "", flags=re.S)))
+    return cjk + LATIN_WORD_CHARS * words
 
 
 def handout_length(text: str, language: str) -> str:
@@ -432,9 +458,11 @@ def points_template(points: list[tuple[str, str]]) -> str:
     return json.dumps({"points": [{"id": i, "taught": "yes", "guide_quote": "…"} for i, _ in points]}, ensure_ascii=False)
 
 
-def points_findings(points: list[tuple[str, str]], review, guide: str) -> list[ra.Finding]:
+def points_findings(points: list[tuple[str, str]], review, guide: str, recheck: bool = False) -> list[ra.Finding]:
     """Review A → findings. "no" is the reviewer's own verdict on the handout: a point to add. A "yes" whose quotation
-    is not in the handout is recorded (unconfirmed) and blocks nothing."""
+    is not in the handout is recorded (unconfirmed) and blocks nothing, except on a recheck: a point found missing
+    is taught only where the handout shows it (a reviewer quoting the point itself passed a handout that never
+    taught it)."""
     text = dict(points)
     out = []
     for v in review.points:
@@ -442,6 +470,9 @@ def points_findings(points: list[tuple[str, str]], review, guide: str) -> list[r
         if p is None:
             continue
         if v.taught == "no":
+            out.append(ra.Finding(code="point_missing", check="points", severity="major", item=v.id,
+                                  detail=f"講義沒有教到這個重點：{p}", suggested_fix=p))
+        elif not ra.contains_quote(guide, v.guide_quote, 4) and recheck:
             out.append(ra.Finding(code="point_missing", check="points", severity="major", item=v.id,
                                   detail=f"講義沒有教到這個重點：{p}", suggested_fix=p))
         elif not ra.contains_quote(guide, v.guide_quote, 4):
@@ -677,6 +708,10 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
         a, b = g.rfind("\n", 0, m.start()) + 1, g.find("\n\n", m.end())
         add("field_leak", f"講義正文裡寫進了輸出格式的欄位「{next(g for g in m.groups() if g)}」，那部分不屬於講義，要刪除",
             excerpt=g[a:b if b != -1 else len(g)].strip())
+    src, got = text_size(t.text), text_size(g)
+    if src >= HANDOUT_MIN_ZH and got < HANDOUT_MIN_SHARE * src:
+        add("too_short", f"講義只講到課文的一小部分（講義約 {got:.0f} 字，課文約 {src:.0f} 字）：課文後面的內容（例子、"
+            "推理、結論）都沒有講到。用 insert_after 把沒講到的部分依課文順序補上，old 給空字串就接在講義最後")
     for s in repeated_sentences(g)[:1]:
         add("repeated_text", f"講義同一句重複了三次以上：「{s[:40]}」", excerpt=s)
     for s in restated_sentences(g)[:2]:
@@ -711,6 +746,7 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
 
 NOTE_TEXT = {
     "point_missing": lambda f: f"這段講義可能沒有教到：{f.suggested_fix[:80]}",
+    "too_short": lambda f: "這段講義只講到課文的一部分，後面的內容建議直接閱讀課本",
     "conflict_unconfirmed": lambda f: f"這段講義的「{f.draft_excerpt[:60]}」可能和課本不一致，建議對照課本",
     "formula_missing": lambda f: f"這段講義沒有寫出課本的公式 {f.suggested_fix[:80]}",
     "notation_mismatch": lambda f: f.detail[:100],

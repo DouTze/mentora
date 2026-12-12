@@ -531,6 +531,23 @@ TOPIC = ("# 光合作用\n\n"
          "暗反應發生在葉綠體的基質中：它利用光反應產生的 ATP 與 NADPH，把二氧化碳固定成葡萄糖，這個循環稱為卡爾文循環。\n")
 
 
+@pytest.fixture
+def paragraph_blocks(monkeypatch):
+    """A 主題 written one paragraph at a time, as a 主題 longer than one handout is: the short TOPIC fits one."""
+    from app.reading import segmentation
+    monkeypatch.setattr(segmentation, "HANDOUT_MAX_TOKENS", 1)
+
+
+def test_a_short_topic_is_one_handout(graph_app):
+    s = start(graph_app, TOPIC)
+    q = s["reading"]["quotes"][0]
+    g = s["reading"]["guides"]["0"]
+    assert len(q["chunks"]) == 1 and [b["status"] for b in g["blocks"]] == ["accepted"]
+    assert "光反應" in q["chunks"][0]["text"] and "暗反應" in q["chunks"][0]["text"]
+    calls = graph_app.app_ref.state.repo.list_llm_calls(s["id"])
+    assert len([x for x in calls if x["node"] == "draft"]) == 1 and not [x for x in calls if x["node"] == "topic"]
+
+
 def failing_draft_for(monkeypatch, marker):
     """The simulated drafter writes nothing usable for the 區塊 that contains `marker`."""
     real = MockBackend.generate
@@ -544,7 +561,7 @@ def failing_draft_for(monkeypatch, marker):
     monkeypatch.setattr(MockBackend, "generate", gen)
 
 
-def test_a_topic_is_guided_one_block_at_a_time(graph_app):
+def test_a_topic_is_guided_one_block_at_a_time(graph_app, paragraph_blocks):
     c = graph_app
     s = start(c, TOPIC)
     q = s["reading"]["quotes"][0]
@@ -562,9 +579,10 @@ def test_a_topic_is_guided_one_block_at_a_time(graph_app):
     # the overview places the 導讀段 when what it teaches is read; the handout sees its own text and that only
     assert overview in intent and overview not in second and "這一段課文想教的內容" in second
     assert "暗反應發生在" not in second                                  # nothing of the next 導讀段
+    assert "（這是第一段）" not in second                               # told what the 區塊 before it taught
 
 
-def test_a_failed_block_leaves_the_topic_readable_and_only_it_is_retried(graph_app, monkeypatch):
+def test_a_failed_block_leaves_the_topic_readable_and_only_it_is_retried(graph_app, monkeypatch, paragraph_blocks):
     c = graph_app
     failing_draft_for(monkeypatch, "暗反應")
     s = start(c, TOPIC)
@@ -594,7 +612,7 @@ def test_a_topic_whose_blocks_all_fail_waits_for_retry(graph_app, monkeypatch):
     assert "第 1 塊" in s["workflow"]["error"]["detail"] and s["workflow"]["error"]["retryable"]
 
 
-def test_a_block_that_fails_once_is_written_again_automatically(graph_app, monkeypatch):
+def test_a_block_that_fails_once_is_written_again_automatically(graph_app, monkeypatch, paragraph_blocks):
     real = MockBackend.generate
     seen = {"draft": 0}
 

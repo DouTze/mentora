@@ -61,6 +61,29 @@ def test_a_reviewers_claim_counts_only_with_quotations_that_are_really_there():
     assert [(f.code, f.status) for f in gates.points_findings(pts, a, guide)] == [("point_unconfirmed", "unconfirmed")]
 
 
+def test_after_a_correction_a_missing_point_is_taught_only_where_the_handout_shows_it():
+    """SBRL ch. 3: review A found three points missing, the correction rewrote one sentence, and the recheck said all
+    three were taught, quoting the points themselves: the handout was published without them."""
+    guide = "NLP 的目標是讓機器理解、解釋並生成人類語言。"
+    pts = [("P1", "NLP 從語言分析走到語意理解")]
+    a = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="NLP 從語言分析走到語意理解")])
+    assert [(f.code, f.severity) for f in gates.points_findings(pts, a, guide, recheck=True)] == [("point_missing", "major")]
+    ok = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="讓機器理解、解釋並生成人類語言")])
+    assert gates.points_findings(pts, ok, guide, recheck=True) == []
+
+
+def test_a_handout_that_stops_after_the_opening_is_too_short():
+    text = EN + " " + EN.replace("We introduce", "Then we study") + " " + EN.replace("We introduce", "Finally we see")
+    fs = [f for f in gates.handout_program(task(text), "強化學習用回報、價值函數與貝爾曼方程描述問題。") if f.code == "too_short"]
+    assert len(fs) == 1 and "insert_after" in fs[0].detail
+    assert not [f for f in gates.handout_program(task(ZH), "NLP 讓機器理解語言。") if f.code == "too_short"]   # a short passage
+
+
+def test_a_heading_is_reviewed_with_the_paragraph_under_it():
+    guide = "### 回報\n\n回報是之後獎勵的總和。\n\n**為何折扣？**\n\n折扣讓無限的總和有限。"
+    assert gates.review_paragraphs(guide) == ["### 回報\n\n回報是之後獎勵的總和。", "**為何折扣？**\n\n折扣讓無限的總和有限。"]
+
+
 def test_a_correction_changes_only_the_passages_it_names():
     guide = "第一段講定義。\n\n第二段說它從語言分析走到語意理解，這是錯的說法。\n\n第三段舉例。"
     new, applied, skipped = gates.apply_edits(guide, [

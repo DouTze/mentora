@@ -340,7 +340,7 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
                                         meta={"step": "review_points", "quote_text": t.text, "guide": guide,
                                               "points": pending},
                                         min_max_tokens=1024, min_context_tokens=ra.GUIDE_CONTEXT_TOKENS)
-            found += gates.points_findings(pending, a, guide)
+            found += gates.points_findings(pending, a, guide, recheck)
         if recheck:   # earlier verdicts on what no correction touched still stand
             found += [f for f in prior if f.check == "points" and f.item not in {i for i, _ in pending}]
             # a passage the last correction wrote (even back as it was) is reviewed again below: its new verdict
@@ -350,10 +350,11 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
                       and not any(ra.norm_text(f.draft_excerpt) in p for p in rewritten)]
         passages = guide if not recheck else "\n\n".join(state.get("changed") or [])
         paras = gates.review_paragraphs(passages)
+        review_tokens = max(2048, 400 * len(paras))   # a verdict quotes both sides: a longer handout needs more room
         if paras:
             msg, rec = await prompt_for(ctx, state, "review", "reading_review_conflicts", ("quote_text",),
                                         {"paragraphs": gates.paragraphs_text(paras),
-                                         "output_template": gates.paragraphs_template(len(paras))}, 2048)
+                                         "output_template": gates.paragraphs_template(len(paras))}, review_tokens)
             ids = [f"P{k}" for k in range(1, len(paras) + 1)]
 
             def every_paragraph(ans: ParagraphsReview) -> None:
@@ -369,7 +370,7 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
                                             check=every_paragraph,
                                             meta={"step": "review_conflicts", "quote_text": t.text, "guide": passages,
                                                   "paragraphs": len(paras), "run": run + 1},
-                                            min_max_tokens=2048, min_context_tokens=ra.GUIDE_CONTEXT_TOKENS)
+                                            min_max_tokens=review_tokens, min_context_tokens=ra.GUIDE_CONTEXT_TOKENS)
                 reviews.append(b)
             found += gates.paragraph_findings(reviews, paras, t.text)
         blocking = [f for f in found if f.severity == "major" and f.status == "confirmed"]
