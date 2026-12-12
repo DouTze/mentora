@@ -1,5 +1,6 @@
 """Minimal real-model check of the LangChain bridge (P1): one schema-constrained task and one round of
 schema-constrained context selection, through the same adapters the app uses. Exit 0 only when both pass.
+Context selection runs under the `ask` budget (one tool round): guide writing no longer uses tools.
 
     .venv/bin/python scripts/runtime_smoke.py --backend ollama --model qwen3-vl:4b
     .venv/bin/python scripts/runtime_smoke.py --backend openvino --model-path models/qwen3-1.7b-int4-ov --device CPU
@@ -59,14 +60,14 @@ async def main(args) -> int:
         print("structured ✗", e.kind, e.detail)
     tool = StructuredTool.from_function(coroutine=read_source_units, name="read_source_units",
                                         description="讀取本次學習範圍內指定的來源單元（可用 id：u1, u2）", args_schema=Ids)
-    ctx2 = TaskContext(rt, CallBudget.for_task("guide"), sink)
+    ctx2 = TaskContext(rt, CallBudget.for_task("ask"), sink)
     try:
         results, _ = await select_context(ctx2, [HumanMessage(content=(
-            "你要為來源單元 u2 寫導讀，但 u2 開頭的「這兩個條件」指的是前一個單元的內容。"
+            "讀者問：u2 開頭的「這兩個條件」是什麼？你只看得到 u2，「這兩個條件」指的是前一個單元的內容。"
             "你可以用工具 read_source_units 讀取 u1。需要讀取時 action 填 read，calls 列出要呼叫的工具與參數；"
             '不需要時 action 填 ready。只輸出 JSON，例如 {"action":"read","calls":[{"tool":"read_source_units",'
             '"args":{"unit_ids":["u1"]}}],"reason":"…"}'))], ToolDispatcher([tool]),
-            task="guide", node="smoke.context", prompt_version="smoke-1")
+            task="ask", node="smoke.context", prompt_version="smoke-2")
         good = any(r.ok and "u1" in r.args.get("unit_ids", []) for r in results)
         ok &= good
         print("context   " + ("✓" if good else "✗"), [(r.tool, r.args, r.ok, r.note) for r in results])

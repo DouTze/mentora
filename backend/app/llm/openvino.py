@@ -13,6 +13,7 @@ import time
 from typing import Any
 
 from .base import Capabilities, LLMBackend, LLMError, LLMResult
+from .ov_telemetry import decline_openvino_telemetry
 
 
 class OpenVINOBackend(LLMBackend):
@@ -26,6 +27,7 @@ class OpenVINOBackend(LLMBackend):
         self._lock = asyncio.Lock()
 
     def _build(self):
+        decline_openvino_telemetry()
         try:
             import openvino_genai as ov_genai  # type: ignore
         except ImportError as e:
@@ -110,6 +112,7 @@ class OpenVINOBackend(LLMBackend):
             return None
 
     async def health(self) -> dict[str, Any]:
+        decline_openvino_telemetry()
         try:
             import openvino as ov  # type: ignore
         except ImportError:
