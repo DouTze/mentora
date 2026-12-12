@@ -1,0 +1,44 @@
+run: 20261212T103028Z
+kernel: 7.0.0-34-generic
+tcpdump: tcpdump version 4.99.6
+ollama: ollama version is 0.40.21
+code: 36c2646 + ollama_bench.py (unique tags, CPU-only server), protocol deviations (uncommitted)
+2ae8b53e519b3237b9f4cdcf48fb9c16e0082d9bf9e7b69e798d9ef51e443406  /home/devcloud/mentora/backend/scripts/offline_check.sh
+23f033a49b513ba7f26c6cfad2f5ffac0242cf0cd9e4affe8bd28bfb9ebe450e  /home/devcloud/mentora/backend/scripts/offline_workload.py
+--- app namespace
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+5: veth-app@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 26:a7:14:a8:69:92 brd ff:ff:ff:ff:ff:ff link-netns mentora-sink
+    inet 10.231.0.1/30 scope global veth-app
+       valid_lft forever preferred_lft forever
+    inet6 fd00:231::1/64 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::24a7:14ff:fea8:6992/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+default via 10.231.0.2 dev veth-app 
+10.231.0.0/30 dev veth-app proto kernel scope link src 10.231.0.1 
+fd00:231::/64 dev veth-app proto kernel metric 256 pref medium
+fe80::/64 dev veth-app proto kernel metric 256 pref medium
+default via fd00:231::2 dev veth-app metric 1024 pref medium
+--- resolv.conf in app namespace
+nameserver 10.231.0.2
+--- sink namespace
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+4: veth-sink@if5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 1e:ec:dd:ce:17:6b brd ff:ff:ff:ff:ff:ff link-netns mentora-app
+    inet 10.231.0.2/30 scope global veth-sink
+       valid_lft forever preferred_lft forever
+    inet6 fd00:231::2/64 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::1cec:ddff:fece:176b/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever

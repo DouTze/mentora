@@ -1,0 +1,113 @@
+{
+ "started": "2026-12-12T10:20:29+00:00",
+ "host": "0007e9348921",
+ "model": "qwen3-vl:8b",
+ "tokens": 256,
+ "runs": 3,
+ "prompt": "Explain, in about 200 words and in plain English, why gradient descent can diverge when the learning rate is too large, and how a reader can recognise it from a training-loss curve.",
+ "devices": {
+  "gpu": {
+   "warmup": {
+    "wall_s": 10.76,
+    "load_s": 3.79,
+    "prompt_tokens": 50,
+    "prompt_s": 0.174,
+    "output_tokens": 256,
+    "decode_s": 6.78,
+    "decode_tok_s": 37.8
+   },
+   "runs": [
+    {
+     "wall_s": 6.87,
+     "load_s": 0.0,
+     "prompt_tokens": 50,
+     "prompt_s": 0.028,
+     "output_tokens": 256,
+     "decode_s": 6.8,
+     "decode_tok_s": 37.6
+    },
+    {
+     "wall_s": 6.88,
+     "load_s": 0.01,
+     "prompt_tokens": 50,
+     "prompt_s": 0.028,
+     "output_tokens": 256,
+     "decode_s": 6.81,
+     "decode_tok_s": 37.6
+    },
+    {
+     "wall_s": 6.87,
+     "load_s": 0.0,
+     "prompt_tokens": 50,
+     "prompt_s": 0.028,
+     "output_tokens": 256,
+     "decode_s": 6.83,
+     "decode_tok_s": 37.5
+    }
+   ],
+   "placement": {
+    "size": 7803963964,
+    "size_vram": 7803963964
+   },
+   "median_decode_tok_s": 37.6,
+   "range_decode_tok_s": [
+    37.5,
+    37.6
+   ],
+   "median_prompt_s": 0.028
+  },
+  "cpu": {
+   "warmup": {
+    "wall_s": 16.77,
+    "load_s": 7.54,
+    "prompt_tokens": 50,
+    "prompt_s": 0.149,
+    "output_tokens": 256,
+    "decode_s": 9.08,
+    "decode_tok_s": 28.2
+   },
+   "runs": [
+    {
+     "wall_s": 8.15,
+     "load_s": 0.0,
+     "prompt_tokens": 50,
+     "prompt_s": 0.032,
+     "output_tokens": 256,
+     "decode_s": 8.11,
+     "decode_tok_s": 31.6
+    },
+    {
+     "wall_s": 8.15,
+     "load_s": 0.0,
+     "prompt_tokens": 50,
+     "prompt_s": 0.032,
+     "output_tokens": 256,
+     "decode_s": 8.12,
+     "decode_tok_s": 31.5
+    },
+    {
+     "wall_s": 8.25,
+     "load_s": 0.0,
+     "prompt_tokens": 50,
+     "prompt_s": 0.034,
+     "output_tokens": 256,
+     "decode_s": 8.21,
+     "decode_tok_s": 31.2
+    }
+   ],
+   "placement": {
+    "size": 8351394036,
+    "size_vram": 4763722711
+   },
+   "median_decode_tok_s": 31.5,
+   "range_decode_tok_s": [
+    31.2,
+    31.6
+   ],
+   "median_prompt_s": 0.032
+  }
+ },
+ "ollama_version": "0.40.21",
+ "model_digest": "9cf69da2b16d097f7def535917c4b55a95d6c7ee5700eb69ab86b01b3cfca487",
+ "gpu_over_cpu_decode": 1.19
+}

@@ -1,0 +1,3 @@
+mentor frontend → http://localhost:5173  (api → http://127.0.0.1:8000)
+                  只綁定 127.0.0.1，區網無法連入（拿掉 HOST 或設 HOST=0.0.0.0 才會開放）
+Bundled page in 56ms: src/index.html
