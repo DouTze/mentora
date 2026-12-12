@@ -114,3 +114,11 @@ cost comparison with cloud services.
    phase completed and is valid. Before the second run (`e6/20261212T103226Z`) the script was changed to give the
    folder to the user, to count the sink's own replies (ICMP unreachable) apart from outbound attempts, and to remove
    `/etc/netns` when it is empty afterwards. The pass rule is unchanged.
+4. **E1, `pdf-symbols` fixture (2026-12-12).** The fixture `evals/reading/pdf/symbols.pdf` was meant to lose the
+   glyphs `← − η ∇` only in its text layer. PyMuPDF's built-in Symbol font cannot encode them, so the file stores a
+   bullet and a control character instead, and the page renders as `w • w • ••L`. The formula is absent from both the
+   text layer and the rendered page, so no model can keep the fixture's formula item. E1 reports retention with and
+   without this case; the case's guide statuses are reported as they are. The fixture was corrected in `b5686ea`: the
+   page now draws `w ← w − η∇L`, and the text layer maps these glyphs to private-use code points, so they are still
+   lost there. Runs before that commit used the defective file.
+
