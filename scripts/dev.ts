@@ -38,7 +38,9 @@ async function startOllama(): Promise<ChildProcess | null> {
     return null;
   }
   // its request log is noisy; only errors go to the terminal
-  const child = spawn("ollama", ["serve"], { stdio: ["ignore", "ignore", "inherit"], detached: !WIN });
+  // OLLAMA_NO_CLOUD: the local server never offers or reaches Ollama's cloud models (set it to 0 to allow them).
+  const env = { ...process.env, OLLAMA_NO_CLOUD: process.env.OLLAMA_NO_CLOUD ?? "1" };
+  const child = spawn("ollama", ["serve"], { env, stdio: ["ignore", "ignore", "inherit"], detached: !WIN });
   // Ctrl-C while waiting: the main handlers are not installed yet, so don't leave it orphaned
   const abort = () => {
     child.kill("SIGKILL");
