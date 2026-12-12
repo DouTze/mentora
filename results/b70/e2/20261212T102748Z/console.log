@@ -1,0 +1,5 @@
+gpu: decode {'median': 37.5, 'range': [37.5, 37.7]} tok/s · prefill {'median': 1874.7, 'range': [1872.3, 1876.7]} tok/s over {'median': 3856, 'range': [3856, 3856]} prompt tokens · placement {'size': 10228271676, 'size_vram': 10228271676}
+cpu: decode {'median': 32.1, 'range': [31.3, 32.8]} tok/s · prefill {'median': 871.6, 'range': [795.0, 937.6]} tok/s over {'median': 3856, 'range': [3856, 3856]} prompt tokens · placement {'size': 7149998570, 'size_vram': 4763722711}
+B70 / CPU: {'decode_tok_s': 1.17, 'prefill_tok_s': 2.15}
+wrote /home/devcloud/results/b70/e2/20261212T102748Z/results.json
+exit 0

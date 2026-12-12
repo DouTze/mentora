@@ -97,4 +97,20 @@ cost comparison with cloud services.
 
 ## Deviations
 
-(none yet)
+1. **E2, CPU condition (2026-12-12).** In run `e2/20261212T102029Z` the CPU condition used `num_gpu: 0` on the
+   B70's Ollama server; Ollama reported 4.8 GB as `size_vram`. Run `e2/20261212T102446Z` showed this is the AMX
+   (Intel Advanced Matrix Extensions) weight buffer on the CPU, not GPU memory. To rule out any GPU use, the CPU
+   condition runs on a second Ollama server started with its GPU backends off (`OLLAMA_VULKAN=0`,
+   `OLLAMA_LLM_LIBRARY=cpu`, `GGML_VK_VISIBLE_DEVICES=-1`), whose log lists only `library=cpu`. The first attempt at
+   such a server (`e2/20261212T102244Z`) set only the port, enabled Vulkan by default and loaded the model on the other
+   B70; its "cpu" figures are GPU figures and are not used.
+2. **E2, prompt processing added (2026-12-12).** Each of the app's model calls carries a prompt as well as an output (in the
+   E2 guide runs, about 800 prompt tokens on average and at most 1,376), so decode speed alone does not describe them. E2 also measures prompt processing on a prompt built from the reading fixtures
+   (8,000 characters, 3,856 tokens; 3 runs per device). Every prompt starts with a tag unique to the invocation and request:
+   in `e2/20261212T102446Z` the tags repeated those of the previous invocation and the B70 server answered from its
+   cache (80,000 prompt tokens/s), so that run's GPU prompt figures are not used.
+3. **E6, script fix (2026-12-12).** The first run (`e6/20261212T103028Z`) stopped at the start of the app phase: the
+   script created the results folder as root, so the app, which runs as the user, could not write to it. Its control
+   phase completed and is valid. Before the second run (`e6/20261212T103226Z`) the script was changed to give the
+   folder to the user, to count the sink's own replies (ICMP unreachable) apart from outbound attempts, and to remove
+   `/etc/netns` when it is empty afterwards. The pass rule is unchanged.

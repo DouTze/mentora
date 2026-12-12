@@ -1,0 +1,6 @@
+CPU server: OLLAMA_VULKAN=0 OLLAMA_LLM_LIBRARY=cpu GGML_VK_VISIBLE_DEVICES=-1 OLLAMA_NO_CLOUD=1
+CPU(s):                                  344
+Model name:                              Intel(R) Xeon(R) 6787P
+Socket(s):                               2
+CPU(s) scaling MHz:                      21%
+Flags: ... amx_int8 flush_l1d arch_capabilities

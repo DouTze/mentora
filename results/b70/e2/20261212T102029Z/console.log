@@ -1,0 +1,5 @@
+gpu: decode median 37.6 tok/s (range [37.5, 37.6]), prompt median 0.028 s, warm-up load 3.79 s, placement {'size': 7803963964, 'size_vram': 7803963964}
+cpu: decode median 31.5 tok/s (range [31.2, 31.6]), prompt median 0.032 s, warm-up load 7.54 s, placement {'size': 8351394036, 'size_vram': 4763722711}
+B70 / CPU decode speed: 1.19×
+wrote /home/devcloud/results/b70/e2/20261212T102029Z/results.json
+exit 0

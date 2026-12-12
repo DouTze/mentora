@@ -1,0 +1,54 @@
+2026-12-12 10:32:31.848224 ARP, Ethernet (len 6), IPv4 (len 4), Request who-has 10.231.0.2 tell 10.231.0.1, length 28
+2026-12-12 10:32:31.848251 ARP, Ethernet (len 6), IPv4 (len 4), Reply 10.231.0.2 is-at a6:95:f3:aa:a7:92, length 28
+2026-12-12 10:32:31.848259 IP (tos 0x0, ttl 64, id 50898, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.53933 > 10.231.0.2.53: 6106+ AAAA? example.com. (29)
+2026-12-12 10:32:31.848286 IP (tos 0xc0, ttl 64, id 65043, offset 0, flags [none], proto ICMP (1), length 85)
+    10.231.0.2 > 10.231.0.1: ICMP 10.231.0.2 udp port 53 unreachable, length 65
+	IP (tos 0x0, ttl 64, id 50898, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.53933 > 10.231.0.2.53: 6106+ AAAA? example.com. (29)
+2026-12-12 10:32:31.848322 IP (tos 0x0, ttl 64, id 1615, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.36582 > 10.231.0.2.53: 6106+ AAAA? example.com. (29)
+2026-12-12 10:32:31.848331 IP (tos 0xc0, ttl 64, id 65044, offset 0, flags [none], proto ICMP (1), length 85)
+    10.231.0.2 > 10.231.0.1: ICMP 10.231.0.2 udp port 53 unreachable, length 65
+	IP (tos 0x0, ttl 64, id 1615, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.36582 > 10.231.0.2.53: 6106+ AAAA? example.com. (29)
+2026-12-12 10:32:31.848378 IP (tos 0x0, ttl 64, id 65078, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.39447 > 10.231.0.2.53: 52522+ A? example.com. (29)
+2026-12-12 10:32:31.848386 IP (tos 0xc0, ttl 64, id 65045, offset 0, flags [none], proto ICMP (1), length 85)
+    10.231.0.2 > 10.231.0.1: ICMP 10.231.0.2 udp port 53 unreachable, length 65
+	IP (tos 0x0, ttl 64, id 65078, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.39447 > 10.231.0.2.53: 52522+ A? example.com. (29)
+2026-12-12 10:32:31.848405 IP (tos 0x0, ttl 64, id 4981, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.60437 > 10.231.0.2.53: 52522+ A? example.com. (29)
+2026-12-12 10:32:31.848412 IP (tos 0xc0, ttl 64, id 65046, offset 0, flags [none], proto ICMP (1), length 85)
+    10.231.0.2 > 10.231.0.1: ICMP 10.231.0.2 udp port 53 unreachable, length 65
+	IP (tos 0x0, ttl 64, id 4981, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.60437 > 10.231.0.2.53: 52522+ A? example.com. (29)
+2026-12-12 10:32:31.862598 IP (tos 0x0, ttl 64, id 16588, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.49814 > 10.231.0.2.53: 8262+ A? example.com. (29)
+2026-12-12 10:32:31.862624 IP (tos 0xc0, ttl 64, id 65051, offset 0, flags [none], proto ICMP (1), length 85)
+    10.231.0.2 > 10.231.0.1: ICMP 10.231.0.2 udp port 53 unreachable, length 65
+	IP (tos 0x0, ttl 64, id 16588, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.49814 > 10.231.0.2.53: 8262+ A? example.com. (29)
+2026-12-12 10:32:31.862642 IP (tos 0x0, ttl 64, id 16589, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.49814 > 10.231.0.2.53: 32891+ AAAA? example.com. (29)
+2026-12-12 10:32:31.862650 IP (tos 0xc0, ttl 64, id 65052, offset 0, flags [none], proto ICMP (1), length 85)
+    10.231.0.2 > 10.231.0.1: ICMP 10.231.0.2 udp port 53 unreachable, length 65
+	IP (tos 0x0, ttl 64, id 16589, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.49814 > 10.231.0.2.53: 32891+ AAAA? example.com. (29)
+2026-12-12 10:32:31.862672 IP (tos 0x0, ttl 64, id 11471, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.48169 > 10.231.0.2.53: 8262+ A? example.com. (29)
+2026-12-12 10:32:31.862680 IP (tos 0x0, ttl 64, id 11472, offset 0, flags [DF], proto UDP (17), length 57)
+    10.231.0.1.48169 > 10.231.0.2.53: 32891+ AAAA? example.com. (29)
+2026-12-12 10:32:31.976922 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::d00b:c7ff:fe3f:31e8 > ff02::2: [icmp6 sum ok] ICMP6, router solicitation, length 16
+	  source link-address option (1), length 8 (1): d2:0b:c7:3f:31:e8
+2026-12-12 10:32:32.424816 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::a495:f3ff:feaa:a792 > ff02::2: [icmp6 sum ok] ICMP6, router solicitation, length 16
+	  source link-address option (1), length 8 (1): a6:95:f3:aa:a7:92
+2026-12-12 10:32:36.892979 IP (tos 0x0, ttl 64, id 8384, offset 0, flags [DF], proto TCP (6), length 60)
+    10.231.0.1.60926 > 1.1.1.1.443: Flags [S], cksum 0x0d18 (incorrect -> 0xbaff), seq 2708853344, win 64240, options [mss 1460,sackOK,TS val 548864220 ecr 0,nop,wscale 10], length 0
+2026-12-12 10:32:36.893000 IP (tos 0xc0, ttl 64, id 3007, offset 0, flags [none], proto ICMP (1), length 88)
+    10.231.0.2 > 10.231.0.1: ICMP net 1.1.1.1 unreachable, length 68
+	IP (tos 0x0, ttl 64, id 8384, offset 0, flags [DF], proto TCP (6), length 60)
+    10.231.0.1.60926 > 1.1.1.1.443: Flags [S], cksum 0x0d18 (incorrect -> 0xbaff), seq 2708853344, win 64240, options [mss 1460,sackOK,TS val 548864220 ecr 0,nop,wscale 10], length 0
+2026-12-12 10:32:37.096836 ARP, Ethernet (len 6), IPv4 (len 4), Request who-has 10.231.0.1 tell 10.231.0.2, length 28
+2026-12-12 10:32:37.096873 ARP, Ethernet (len 6), IPv4 (len 4), Reply 10.231.0.1 is-at d2:0b:c7:3f:31:e8, length 28

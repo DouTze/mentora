@@ -1,0 +1,1 @@
+36c2646 + offline_check.sh fix, ollama_bench.py, protocol deviations 1-3 (uncommitted)
