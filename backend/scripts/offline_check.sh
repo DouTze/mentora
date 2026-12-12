@@ -69,8 +69,10 @@ fi
 U=${SUDO_USER:?"run with sudo from the account that owns ~/mentora"}
 H=$(getent passwd "$U" | cut -d: -f6)
 RUN=$(date -u +%Y%m%dT%H%M%SZ)
+G=$(id -gn "$U")
 OUT=$H/results/b70/e6/$RUN
 mkdir -p "$OUT"
+chown "$U:$G" "$H/results" "$H/results/b70" "$H/results/b70/e6" "$OUT"   # the app phase runs as $U and writes here
 SELF=$(readlink -f "$0")
 CAP=""
 
@@ -82,7 +84,8 @@ cleanup() {
   ip netns del $NA 2> /dev/null || true
   ip netns del $NS 2> /dev/null || true
   rm -rf /etc/netns/$NA
-  chown -R "$U": "$H/results" 2> /dev/null || true
+  rmdir /etc/netns 2> /dev/null || true   # only if empty, i.e. if nothing else uses it
+  chown -R "$U:$G" "$OUT" 2> /dev/null || true
 }
 trap cleanup EXIT
 
@@ -143,7 +146,10 @@ for phase in ("control", "app"):
     lines = subprocess.run(["tcpdump", "-nn", "-tttt", "-r", f"{out}/{phase}.pcap"], capture_output=True, text=True).stdout.splitlines()
     c = {"packets": len(lines), "arp": 0, "icmp6_housekeeping": 0, "dns_queries": [], "tcp_connects": [], "other": []}
     for l in lines:
-        if " ARP" in l:
+        if re.search(r" IP6? (10\.231\.0\.2|fd00:231::2)[ .]", l):
+            c.setdefault("from_sink", 0)
+            c["from_sink"] = c["from_sink"] + 1    # the sink's replies (e.g. ICMP unreachable), not app traffic
+        elif " ARP" in l:
             c["arp"] += 1
         elif "ICMP6" in l and re.search(r"router solicitation|neighbor (solicitation|advertisement)|multicast listener", l):
             c["icmp6_housekeeping"] += 1
