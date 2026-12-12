@@ -1,0 +1,100 @@
+# B70 evaluation protocol (final round)
+
+This protocol is written and committed **before** the measured runs. Every run it defines is reported, including
+failures and runs that look bad. Any change after the first measured run is listed under *Deviations* with its reason.
+
+- Protocol version: `final-b70-v1`, frozen at git tag `final-b70-protocol`.
+- Results: `results/b70/<experiment>/<run-id>/` (raw JSON/CSV, logs, `SHA256SUMS`). Every number in the README,
+  slides and video links to one of these files.
+
+## Setup
+
+| Item | Value (recorded by each run) |
+|---|---|
+| Host | Organizer-provided server: 2× Xeon 6787P, 251 GB RAM, 2× Intel Arc Pro B70 32 GB, Ubuntu 26.04 |
+| Runtime | Ollama 0.40.21 with the Vulkan backend, pinned to one B70 (xpu-smi device 1) |
+| Models | `qwen3-vl:8b` (main: text and vision), `qwen3-vl:4b` (smaller comparison in E1 and E5) |
+| Generation | temperature 0.2 (0 for decode speed), app defaults for token limits; Qwen3 thinking off |
+| Privacy | Ollama `OLLAMA_NO_CLOUD=1`; LangSmith tracing off |
+
+Each run records the git commit, Ollama model digests, prompt-bundle hash,
+fixture-manifest hash and start time. Runs are sequential unless stated.
+
+## E1 — Guide quality and latency on fixed fixtures
+
+- **Input:** the 14 content cases of `backend/evals/reading/manifest.json`. The 3 import-failure cases are reported
+  separately as a pass/fail check.
+- **Configurations:** `qwen3-vl:8b` and `qwen3-vl:4b`.
+- **Command:** `scripts/eval_reading.py candidate --stages segment,guide --jobs 1`, one run per configuration.
+- **Metrics** (computed by `scripts/b70_report.py` from `results.json`):
+  - units published / held / failed, with failure codes;
+  - **time to first published guide** per case: segmentation time plus the guide times of units up to and including
+    the first unit whose status is `accepted`. Cases with no published unit are counted, not timed;
+  - guide time of published units: median and range;
+  - model calls and tokens per published guide;
+  - required-item retention in published guides (`kept / total_keep` of the manifest), forbidden and narration hits.
+
+## E2 — Same model, same server: CPU vs B70
+
+- Ollama `qwen3-vl:8b` on the server's CPUs only (`num_gpu: 0`, no layers on a GPU) vs on the B70.
+- Decode speed: one warm-up, then 3 greedy runs of a fixed 256-token prompt. Reported: median tok/s and time to first
+  token (Ollama's eval and prompt-eval durations), load time.
+- `eval_reading.py candidate --cases code-block,list-tcp`: one warm-up run (discarded), then 2 runs per device.
+  Reported: wall time per case and per published guide.
+
+## E3 — Does review make guides better?
+
+- **Pairs:** for each sampled unit, the first draft (`state["draft"]`, exported before review) and the published or
+  held final guide. At least 12 distinct units across fixture types; units whose draft is unchanged are included.
+- **Scoring:** two team members score each pair blind (X/Y order randomized per rater, keys hidden until both score
+  sheets are frozen) with `backend/evals/reading/RUBRIC.md`: faithfulness, completeness, clarity (1–5) and major
+  errors (wrong formula, fabricated claim, missing key condition).
+- **Reported:** individual scores, raw agreement, Cohen's κ for "has a major error", disagreements before
+  reconciliation, and every pair.
+- **Rule:** with fewer than 12 complete, independently double-scored pairs, **no aggregate effectiveness claim** is
+  made; only individual examples and operational counts.
+- **Pre-registered wording** if the result is neutral: "Review caught X major errors and introduced Y across N paired
+  guides. We observed no net quality improvement. H of T attempted guides were withheld." If reviewed guides are worse:
+  "Reviewed guides contained more major errors than initial drafts.", with the example shown.
+
+## E4 — Does the tutor react to the reasoning, not only the answer?
+
+- `scripts/assess_probe.py --runs 3` on `backend/evals/assessment/items.json` (3 team-authored questions × 5 answer
+  kinds: sound, right conclusion with wrong reason, incomplete, wrong, unclear), through the app's assessment code.
+- Configuration: `qwen3-vl:8b`.
+- **Primary endpoint:** number of the 45 trials in which the tutor's action is one the rules allow
+  for that kind of answer (`expected_actions` in the items file). A sound answer must advance; every other kind must
+  not advance.
+- Also reported: assessment and action counts per kind, invalid outputs, time per judgement.
+- Known limitation: feedback text is written in Traditional Chinese whatever the source language; routing is not
+  affected. If the language fix lands before the run, the run records it.
+
+## E5 — What a reader waits for in guided-reading mode
+
+- Browser script on the app as a reader uses it: a fresh session, *Guide me* on the same page, reading at the
+  configured reading speed, then *Quiz*. Three fresh runs each with `qwen3-vl:8b` and `qwen3-vl:4b`.
+- Reported per run: click → first guide card visible; whether the next topic was ready when the reader reached it, and
+  the wait if not; quiz request → first question visible. Median and range over the 3 runs.
+
+## E6 — Energy per action and network isolation
+
+- **Energy:** `xpu-smi` power of the B70 sampled during E5 runs, aligned with the browser timestamps, integrated
+  over each action (trapezoid rule). Reported in Wh per action for the card that runs the model, with its idle power
+  over the same window.
+  The figure is **GPU board power only**; CPU, memory and power-supply losses are not included.
+- **Network isolation:** one run inside a Linux network namespace whose only exit is a veth pair into a second, empty namespace, where `tcpdump` records every packet. The
+  app's processes (Ollama, backend, frontend server) run inside; the workload is start-up, health check, import, guide, quiz,
+  assessment, resume and shut-down of a team-authored document.
+  - Reported: packets and DNS queries that left the app namespace (expected 0), the capture files, the namespace setup
+    script, and one control request to an external address that must fail and must appear in the capture.
+  - The browser is the reader's own and is checked separately: the Playwright network log of an E5 run must show only
+    requests to the app's own origin.
+
+## Not measured, not claimed
+
+Multi-reader concurrency, use of the second card, the OpenVINO adapter (text only, not used in the demo), long-run stability, larger models, learning outcomes, and any
+cost comparison with cloud services.
+
+## Deviations
+
+(none yet)
