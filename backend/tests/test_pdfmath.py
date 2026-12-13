@@ -80,6 +80,23 @@ def test_rows_align_on_their_relations():
     assert to_latex(row1 + row2, []) == "\\begin{aligned}G&=a \\\\ &=b\\end{aligned}"
 
 
+def test_rows_inside_a_pair_of_braces_are_one_group_beside_their_left_side():
+    """SBRL ch. 3 (recycling robot): "v(h) = max{ p(h)… , p(w)… }" with the left side half-way between the two rows,
+    three times over. Read together, the lower row became subscripts of the upper one ("p_{p}(_{(}h_{h}"), and the
+    three left braces stacked over each other were joined as pieces of one."""
+    def brace(tex, x, top, bottom):
+        return Sym(tex, [x, top, x + 7, bottom], None, 10, "CMEX10")
+
+    syms = []
+    for k, (lhs, a, b) in enumerate([(["v", "="], "p", "q"), (["="], "r", "s")]):
+        y = 100 + 28 * k                      # rows at y - 6 and y + 6, the left side on y
+        syms += [g(c, 10 + 8 * i, y, font="CMR10") for i, c in enumerate(lhs)]
+        syms += [brace("\\{", 30, y - 14, y + 10), g(a, 40, y - 6), g("1", 46, y - 6, font="CMR10"),
+                 g(b, 40, y + 6), g("2", 46, y + 6, font="CMR10"), brace("\\}", 54 + 3 * k, y - 14, y + 10)]
+    assert to_latex(syms, []) == ("\\begin{aligned}v&=\\left\\{\\begin{array}{l}p1 \\\\ q2\\end{array}\\right\\} \\\\ "
+                                  "&=\\left\\{\\begin{array}{l}r1 \\\\ s2\\end{array}\\right\\}\\end{aligned}")
+
+
 # -- a page ------------------------------------------------------------------------------------------------------
 def make_pdf() -> bytes:
     """A paragraph with x² and an inline fraction, then a display with an equation number."""

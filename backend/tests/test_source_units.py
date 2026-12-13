@@ -824,6 +824,36 @@ def test_a_numbered_section_heading_needs_no_finished_line_before_it_and_a_formu
     assert heads == ["3.4 Unified Notation for Episodic and Continuing Tasks"]
 
 
+def test_a_notes_paragraph_opening_with_a_section_number_is_no_heading():
+    """SBRL ch. 2's historical remarks: each paragraph opens with the section it is about, and "2.8 Gradient bandit
+    algorithms are …" (320 chars) was read as section 2.8 again, after 2.10, with the paragraph as its title."""
+    body = "The agent observes the state and picks an action, and the environment answers with a reward signal. " * 3
+    note = ("2.8 Gradient bandit algorithms are a special case of the gradient-based reinforcement learning algorithms "
+            "introduced by Williams (1992), and that later developed into the actor–critic and policy-gradient algorithms "
+            "that we treat later in this book. Our development here was influenced by that by Balaraman Ravindran")
+    pages = [body + "\n\nBibliographical and Historical Remarks\n\n" + note + "\n\n" + body.strip()
+             + "\n\n2.9 Associative Search (Contextual Bandits)\n\n" + body.strip()]
+    _, blocks = extract_blocks("m", "page", 1, 1, pages)
+    heads = [b.text for b in blocks if b.kind == "heading"]
+    assert heads == ["2.9 Associative Search (Contextual Bandits)"]   # the real section still is one
+
+
+def test_a_drawn_figures_text_is_left_out_and_a_line_introducing_a_formula_is_no_heading():
+    """SBRL ch. 2: the labels of figure 2.1 ("1 2 6 3 5 4 7 8 9 10", "Action") and "Using this, we can write" before a
+    derivation were read as headings."""
+    body = "\n".join(["The agent observes the state and picks an action, and the environment answers"] * 3
+                     + ["with a reward signal."])
+    pages = [body + "\n\n$$q_{\\ast}(2)$$\n\n$$q_{\\ast}(10)$$ Reward distribution\n\n1 2 6 3 5 4 7 8 9 10\n\nAction\n\n"
+             "Figure 2.1: An example bandit problem from the 10-armed testbed. The true value of each\n"
+             "of the ten actions was selected according to a normal distribution.\n\n" + body
+             + "\n\nUsing this, we can write\n\n$$\\pi_t(x) = \\frac{e^{H_t(x)}}{\\sum_b e^{H_t(b)}}$$\n\n" + body]
+    _, blocks = extract_blocks("m", "page", 1, 1, pages)
+    texts = " ".join(b.text for b in blocks)
+    assert [b.text for b in blocks if b.kind == "heading"] == []
+    assert "Reward distribution" not in texts and "1 2 6 3" not in texts and "q_{\\ast}(2)" not in texts
+    assert "Figure 2.1: An example bandit problem" in texts and "Using this, we can write" in texts
+
+
 def test_an_equation_number_does_not_hide_the_sentence_end_before_it():
     body = "The dynamics function gives the probability of each next state and reward for every state and action. " * 3
     pages = [body + "It satisfies\n\nΣ p(s′, r | s, a) = 1, for all s ∈ S, a ∈ A(s). (3.3)\n\n" + body.strip()
@@ -946,3 +976,19 @@ def test_an_english_paragraph_on_the_same_subject_is_no_summary_by_its_letters()
     chunks = seg.make_chunks(blocks)
     assert seg.repeated_share(blocks, chunks[1], chunks[0]) < seg.REPEAT_MIN_WORDS
     assert seg.repeated_share(blocks, chunks[2], chunks[0]) > seg.REPEAT_MIN_WORDS
+
+
+def test_a_figures_ticks_read_as_display_math_are_left_out_with_its_labels():
+    """SBRL ch. 4, figure 4.2 (Jack's car rental): the contour labels came out as display math, some after a lone
+    tick number ("5", "0"), and stood in the text as four lines of formulas with nothing but symbols."""
+    body = "\n".join(["The agent observes the state and picks an action, and the environment answers"] * 3
+                     + ["with a reward signal."])
+    pages = [body + "\n\n$$\\underline{4}_{\\underline{2}_{1}}^{\\underline{3}}$$\n\n"
+             "$${}^{\\underline{3}_{\\underline{2}_{\\underline{1}}}^{4}}0$$\n\n5\n\n$${}^{!1}!2_{!3_{\\overline{-4}}}$$\n\n"
+             "0\n\n$$\\pi_{11}$$ $$\\pi_{00}$$ $$\\pi_{22}$$\n\n$$\\pi_{33}$$\n\n"
+             "Figure 4.2: The sequence of policies found by policy iteration on the car rental problem, and the\n"
+             "final state-value function.\n\n" + body + "\n\n$$v_{k+1}(s) = \\max_a q(s,a)$$\n\n" + body]
+    _, blocks = extract_blocks("m", "page", 1, 1, pages)
+    texts = " ".join(b.text for b in blocks)
+    assert "underline" not in texts and "\\pi_{11}" not in texts and "overline" not in texts
+    assert "Figure 4.2: The sequence of policies" in texts and "v_{k+1}(s) = \\max_a q(s,a)" in texts

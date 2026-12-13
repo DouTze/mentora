@@ -65,9 +65,11 @@ class MockBackend(LLMBackend):
             text = json.dumps({"role": role, "teaches": pts[:3]}, ensure_ascii=False)
         elif step == "draft":   # simulated 講義 in the session's output language: the 區塊's point, its equations
             pts = [p for _, p in meta.get("points") or []]
-            lead = (pts[0] if pts else self._first_sentence(meta.get("quote_text", "")))[:60]
+            lead = (pts[0] if pts else self._first_sentence(meta.get("quote_text", ""))).replace("$", "")[:60]
             if self._writes_source_language(meta):
-                body = "(Simulated handout) The point of this passage: " + self._first_sentence(meta.get("quote_text", ""))
+                # the passage's sentence as text: a PDF formula in it can hold glyphs no renderer sets
+                body = ("(Simulated handout) The point of this passage: "
+                        + self._first_sentence(meta.get("quote_text", "")).replace("$", ""))
                 body += "".join(f"\n\n$${f}$$\n\n(Simulated handout) The equation above relates the terms." for f in
                                 meta.get("evidence_formulas") or [])
                 check = "Can you state the point in your own words?"

@@ -23,14 +23,16 @@ import re
 
 from .schemas import Locator, SourceBlock
 
-EXTRACTION_VERSION = "blocks-v8"   # v2: heading levels and structure confidence; v3: PDF text stream cut into sentences;
+EXTRACTION_VERSION = "blocks-v11"   # v2: heading levels and structure confidence; v3: PDF text stream cut into sentences;
                                    # v4: numbered PDF headings confirmed by their siblings, runs of cell-like lines are tables;
                                    # v5: PDF footnotes kept out of the sentence they interrupt, figure-internal text dropped;
                                    # v6: a Latin "." closes a PDF paragraph, figure captions marked, a numbered section
                                    # heading after any line, a formula line never a heading, an equation number does not hide
                                    # the sentence end before it; v7: PDF evidence v2 (paragraph layout: indent, full
                                    # last line); v8: an end mark (□) or a period inside a closing formula ends a
-                                   # paragraph, a lower-case line beside a formula is no heading
+                                   # paragraph, a lower-case line beside a formula is no heading; v9: a numbered heading at most
+                                   # SECTION_HEAD_MAX_CHARS, no heading holds a sentence end, a drawn figure's text left out, a line
+                                   # introducing a formula is no heading
 # a footnote as the importer writes it (materials.pdf_page_paragraphs): "[^1]: text"
 FOOTNOTE_RE = re.compile(r"^\[\^[^\]\s]{1,6}\]:")
 MAX_BLOCK_CHARS = 700
@@ -207,6 +209,11 @@ PARA_END = SENT_END + "：:."   # a layout line ending with one of these may clo
 # a numbered section heading ("3.2 Goals and Rewards", "2.1.3 模型評估"): its number says it is one, whatever the
 # line before it ends with (an exercise, a table, a formula)
 SECTION_HEAD_RE = re.compile(r"^\s*\d{1,2}(?:\.\d{1,2}){1,3}\s+[A-Z㐀-鿿]")
+SECTION_HEAD_MAX_CHARS = 100   # a numbered title may run longer than HEADING_MAX_CHARS, but not a paragraph's length: in
+#                                a book's notes a paragraph opens with the section it is about ("2.8 Gradient bandit
+#                                algorithms are …", 320 chars) and was taken for section 2.8 again
+# a sentence ending inside the line ("… in this book. Our …", "…之後。接著…"): a title never holds two sentences
+SENTENCE_INSIDE_RE = re.compile(r"[a-z]{2}[.!?]\s+[A-Z]|[。！？]\s*\S")
 LEADER_RE = re.compile(r"[.．·・…]{4,}")   # dot leaders of a table-of-contents entry ("3.1 Title ....... 3")
 # a relation or operator sign: a line of a formula, never a heading ("r(s, a) .= E[…] =")
 MATH_SIGN_RE = re.compile(r"[=<>≤≥≠≈≡∈∉⊂⊆∑∏∫→←⇒⇔±×÷]")
@@ -283,7 +290,61 @@ def pdf_layout(units: list[str]) -> list[list[tuple[int, int, str]]]:
     found = {enum_label(units[pi][a:b].strip()) for pi, kinds in enumerate(first) for a, b, k in kinds if k == "heading"}
     found.discard(None)
     siblings = frozenset((style, n + d) for style, n in found for d in (-1, 1))
-    return _tables(units, _layout_pass(units, siblings) if siblings else first)
+    return _figures(units, _tables(units, _layout_pass(units, siblings) if siblings else first))
+
+
+DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.S)
+FIGURE_WORD_RE = re.compile(r"[A-Za-z]{2,}|[\u4e00-\u9fff]")   # a word: text, not a figure's ticks
+
+
+def _figures(units: list[str], layout: list[list[tuple[int, int, str]]]) -> list[list[tuple[int, int, str]]]:
+    """What the text layer took out of a drawn figure, and what a heading guess really was.
+
+    A figure's own text (axis ticks "0 250 500 750 1000 Steps", a legend, labels such as "Action") comes out as lines
+    of their own just before the figure's caption: the lines right before a caption that are not prose (a short line
+    that ends no sentence, a heading guess, a formula without a relation sign, a list number, a table) are the
+    figure's, and are left out ("figure_label"); the caption stays and says what the figure shows. A heading guess
+    right before a display formula introduces it ("Using this, we can write"): it is a sentence of the text. Numbered
+    headings are the book's own and stay."""
+    out = [list(kinds) for kinds in layout]
+    for pi, kinds in enumerate(out):
+        def text(k: int) -> str:
+            return units[pi][kinds[k][0]:kinds[k][1]].strip()
+
+        def unnumbered_heading(k: int) -> bool:
+            return kinds[k][2] == "heading" and enum_label(text(k)) is None and not SECTION_HEAD_RE.match(text(k))
+
+        def label(k: int) -> bool:
+            kind, t = kinds[k][2], text(k)
+            if kind == "heading":
+                return unnumbered_heading(k)
+            if kind == "formula":
+                return not MATH_SIGN_RE.search(t) and len(t) <= HEADING_MAX_CHARS * 2
+            if kind == "table" or all(x.strip().startswith("|") for x in t.splitlines()):
+                return True   # a table set right before a figure's caption is the figure's legend or labels
+            if kind in ("item", "label"):
+                return len(t) <= HEADING_MAX_CHARS and not ends_sentence(t)
+            if kind == "body" and "\n" not in t and len(t) <= HEADING_MAX_CHARS and not ends_sentence(t):
+                return True
+            # tick numbers and symbols read as display math ("5 $${}^{1}2_{3}$$", "$$\pi_{1}$$ $$\pi_{2}$$"): no word,
+            # no sentence, and no relation in any of its formulas
+            maths = DISPLAY_MATH_RE.findall(t)
+            rest = DISPLAY_MATH_RE.sub(" ", t).strip()
+            return (kind == "body" and bool(maths) and len(rest) <= HEADING_MAX_CHARS and not ends_sentence(rest)
+                    and not FIGURE_WORD_RE.search(rest) and not any(MATH_SIGN_RE.search(m) or "=" in m for m in maths))
+
+        for k in range(len(kinds)):
+            if CAPTION_RE.match(text(k)) and k and label(k - 1):
+                j = k - 1
+                while j >= 0 and label(j):
+                    a, b, _ = kinds[j]
+                    kinds[j] = (a, b, "figure_label")
+                    j -= 1
+        for k in range(len(kinds) - 1):
+            if unnumbered_heading(k) and kinds[k + 1][2] == "formula":
+                a, b, _ = kinds[k]
+                kinds[k] = (a, b, "body")
+    return out
 
 
 def _layout_pass(units: list[str], siblings: frozenset[tuple[str, int]]) -> list[list[tuple[int, int, str]]]:
@@ -306,7 +367,9 @@ def _layout_pass(units: list[str], siblings: frozenset[tuple[str, int]]) -> list
             elif BULLET_RE.match(p):
                 kind = "item"
             elif "\n" not in p and len(paras) > 1 and (prev_closed or enum_label(s) in siblings or SECTION_HEAD_RE.match(s)) \
-                    and (len(s) <= HEADING_MAX_CHARS or SECTION_HEAD_RE.match(s) and not LEADER_RE.search(s)) \
+                    and (len(s) <= HEADING_MAX_CHARS
+                         or SECTION_HEAD_RE.match(s) and len(s) <= SECTION_HEAD_MAX_CHARS and not LEADER_RE.search(s)) \
+                    and not SENTENCE_INSIDE_RE.search(s) \
                     and _width(s) <= HEADING_LINE_SHARE * full and not NO_HEADING_END_RE.search(s) \
                     and not NO_HEADING_START_RE.match(s) \
                     and not MATH_SIGN_RE.search(s):
@@ -452,6 +515,8 @@ def _page_blocks(units: list[str], start: int) -> list[dict]:
 
     for pi, kinds in enumerate(layout):
         for k, (a, b, kind) in enumerate(kinds, 1):
+            if kind == "figure_label":   # text of a drawn figure (_figures): its caption says what it shows
+                continue
             if kind == "footnote":
                 notes.append((pi, k, a, b))
                 if not group:

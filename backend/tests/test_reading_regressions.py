@@ -1,6 +1,8 @@
 """Program rules of the handout review (reading-graph-v3), each from a case seen with qwen3-vl:4b: what the program
 treats as a fact (a reprint of the textbook, a missing equation, a reviewer's quotation that is not there) and what
 it leaves to the reviewers."""
+import pytest
+
 from app.reading import agent as ra
 from app.reading import gates
 from app.reading.contracts import Edit, ParagraphCheck, ParagraphsReview, PointsReview, PointVerdict
@@ -32,7 +34,7 @@ def test_the_textbooks_equations_must_be_written_but_a_lone_symbol_need_not():
     ok = "（講義）價值函數是 $$v_\\pi(s) \\doteq \\mathbb{E}_\\pi[G_t \\mid S_t = s]$$ 也就是期望回報。"
     assert gates.handout_program(t, ok) == []
     ev = {"status": "confirmed", "transcription": {"formulas": ["S_t", "p(s', r \\mid s, a) = \\Pr\\{S_t = s'\\}"], "symbols": []}}
-    assert gates.required_formulas(task("文字層"), ev) == ["p(s',r\\mids,a)=\\Pr\\{S_t=s'\\}"]
+    assert gates.required_formulas(task("文字層"), ev) == ["p(s',r|s,a)=\\Pr\\{S_t=s'\\}"]
 
 
 def test_a_reviewers_claim_counts_only_with_quotations_that_are_really_there():
@@ -50,7 +52,9 @@ def test_a_reviewers_claim_counts_only_with_quotations_that_are_really_there():
     agreed = ParagraphsReview(paragraphs=[ParagraphCheck(id="P1", source_quote="從簡單的語言分析進階到複雜的語意理解",
                                                          relation="consistent")])
     assert gates.paragraph_findings([agreed], paras, ZH) == []          # the same claim in other words
-    assert [f.code for f in gates.paragraph_findings([agreed, real], paras, ZH)] == ["conflict"]   # either reading
+    # one reading alone is a note (CH3 3.5: a single run paired unrelated sentences); both readings make a correction
+    assert [f.code for f in gates.paragraph_findings([agreed, real], paras, ZH)] == ["conflict_unconfirmed"]
+    assert [f.code for f in gates.paragraph_findings([real, real], paras, ZH)] == ["conflict"]
     pts = [("P1", "NLP 的目標"), ("P2", "從分析到理解")]
     a = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="讓機器理解、解釋並生成人類語言"),
                              PointVerdict(id="P2", taught="no")])
@@ -59,6 +63,29 @@ def test_a_reviewers_claim_counts_only_with_quotations_that_are_really_there():
     a = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="講義裡沒有的句子"), PointVerdict(id="P2", taught="yes",
                                                                                                guide_quote="從語言分析走到語意理解")])
     assert [(f.code, f.status) for f in gates.points_findings(pts, a, guide)] == [("point_unconfirmed", "unconfirmed")]
+
+
+def test_after_a_correction_a_missing_point_is_taught_only_where_the_handout_shows_it():
+    """SBRL ch. 3: review A found three points missing, the correction rewrote one sentence, and the recheck said all
+    three were taught, quoting the points themselves: the handout was published without them."""
+    guide = "NLP 的目標是讓機器理解、解釋並生成人類語言。"
+    pts = [("P1", "NLP 從語言分析走到語意理解")]
+    a = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="NLP 從語言分析走到語意理解")])
+    assert [(f.code, f.severity) for f in gates.points_findings(pts, a, guide, recheck=True)] == [("point_missing", "major")]
+    ok = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="讓機器理解、解釋並生成人類語言")])
+    assert gates.points_findings(pts, ok, guide, recheck=True) == []
+
+
+def test_a_handout_that_stops_after_the_opening_is_too_short():
+    text = EN + " " + EN.replace("We introduce", "Then we study") + " " + EN.replace("We introduce", "Finally we see")
+    fs = [f for f in gates.handout_program(task(text), "強化學習用回報、價值函數與貝爾曼方程描述問題。") if f.code == "too_short"]
+    assert len(fs) == 1 and "insert_after" in fs[0].detail
+    assert not [f for f in gates.handout_program(task(ZH), "NLP 讓機器理解語言。") if f.code == "too_short"]   # a short passage
+
+
+def test_a_heading_is_reviewed_with_the_paragraph_under_it():
+    guide = "### 回報\n\n回報是之後獎勵的總和。\n\n**為何折扣？**\n\n折扣讓無限的總和有限。"
+    assert gates.review_paragraphs(guide) == ["### 回報\n\n回報是之後獎勵的總和。", "**為何折扣？**\n\n折扣讓無限的總和有限。"]
 
 
 def test_a_correction_changes_only_the_passages_it_names():
@@ -188,7 +215,8 @@ def test_a_formula_is_matched_by_its_equation_number_and_without_sentence_punctu
     assert gates.tidy_handout("$$x=1\\tag{9.9}$$", source).startswith("$$x=1\\tag{9.9}$$")   # not the passage's
     t = ra.ReadingTaskInput.model_construct(text=source, language="src", block_ids=[])
     inline = "The dynamics are $p(s',r|s,a)\\doteq\\Pr\\{S_t=s'\\}\\tag{3.2}$ for every state."
-    assert [f.code for f in gates.handout_program(t, inline)] == []
+    # matched as the textbook's formula; KaTeX sets \tag only in a display, so the page check asks to correct it
+    assert [f.code for f in gates.handout_program(t, inline)] in ([], ["math_render"])
 
 
 
@@ -282,3 +310,134 @@ def test_a_formula_the_region_shows_in_part_is_the_passages_own_not_another_to_w
         "\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\nabla L"]}}
     extra = [f for f in gates.required_formulas(t, ev) if f not in ra.source_formulas(src)[0]]
     assert extra == [ra._norm_math("\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\nabla L")]
+
+
+def test_a_formula_handed_to_the_model_keeps_the_space_that_ends_a_command():
+    """The table of the recycling robot was read as p(s' \\mid s, a) = …; squeezed to "\\mids" the formula a handout
+    had to write was broken, and the fix step "repaired" it into \\backslash. A table's empty cell (r = -) is no
+    formula to write."""
+    from app.reading import gates
+    from app.reading.agent import _norm_math
+    assert _norm_math(r"p(s' \mid s, a) = 1 - \alpha") == r"p(s'|s,a)=1-\alpha"
+    assert _norm_math(r"x \in \mathcal S") == r"x\in\mathcal S"
+    assert _norm_math(r"p(s'\mid s,a)") == _norm_math(r"p(s' \mid  s , a)")
+    assert _norm_math(r"\left( x \right)\,\mid\,y") == r"(x)|y"
+    assert gates.EMPTY_SIDE_RE.search("r(s, a, s') = -") and not gates.EMPTY_SIDE_RE.search("r(s, a, s') = -3")
+
+
+def test_a_handout_writes_formulas_without_frames():
+    r"""qwen3-vl:4b framed formulas in \boxed{…} (and looped on it); one frame left unclosed showed in red."""
+    from app.reading.gates import unbox
+    assert unbox(r"狀態（$\boxed{s'\}$）與 $\boxed{\mathscr{S} = \{\text{high}\}}$。") == r"狀態（$s'$）與 $\mathscr{S} = \{\text{high}\}$。"
+    assert unbox(r"$$\boxed{\boxed{x}} = 1$$") == "$$x = 1$$"
+
+
+def test_a_correction_pasting_the_english_textbook_into_a_chinese_handout_is_not_applied():
+    from app.reading.contracts import HandoutFix
+    guide = "代理與環境之間的邊界位置會隨著不同目的而變化。"
+    fix = HandoutFix.model_validate({"edits": [
+        {"problem": "F1", "action": "insert_after", "old": "",
+         "new": "The MDP framework is a considerable abstraction of the problem of goal-directed learning from interaction. "
+                "It proposes that whatever the details of the apparatus, any such problem reduces to three signals."},
+        {"problem": "F2", "action": "insert_after", "old": "", "new": "MDP 框架把目標導向的學習簡化成動作、狀態與獎勵（reward）三種信號。"}]})
+    new, applied, skipped = gates.apply_edits(guide, fix.edits)
+    assert [a["problem"] for a in applied] == ["F2"] and "The MDP" not in new and skipped[0].startswith("F1")
+
+
+def test_a_formula_written_with_a_bar_is_the_textbooks_formula_with_mid():
+    t = task("轉移機率見下表。")
+    ev = {"status": "confirmed", "transcription": {"formulas": [r"p(s' \mid s, a) = 1 - \alpha"], "symbols": []}}
+    assert gates.required_formulas(t, ev) == [r"p(s'|s,a)=1-\alpha"]
+    assert not [f for f in gates.handout_program(t, "（講義）高電量時搜尋，電量變低的機率是 $p(s'|s,a)=1-\\alpha$。", ev)
+                if f.code == "formula_missing"]
+
+
+def test_an_environment_written_inline_or_with_a_backslash_too_many_is_set_as_a_display():
+    """CH4 p. 13: "$\\\\begin{aligned}v_{k+1}(s)&…\\end{aligned}$" showed as an error."""
+    g = "只要序列 $\\\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$ 收斂。"
+    assert gates.fix_environments(g) == "只要序列 $$\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$$ 收斂。"
+    ok = "$$\\begin{aligned}x&=1 \\\\\\end{aligned}$$ 與 $a \\\\ b$"
+    assert gates.fix_environments(ok) == ok
+
+
+def test_a_math_command_wrapped_as_text_is_the_symbol_itself():
+    """CH3 p. 9: the symbol transcription wrote γ as \\text{\\gamma} and the handout copied it; KaTeX shows a math
+    command inside \\text in red."""
+    g = "若 $\\text{\\gamma}<1$，則 $\\frac{1}{1-\\mathrm{ \\gamma }}$ 有限；狀態 $\\text{high}$ 不變。"
+    assert gates.tidy_handout(g, "") == "若 $\\gamma<1$，則 $\\frac{1}{1-\\gamma}$ 有限；狀態 $\\text{high}$ 不變。"
+
+
+def test_a_table_fenced_as_markdown_under_a_list_item_is_set_as_a_table():
+    """CH3 p. 4–8: "```markdown" around a table indented under a list item showed as one line of pipes, and a formula
+    in a code span ("`$r_{search}$`") as its source. Code the handout really shows keeps its fence."""
+    g = ("- **動作**：例如：\n  ```markdown\n  | 狀態 | 動作 |\n  |---|---|\n  | high | search |\n  ```\n\n"
+         "獎勵 `$r_{search}$` 較大。\n\n```python\nx = 1\n```")
+    assert gates.fix_markdown(g) == ("- **動作**：例如：\n\n| 狀態 | 動作 |\n|---|---|\n| high | search |\n\n"
+                                     "獎勵 $r_{search}$ 較大。\n\n```python\nx = 1\n```")
+
+
+def test_a_correction_of_a_paragraph_under_a_heading_is_applied_and_keeps_the_heading():
+    """CH3 3.5: review B reads a heading with the paragraph under it; the corrector copied both as `old`, and the
+    passage over a blank line was refused three times, so the 導讀段 failed on a problem it could not correct."""
+    from app.reading.contracts import HandoutFix
+    guide = "#### 值函數與期望回報\n\n- **價值函數**：估計總期望報酬。\n- **期望回報**：見下式。\n\n下一段。"
+    paras = gates.review_paragraphs(guide)
+    review = ParagraphsReview(paragraphs=[ParagraphCheck(id="P1", guide_says="估計總期望報酬",
+                                                         source_quote="assign to each state", relation="conflict")])
+    f = gates.paragraph_findings([review], paras, "A policy's value functions assign to each state the expected return.")
+    assert f[0].draft_excerpt.startswith("- **價值函數**")
+    fix = HandoutFix.model_validate({"edits": [{"problem": "F1", "action": "replace", "old": paras[0],
+                                                "new": "#### 值函數與期望回報\n\n- **價值函數**：狀態的期望回報。"}]})
+    new, applied, skipped = gates.apply_edits(guide, fix.edits)
+    assert applied and not skipped
+    assert new == "#### 值函數與期望回報\n\n- **價值函數**：狀態的期望回報。\n\n下一段。"
+
+
+def test_an_unclosed_frame_keeps_the_braces_of_what_it_framed():
+    """CH3 p. 6: "$\\boxed{\\mathscr{S}$" lost the closing brace of \\mathscr{S} with the frame and a paragraph turned red."""
+    assert gates.unbox("狀態（$\\boxed{\\mathscr{S}$）") == "狀態（$\\mathscr{S}$）"
+    assert gates.unbox("$\\boxed{s'\\}$") == "$s'$"
+
+
+def test_an_inline_formula_broken_over_a_line_or_padded_with_spaces_is_one_formula():
+    """CH3 p. 2: a correction wrote "$S_t \\\\⏎\\in \\mathscr{S}$"; p. 7: "$ s $", "$ (s,a) $" — the renderer shows
+    both as raw text. The dollars are paired as the renderer pairs them: the gap between two formulas is no formula."""
+    g = "狀態 $S_t \\\n\\in \\mathscr{S}$，狀態-動作對（$ (s,a) $），從 $ s $ 選 $ a $"
+    assert gates.fix_environments(g) == "狀態 $S_t \\in \\mathscr{S}$，狀態-動作對（$(s,a)$），從 $s$ 選 $a$"
+    assert gates.fix_environments("$x$ to $ y $") == "$x$ to $y$"
+    for ok in ["花 $10 和 $2 買", "$$\n\\begin{aligned}a&=1 \\\\\n&=2\\end{aligned}\n$$", "$x$ 和 $y$"]:
+        assert gates.fix_environments(ok) == ok
+
+
+def test_a_math_command_wrapped_in_several_text_commands_is_the_symbol_itself():
+    """CH4 p. 1: "$\\text{\\textit{\\mathscr{S}}}$" shown in red; a text command inside \\text is text and stays."""
+    g = "記為 $\\text{\\textit{\\mathscr{S}}}$, $\\text{\\textit{\\textit{\\mathscr{R}}}}$，狀態 $\\text{\\textbf{high}}$"
+    assert gates.fix_environments(g) == "記為 $\\mathscr{S}$, $\\mathscr{R}$，狀態 $\\text{\\textbf{high}}$"
+
+
+@pytest.mark.skipif(not gates.KATEX_CHECK.exists() or not __import__("shutil").which("bun"), reason="needs bun and the frontend")
+def test_what_the_page_cannot_render_is_a_problem_to_correct_one_per_passage():
+    """CH4 p. 1–3: slips the tidy-up had never seen ("$\\text{\\textit{\\mathscr{S}}}$" in red, "$ s $" as raw text)
+    reached the reader. The page's own renderer is asked about every formula; a sentence is rewritten once."""
+    t = ra.ReadingTaskInput.model_construct(text="The sets S, A and R.", language="src", block_ids=[])
+    g = ("模型知道集合（記為 $\\text{\\textit{\\mathscr{S}}}$, $\\text{\\textit{\\mathscr{A}}}$）。\n\n"
+         "在狀態 $ s $ 選擇動作。\n\n$$x^{2$$\n\n花 $10 買，$v_{\\pi}(s)$ 正常。")
+    found = [f for f in gates.handout_program(t, g) if f.code == "math_render"]
+    assert len(found) == 3
+    assert "\\mathscr{S}" in found[0].detail and "\\mathscr{A}" in found[0].detail and "text mode" in found[0].detail
+    assert found[0].draft_excerpt.startswith("模型知道集合")
+    assert "沒有和公式配對" in found[1].detail and found[1].draft_excerpt == "在狀態 $ s $ 選擇動作。"
+    assert found[2].draft_excerpt == "$$x^{2$$"
+    assert gates.reader_notes(found)[0]["code"] == "math_render"
+    assert [f for f in gates.handout_program(t, "符號 $\\mathscr{S}$ 與 $s$，花 $10。") if f.code == "math_render"] == []
+
+
+def test_a_math_command_wrapped_as_text_keeps_its_prime():
+    """CH4 p. 6: "$v_{\\text{\\pi'}}(s)$" in red: the command with its prime is the symbol."""
+    assert gates.fix_environments("$v_{\\text{\\pi'}}(s)$") == "$v_{\\pi'}(s)$"
+
+
+def test_a_line_break_written_as_backslash_n_inside_a_formula_is_a_space():
+    """CH4 p. 2: "$$\\n\\begin{aligned}…$$" showed a red "\\n"; three corrections did not remove it."""
+    g = "$$\\n\\begin{aligned}r=-1\\end{aligned}\\n$$ 與 $\\nabla f \\neq 0$，$a\\n+b$"
+    assert gates.fix_environments(g) == "$$ \\begin{aligned}r=-1\\end{aligned} $$ 與 $\\nabla f \\neq 0$，$a +b$"

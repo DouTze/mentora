@@ -153,6 +153,37 @@ def _prose_newlines(obj, fields: tuple[str, ...]):
     return obj
 
 
+LONE_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
+
+
+def _drop_lone_surrogates(obj: Any) -> Any:
+    """A "\\udc1c" escape decodes to half a UTF-16 pair, a character no UTF-8 text can hold: storing the call failed
+    and took the whole 導讀段 down. It never stands for anything a reader could see."""
+    if isinstance(obj, str):
+        return LONE_SURROGATE_RE.sub("", obj)
+    if isinstance(obj, list):
+        return [_drop_lone_surrogates(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _drop_lone_surrogates(v) for k, v in obj.items()}
+    return obj
+
+
+class OutputCut(OutputInvalid):
+    """Prose that stops where no text can (a formula's backslash): the model closed the JSON string mid-sentence."""
+
+
+def _cut_prose(obj: Any, fields: tuple[str, ...]) -> str | None:
+    if isinstance(obj, list):
+        return next((f for x in obj if (f := _cut_prose(x, fields))), None)
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in fields and isinstance(v, str) and v.rstrip().endswith("\\"):
+                return k
+            if not isinstance(v, str) and (f := _cut_prose(v, fields)):
+                return f
+    return None
+
+
 def parse_model_json(text: str, schema: type[BaseModel], prose_fields: tuple[str, ...] = ()) -> BaseModel:
     """Valid JSON keeps its values. The LaTeX repair is used only when the strict parse fails or visibly ate a LaTeX
     command; self-escaped line breaks are restored only in the named prose fields (never in code, quotes or ids)."""
@@ -171,8 +202,12 @@ def parse_model_json(text: str, schema: type[BaseModel], prose_fields: tuple[str
                 obj, _ = dec.raw_decode(repair_latex_escapes(raw))
         except ValueError:
             obj, _ = dec.raw_decode(repair_latex_escapes(raw))
+        obj = _drop_lone_surrogates(obj)
         if prose_fields:
             obj = _prose_newlines(obj, prose_fields)
+            # CH3 p. 1–3: "狀態集合 $\\\\" }" — a model wrote a formula's backslashes, then the closing quote
+            if field := _cut_prose(obj, prose_fields):
+                raise OutputCut(f"「{field}」寫到公式中途就結束了（結尾是反斜線）")
         return schema.model_validate(obj)
     except ValidationError as e:
         err = e.errors()[0]
@@ -190,6 +225,24 @@ class TaskContext:
     session_id: str | None = None
     command_id: str | None = None
     operation_key: str | None = None
+
+
+LOOP_WARNING = ("上一次輸出一直重複同樣的內容，寫到長度上限被中止了。請重新作答：寫得精簡，每個欄位只寫一次，"
+                "不要重複句子、表格列或符號，只輸出一個符合格式的 JSON 物件。")
+LOOP_TAIL = 400       # characters of the cut-off end that are inspected
+LOOP_UNIT = 60        # longest repeated unit
+LOOP_MIN_REPEATS = 6  # a unit repeated this many times back to back ends the output
+
+
+CUT_WARNING = ("上一次輸出寫到公式中途就結束了，內容不完整。請重新完整作答，每個公式都寫完並用 $ 收尾，"
+               "只輸出一個符合格式的 JSON 物件。")
+
+
+def looped(text: str) -> bool:
+    """True when the output stops inside a repetition loop (e.g. "\\boxed{\\boxed{..." until the token limit): its
+    end is one short unit repeated back to back, which no finished JSON object ends with."""
+    tail = (text or "").rstrip()[-LOOP_TAIL:]
+    return bool(tail) and re.search(r"(.{1,%d}?)\1{%d,}$" % (LOOP_UNIT, LOOP_MIN_REPEATS - 1), tail, re.S) is not None
 
 
 def _record(ctx: TaskContext, *, task, node, purpose, prompt_version, messages, source_ids, params) -> CallRecord:
@@ -233,7 +286,8 @@ async def run_structured(ctx: TaskContext, messages: list[BaseMessage], schema: 
         except BudgetExceeded as e:
             raise TaskError("budget", str(e), records=records) from e
         model = ctx.runtime.chat_model(min_max_tokens=max_tokens)
-        bind: dict[str, Any] = {"json_schema": json_schema or schema.model_json_schema(), "meta": {"task": task, **(meta or {})},
+        bind: dict[str, Any] = {"json_schema": json_schema or schema.model_json_schema(),
+                                "meta": {"task": task, **(meta or {}), **({"prose": True} if prose_fields else {})},
                                 "context_tokens": fit["num_ctx"]}
         if temperature is not None:
             bind["temperature"] = temperature
@@ -254,9 +308,7 @@ async def run_structured(ctx: TaskContext, messages: list[BaseMessage], schema: 
             records.append(rec)
             if not allow_fix or purpose == "format_fix" or not ctx.budget.can("format_fix"):
                 raise TaskError("invalid_output", str(e), records=records) from e
-            msgs = list(messages) + [HumanMessage(content=(
-                "上一次輸出一直重複同一段文字，被中止了。請重新作答：每個欄位只寫一次，不要重複句子或符號，"
-                "只輸出一個符合格式的 JSON 物件。"))]
+            msgs = list(messages) + [HumanMessage(content=LOOP_WARNING)]
             purpose = "format_fix"
             continue
         except LLMError as e:
@@ -277,6 +329,13 @@ async def run_structured(ctx: TaskContext, messages: list[BaseMessage], schema: 
             # at most one format fix per call site, and only while the task's budget has one left
             if not allow_fix or purpose == "format_fix" or not ctx.budget.can("format_fix"):
                 raise TaskError("invalid_output", str(e), records=records) from e
+            if looped(text) or (rec.usage.get("completion_tokens") or 0) >= max_tokens or isinstance(e, OutputCut):
+                # cut off by the token limit (a loop, near-verbatim rows of a table, …) or by the model itself in the
+                # middle of a formula: quoting it back (at temperature 0) only replays it, so retry from the original
+                # prompt with the warning
+                msgs = list(messages) + [HumanMessage(content=CUT_WARNING if isinstance(e, OutputCut) else LOOP_WARNING)]
+                purpose = "format_fix"
+                continue
             msgs = msgs + [AIMessage(content=text), HumanMessage(content=(
                 f"你的輸出不符合要求：{e}。請修正這個問題，只輸出一個符合格式的 JSON 物件，不要有其他文字。"))]
             purpose, temperature = "format_fix", 0.0

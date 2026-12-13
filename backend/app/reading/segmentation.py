@@ -1213,11 +1213,46 @@ def section_paths(blocks: list[SourceBlock]) -> dict[str, list[str]]:
     return out
 
 
+HANDOUT_MAX_TOKENS = UNIT_MAX_TOKENS   # the most source one handout is written from: a small model given more at once
+#                                       compresses it; a longer 主題 is cut between paragraphs
+CUT_EARLY = 0.6                         # a part may close this early (of its share) where the outline's topic changes
+
+
+def topic_key(topic: str) -> str:
+    return re.sub(r"\s+", " ", (topic or "").strip().lower())
+
+
+def handout_groups(raw: list[tuple], size) -> list[tuple]:
+    """The 導讀段 of a 主題 (raw: its paragraphs as (block_ids, topic, aspect, summary) from the outline). The model
+    judged the 主題 one topic, so it is one handout: written paragraph by paragraph, each handout re-explained what
+    the one before had taught. Only a 主題 too long for one handout (HANDOUT_MAX_TOKENS) is cut, between paragraphs,
+    into near-equal parts, closing a part early where the outline names a new topic, so a cut falls between ideas."""
+    sizes = [size(r[0]) for r in raw]
+    total = sum(sizes)
+    parts = max(1, -(-total // HANDOUT_MAX_TOKENS))
+    target = total / parts
+    groups: list[list[tuple]] = [[]]
+    acc = 0
+    for j, (r, s) in enumerate(zip(raw, sizes)):
+        if groups[-1] and len(groups) < parts:
+            turn = topic_key(r[1]) != topic_key(raw[j - 1][1])
+            if acc + s / 2 > target or (turn and acc >= CUT_EARLY * target) or acc + s > HANDOUT_MAX_TOKENS:
+                groups.append([])
+                acc = 0
+        groups[-1].append(r)
+        acc += s
+    return [([i for r in g for i in r[0]],
+             "／".join(dict.fromkeys(r[1].strip() for r in g if r[1].strip())),
+             "、".join(dict.fromkeys(r[2].strip() for r in g if r[2].strip())),
+             "；".join(r[3].strip() for r in g if r[3].strip())) for g in groups]
+
+
 def unit_chunks(u: SourceUnit, ordered: list[SourceBlock], pos: dict[str, int]) -> list[dict]:
     """The unit's 區塊 with their text: the planner's (with outlines), or, for a unit planned another way, grouped
     by the program now (no outline). A 區塊 of headings only has no text and is left out."""
     if u.chunks:
-        raw = [(c.block_ids, c.topic, c.aspect, c.summary) for c in u.chunks]
+        raw = handout_groups([(c.block_ids, c.topic, c.aspect, c.summary) for c in u.chunks],
+                             lambda ids: estimate_tokens(unit_text([ordered[pos[i]] for i in ids])))
     else:
         lo, hi = pos[u.block_ids[0]], pos[u.block_ids[-1]] + 1
         raw = [([ordered[i].block_id for i in c], "", "", "") for c in make_chunks(ordered, lo, hi)]

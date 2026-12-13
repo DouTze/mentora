@@ -119,7 +119,11 @@ def expand_quote(text: str, fragment: str, min_chars: int = 6) -> str:
 
 def _norm_math(s: str) -> str:
     """Cosmetic KaTeX differences only: spacing commands, \\left/\\right, \\dfrac/\\tfrac, braces around one token."""
-    t = re.sub(r"\\[,;:!]|\\(?:left|right|displaystyle)\b|\s+", "", s or "")
+    t = re.sub(r"\\[,;:!]|\\(?:left|right|displaystyle)\b", " ", s or "")
+    t = re.sub(r"\\(?:mid|vert)(?![A-Za-z])", "|", t)   # p(s'|s,a) and p(s' \mid s,a) are one formula
+    # spacing goes, except the one space that ends a command before a letter: "\mid s" is not "\mids"
+    t = re.sub(r"(\\[A-Za-z]+)\s+(?=[A-Za-z])", "\\1\0", t)
+    t = re.sub(r"\s+", "", t).replace("\0", " ")
     t = re.sub(r"\\[dt]frac", r"\\frac", t)
     return re.sub(r"([_^])\{(\\[A-Za-z]+|[A-Za-z0-9])\}", r"\1\2", t)
 

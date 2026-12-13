@@ -27,6 +27,10 @@ THINK_PREFILL = "<think>\n\n</think>\n\n"
 
 
 REPEAT_ABORT = ("token repeat limit", "prediction aborted")
+# Long prose inside JSON (a handout) let qwen3-vl:4b fall into LaTeX loops such as "\\boxed{\\boxed{..." in about half
+# the retries of some passages; a mild repeat penalty ended them in every replay without bending the formulas. Only
+# for prose calls: structured answers (reviews) repeat their keys and labels by design.
+PROSE_REPEAT_PENALTY = 1.15
 
 
 def generation_error(detail: str) -> LLMError:
@@ -150,6 +154,7 @@ class OllamaBackend(LLMBackend):
             "format": (meta or {}).get("json_schema") or "json",
             "think": False,  # Qwen3: disable thinking so the reply is the JSON only
             "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": context_tokens,
+                        **({"repeat_penalty": PROSE_REPEAT_PENALTY} if (meta or {}).get("prose") else {}),
                         **({"seed": sampling_seed()} if sampling_seed() is not None else {})},
         }
         t0 = time.perf_counter()

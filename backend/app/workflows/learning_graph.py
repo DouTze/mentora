@@ -33,7 +33,6 @@ Rules this graph keeps:
 - engine.decide keeps every teaching rule; the model only judges."""
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 from dataclasses import dataclass
@@ -362,14 +361,14 @@ def build_learning_graph(deps: WorkflowDeps, checkpointer):
     async def run_blocks(sid: str, task: ra.ReadingTaskInput, q: dict, tag: str, command_id: str | None, *,
                          attempts: dict[int, int] | None = None, keep: dict[int, dict] | None = None) -> tuple[dict, list]:
         """(overview, one entry per 區塊). Each 區塊 runs the guided-reading subgraph on its own text, budget and
-        operation key, concurrently (the backend pool limits real parallelism). A model that cannot be reached
-        stops the whole 主題 after the others finished (their results are kept)."""
+        operation key, one after another. A model that cannot be reached stops the 主題 (the 區塊 written so far are
+        kept)."""
         r = row(sid)
         chunks = tg.chunks_of(q)
         keep, attempts = keep or {}, attempts or {}
         overview = await topic_overview(sid, task, q, command_id)
 
-        async def one(k: int):
+        async def one(k: int, prev: list[str]):
             """A 區塊 whose run broke down (an output that could not be read) is run again on its own, up to
             READING_BLOCK_ATTEMPTS attempts in all. A handout that did not pass its review is never redrafted: the
             subgraph has already corrected it in place."""
@@ -379,15 +378,16 @@ def build_learning_graph(deps: WorkflowDeps, checkpointer):
             n = max(1, config.READING_BLOCK_ATTEMPTS)
             earlier: list[dict] = []   # the attempts that failed before the last one (kept in the record)
             for i, att in enumerate(range(first, first + n)):
-                entry = await run_once(k, att)
+                entry = await run_once(k, att, prev)
                 if entry.get("status") == "accepted" or i == n - 1 or not tg.worth_retrying(entry.get("error")):
                     break
                 earlier.append({"attempt": att, **(entry.get("error") or {})})
             return {**entry, "failed_attempts": earlier} if earlier else entry
 
-        async def run_once(k: int, att: int):
+        async def run_once(k: int, att: int, prev: list[str]):
             ev = symbol_evidence(r, {**q, "block_ids": chunks[k]["block_ids"], "text": chunks[k]["text"]})
-            bt = tg.block_task(task.model_copy(update={"attempt": att}), q, k, overview, ev)
+            bt = tg.block_task(task.model_copy(update={"attempt": att, "prev_points": (task.prev_points + prev)[-6:]}),
+                               q, k, overview, ev)
             hit = repo.get_artifact(block_key(bt))
             if hit:
                 return {**hit["payload"], "attempt": att}
@@ -411,11 +411,22 @@ def build_learning_graph(deps: WorkflowDeps, checkpointer):
                                   workflow_version=ra.READING_WORKFLOW_VERSION)
             return entry
 
-        results = await asyncio.gather(*(one(k) for k in range(len(chunks))), return_exceptions=True)
-        for x in results:
-            if isinstance(x, BaseException):
-                raise x
-        return overview, list(results)
+        # in order, each 區塊 told what the ones before it taught (their key points), so it builds on them instead of
+        # teaching them again; written side by side, each re-explained the 主題 from the start
+        results: list = []
+        error: BaseException | None = None
+        prev: list[str] = []
+        for k in range(len(chunks)):
+            try:
+                x = await one(k, prev)
+            except Exception as e:   # a model that cannot be reached: the 區塊 written so far are kept
+                error = error or e
+                break
+            results.append(x)
+            prev = prev + list(x.get("key_points") or [])
+        if error is not None:
+            raise error
+        return overview, results
 
     async def guide_topic(state: WorkflowState, idx: int, q: dict) -> dict:
         """The guide node for a 主題 with 區塊. A retry_blocks command re-runs only the 區塊 that failed."""

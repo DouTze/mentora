@@ -18,9 +18,14 @@ Nothing here decides that two sentences mean the same thing; the program decides
 whether the evidence offered is real."""
 from __future__ import annotations
 
+import functools
 import json
+import logging
 import re
+import shutil
+import subprocess
 import unicodedata
+from pathlib import Path
 
 from . import agent as ra
 from .source import sentence_cuts
@@ -255,7 +260,7 @@ def bound_strings(sch: dict, limit: int = FREE_TEXT_MAX) -> dict:
 # the durable per-node results of a guide operation carry it). The label is bumped on purpose; the hash of the
 # modules that decide acceptance also changes it whenever that code changes, so a forgotten bump cannot reuse a
 # stale verdict.
-GATE_RULES_LABEL = "handout-v2"
+GATE_RULES_LABEL = "handout-v5"
 
 
 def _verifier_version() -> str:
@@ -294,16 +299,40 @@ def handout_points(t: ra.ReadingTaskInput) -> list[tuple[str, str]]:
     return []
 
 
-REVIEW_B_RUNS = 2   # review B reads each handout twice; a paragraph either run finds in conflict is corrected. On recorded
-#                     handouts one run caught 3–5 of 7 planted contradictions, the two runs together 6, with no more
-#                     false alarms (1 of 34 handouts) than one run
+REVIEW_B_RUNS = 2   # review B reads each handout twice; a conflict is corrected only when both runs name it (with a
+#                     textbook sentence that is really there): one run alone paired unrelated sentences as contradictions
+#                     (CH3 3.5, failed twice on them), so a single reading is a note for the reader
 DISPLAY_ONLY_RE = re.compile(r"^\s*\$\$.*\$\$\s*$", re.S)
+
+
+HEADING_ONLY_RE = re.compile(r"^\s*(#{1,6}\s.*|\*\*[^*\n]+\*\*[:：]?)\s*$")
 
 
 def review_paragraphs(text: str) -> list[str]:
     """The handout paragraphs review B checks: blank-line separated, a paragraph that is only a display formula left
-    to the program checks (whether a formula is written right is a fact the program compares, not a claim)."""
-    return [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip() and not DISPLAY_ONLY_RE.match(p)]
+    to the program checks (whether a formula is written right is a fact the program compares, not a claim). A
+    heading goes with the paragraph under it: alone it says nothing to compare, and a reviewer called such lines
+    conflicts it could not quote (7–15 false notes on one handout)."""
+    out, head = [], ""
+    for p in (x.strip() for x in re.split(r"\n\s*\n", text or "")):
+        if not p or DISPLAY_ONLY_RE.match(p):
+            continue
+        if HEADING_ONLY_RE.match(p):
+            head = f"{head}\n\n{p}".strip()
+            continue
+        out.append(f"{head}\n\n{p}" if head else p)
+        head = ""
+    return out
+
+
+def without_heading(passage: str) -> str:
+    """A handout passage without the heading lines (and blank lines) it opens with: review B reads a heading with the
+    paragraph under it, but a correction changes sentences, and a passage running over a blank line is refused."""
+    lines = (passage or "").strip().split("\n")
+    k = 0
+    while k < len(lines) - 1 and (not lines[k].strip() or HEADING_ONLY_RE.match(lines[k])):
+        k += 1
+    return "\n".join(lines[k:]).strip() if any(x.strip() for x in lines[k:]) else (passage or "").strip()
 
 
 def paragraphs_text(paras: list[str]) -> str:
@@ -330,9 +359,10 @@ def paragraphs_schema(n: int) -> dict:
 
 def paragraph_findings(reviews: list, paras: list[str], source: str) -> list[ra.Finding]:
     """Review B's runs → findings, one per paragraph. A conflict is two passages that cannot both be true: it counts
-    when the textbook sentence it names is really in the textbook; a conflict with no such sentence is a note for the
-    reader ("may not match"). Either run naming a paragraph is enough."""
+    when every run names the paragraph and quotes a textbook sentence that is really in the textbook; named by one
+    run only, or with no such sentence, it is a note for the reader ("may not match")."""
     found: dict[int, ra.Finding] = {}
+    quoted: dict[int, int] = {}
     for review in reviews:
         for c in review.paragraphs:
             k = int(c.id[1:]) - 1 if re.fullmatch(r"P\d+", c.id or "") else -1
@@ -341,11 +371,19 @@ def paragraph_findings(reviews: list, paras: list[str], source: str) -> list[ra.
             s = ra.expand_quote(source, c.source_quote, 4) if c.source_quote.strip() else ""
             said = f"講義說「{c.guide_says.strip()}」" + (f"，課本說「{c.source_says.strip()}」" if c.source_says.strip() else "")
             if s:
-                found[k] = ra.Finding(code="conflict", check="conflicts", severity="major", draft_excerpt=paras[k],
+                quoted[k] = quoted.get(k, 0) + 1
+                if k in found and found[k].code == "conflict":
+                    continue
+                found[k] = ra.Finding(code="conflict", check="conflicts", severity="major", draft_excerpt=without_heading(paras[k]),
                                       source_excerpt=s, detail=f"{said}，兩者不可能同時成立")
             elif k not in found:
                 found[k] = ra.Finding(code="conflict_unconfirmed", check="conflicts", severity="minor", status="unconfirmed",
-                                      draft_excerpt=paras[k][:120], detail=f"審稿認為這段可能和課本不一致，但找不到對應的課本原句：{said}")
+                                      draft_excerpt=without_heading(paras[k])[:120], detail=f"審稿認為這段可能和課本不一致，但找不到對應的課本原句：{said}")
+    for k, f in found.items():
+        if f.code == "conflict" and quoted.get(k, 0) < len(reviews):   # one reading alone: a note, not a correction
+            found[k] = ra.Finding(code="conflict_unconfirmed", check="conflicts", severity="minor", status="unconfirmed",
+                                  draft_excerpt=f.draft_excerpt[:120], source_excerpt=f.source_excerpt,
+                                  detail=f"只有一次審稿認為這段和課本不一致：{f.detail}")
     return [found[k] for k in sorted(found)]
 
 
@@ -376,8 +414,20 @@ def handout_chars(source: str) -> int:
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z'’-]*")
 LATIN_WORD_CHARS = 1.7     # a Latin word says about as much as this many Chinese characters
 HANDOUT_PER_SOURCE = 2     # a handout explains its passage in about twice its length …
-HANDOUT_MIN_ZH = 250       # … and a passage of a sentence or two still in a short paragraph or two
-HANDOUT_MIN_WORDS = 120
+HANDOUT_MIN_ZH = 150       # … and a passage of a sentence or two in a short paragraph (a higher floor made a
+#                            small model pad a sentence with restatements)
+HANDOUT_MIN_WORDS = 80
+
+
+HANDOUT_MIN_SHARE = 0.4   # a handout shorter than this share of its passage stopped early: on SBRL ch. 2–3 two handouts
+#                           (0.15, 0.28) taught only the passage's opening; every other one was 0.57 or more
+
+
+def text_size(text: str) -> float:
+    """How much a text says, comparable across languages: Chinese characters plus Latin words (LATIN_WORD_CHARS)."""
+    cjk = sum(len(m) for m in CJK_SCRIPT_RE.findall(text or ""))
+    words = len(WORD_RE.findall(re.sub(r"\$\$.+?\$\$|\$[^$\n]+\$", " ", text or "", flags=re.S)))
+    return cjk + LATIN_WORD_CHARS * words
 
 
 def handout_length(text: str, language: str) -> str:
@@ -432,9 +482,11 @@ def points_template(points: list[tuple[str, str]]) -> str:
     return json.dumps({"points": [{"id": i, "taught": "yes", "guide_quote": "…"} for i, _ in points]}, ensure_ascii=False)
 
 
-def points_findings(points: list[tuple[str, str]], review, guide: str) -> list[ra.Finding]:
+def points_findings(points: list[tuple[str, str]], review, guide: str, recheck: bool = False) -> list[ra.Finding]:
     """Review A → findings. "no" is the reviewer's own verdict on the handout: a point to add. A "yes" whose quotation
-    is not in the handout is recorded (unconfirmed) and blocks nothing."""
+    is not in the handout is recorded (unconfirmed) and blocks nothing, except on a recheck: a point found missing
+    is taught only where the handout shows it (a reviewer quoting the point itself passed a handout that never
+    taught it)."""
     text = dict(points)
     out = []
     for v in review.points:
@@ -442,6 +494,9 @@ def points_findings(points: list[tuple[str, str]], review, guide: str) -> list[r
         if p is None:
             continue
         if v.taught == "no":
+            out.append(ra.Finding(code="point_missing", check="points", severity="major", item=v.id,
+                                  detail=f"講義沒有教到這個重點：{p}", suggested_fix=p))
+        elif not ra.contains_quote(guide, v.guide_quote, 4) and recheck:
             out.append(ra.Finding(code="point_missing", check="points", severity="major", item=v.id,
                                   detail=f"講義沒有教到這個重點：{p}", suggested_fix=p))
         elif not ra.contains_quote(guide, v.guide_quote, 4):
@@ -461,6 +516,7 @@ OUTPUT_FIELD_RE = re.compile(r"[\"']?\b(key_points)\b[\"']?\s*[:：]|[\"'](check
                              r"|\*\*\s*(key[ _]points|check)\s*(?:\*\*\s*[:：]|[:：]\s*\*\*)"   # also as a bold label
                              r"|^[ \t]*(key[ _]points(?:[ \t]+\w+){0,3}|check)[ \t]*[:：]", re.I | re.M)   # or opening a paragraph
 CJK_SCRIPT_RE = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+")
+EMPTY_SIDE_RE = re.compile(r"(?:=|<|>)\s*[-–—]?\s*$")   # "r(s,a,s') = -": a table's empty cell read as an equation
 EQUATION_RE = re.compile(r"=|<|>|\\(?:doteq|triangleq|approx|equiv|propto|leftarrow|gets|rightarrow|to|leq?|geq?|neq|sim)\b")
 
 
@@ -482,7 +538,8 @@ def required_formulas(t: ra.ReadingTaskInput, symbol_evidence: dict | None) -> l
     region (a lone symbol such as S_t is notation, not an equation to teach)."""
     import difflib
     display = [f for f in ra.source_formulas(t.text)[0] if not LONE_SIGN_RE.fullmatch(f)]   # an end mark (\square) is no formula
-    ev = [ra._norm_math(f) for f in evidence_formulas(symbol_evidence) if EQUATION_RE.search(f) and len(f) >= 6]
+    ev = [ra._norm_math(f) for f in evidence_formulas(symbol_evidence) if EQUATION_RE.search(f) and len(f) >= 6
+          and not EMPTY_SIDE_RE.search(f)]
     def key(f: str) -> str:   # spacing, $ delimiters, rows of an aligned display and \text{\gamma} wrappers aside
         f = re.sub(r"\\(?:text|mathrm)\{(\\[A-Za-z]+)\}", r"\1", formula_bare(f))
         return re.sub(r"\\\\|&|\s|\$|\\(?:begin|end)\{[a-z]+\*?\}", "", f).rstrip("=.,")
@@ -617,10 +674,126 @@ def place_formulas(text: str, source: str) -> str:
     return "\n\n".join(p + "".join("\n\n" + f for f in after.get(k, [])) for k, p in enumerate(paras)).strip()
 
 
+BOX_RE = re.compile(r"\\(?:boxed|fbox|framebox)\s*\{")
+
+
+def unbox(text: str) -> str:
+    """A handout writes formulas, it does not frame them: \\boxed{…} (a small model's habit, and where it loops)
+    becomes its content. A frame never closed inside its formula ("$\\boxed{s'\\}$", shown in red) loses its opening
+    and the unmatched closing brace before the formula ends."""
+    out, i = [], 0
+    for m in BOX_RE.finditer(text):
+        if m.start() < i:
+            continue
+        depth, j, end = 1, m.end(), None
+        while j < len(text) and text[j] != "$":
+            if text[j] == "\\":
+                j += 2
+                continue
+            depth += {"{": 1, "}": -1}.get(text[j], 0)
+            if depth == 0:
+                end = j
+                break
+            j += 1
+        out.append(text[i:m.start()])
+        if end is not None:
+            out.append(unbox(text[m.end():end]))
+            i = end + 1
+        else:   # unclosed before the formula ends: drop the frame and a stray "\\}" or "}" just before the "$"
+            body = text[m.end():j]
+            out.append(re.sub(r"\\?\}\s*$", "", body) if body.count("}") > body.count("{") else body)
+            i = j
+    out.append(text[i:])
+    return "".join(out)
+
+
+# "\\begin{aligned}": a line break glued to the environment's name (one backslash too many), which shows the whole
+# formula as an error; and an environment set inline ("$\begin{aligned}…$") is a display
+ENV_EXTRA_BACKSLASH_RE = re.compile(r"(?<!\\)\\\\(?=(?:begin|end)\{)")
+INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
+
+
+# "\text{\gamma}", "\text{\textit{\mathscr{S}}}" (CH4 p. 1): a math command wrapped as text, which KaTeX shows in
+# red (the symbol transcription writes it so and the handout copies it). Unwrapped from the inside out while what a
+# wrapper holds is one math command with its arguments (no text command: "\text{\textbf{high}}" is right as it is)
+TEXT_WRAPPED_COMMAND_RE = re.compile(
+    r"\\(?:text|textit|textbf|textrm|textsf|textup|mathrm)\s*\{\s*"
+    r"(\\(?!text|emph)[A-Za-z]+(?:\s*\{[^{}]*\})*'*)\s*\}")   # with its primes: \text{\pi'} (CH4 p. 6)
+
+
+def unwrap_text_commands(text: str) -> str:
+    while True:
+        new = TEXT_WRAPPED_COMMAND_RE.sub(lambda m: m.group(1), text)
+        if new == text:
+            return text
+        text = new
+
+
+# "$S_t \\⏎\\in \\mathscr{S}$" (CH3 p. 2, written by a correction): an inline formula cannot go over a line, and
+# a formula ending a line on its backslash goes on with a command on the next one
+BROKEN_INLINE_RE = re.compile(r"(?<![$\\])(\$(?!\$)[^$\n]*?)[ \t]*\\{1,2}[ \t]*\n[ \t]*(\\[A-Za-z][^$\n]*?\$)(?!\$)")
+INLINE_DOLLAR_RE = re.compile(r"\$\$|(?<!\\)\$")
+CJK_RE = re.compile(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]")
+
+
+def unpad_inline(text: str) -> str:
+    """"$ s $", "$ (s,a) $": a formula with spaces inside its dollars is not math to the renderer (shown as raw text).
+    The dollars of a line are paired from the left as the renderer pairs them, so the gap between two formulas
+    ("$x$ 到 $ y $") is never taken for one; what holds Chinese text is no formula."""
+    out = []
+    for line in text.split("\n"):
+        marks = [m.start() for m in INLINE_DOLLAR_RE.finditer(line) if m.group(0) == "$"]
+        if "$$" in line:   # a display formula on the line: left as it is
+            out.append(line)
+            continue
+        pieces, pos = [], 0
+        for a, b in zip(marks[0::2], marks[1::2]):
+            body = line[a + 1:b]
+            if body.strip() and body != body.strip() and not CJK_RE.search(body):
+                pieces += [line[pos:a], "$" + body.strip() + "$"]
+                pos = b + 1
+        out.append("".join(pieces) + line[pos:])
+    return "\n".join(out)
+
+
+# a fenced block the handout means as Markdown ("```markdown" around a table, indented under a list item): the reader
+# shows no fenced code, so the table came out as one line of pipes. Unfenced, unindented and set apart it is a table.
+FENCE_RE = re.compile(r"^[ \t]*```[ \t]*([A-Za-z]*)[ \t]*\n(.*?)\n[ \t]*```[ \t]*$", re.M | re.S)
+# "`$r_{search}$`": a formula in a code span is shown as its source
+CODE_MATH_RE = re.compile(r"`(\$[^`$\n]+\$)`")
+
+
+def fix_markdown(text: str) -> str:
+    def unfence(m: re.Match) -> str:
+        lang, body = m.group(1).lower(), m.group(2)
+        lines = [x.strip() for x in body.split("\n")]
+        table = all(x.startswith("|") for x in lines if x)
+        if lang not in ("markdown", "md") and not (lang == "" and table):
+            return m.group(0)   # code the handout really shows
+        return "\n\n" + "\n".join(lines).strip() + "\n\n"
+    text = FENCE_RE.sub(unfence, text)
+    return re.sub(r"\n{3,}", "\n\n", CODE_MATH_RE.sub(lambda m: m.group(1), text))
+
+
+# "$$\n\begin{aligned}…" (CH4 p. 2): a line break written as the two characters \n inside a formula (a model's
+# self-escaped newline), shown by KaTeX as a red "\n". No command is \n followed by a non-letter: it is a space.
+MATH_SPAN_RE = re.compile(r"\$\$.+?\$\$|(?<![$\\])\$[^$\n]+?\$", re.S)
+LITERAL_NEWLINE_IN_MATH_RE = re.compile(r"\\n(?![A-Za-z])")
+
+
+def fix_environments(text: str) -> str:
+    text = MATH_SPAN_RE.sub(lambda m: LITERAL_NEWLINE_IN_MATH_RE.sub(" ", m.group(0)), text)
+    text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
+    text = unwrap_text_commands(text)
+    text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
+    return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
+
+
 def tidy_handout(text: str, source: str) -> str:
     """What the program corrects itself, after the draft and after every correction: facts it sees exactly, which a
     small model asked to correct them gets wrong again and again (spending every correction on them)."""
     text = re.sub(r"\${3,}", "$$", strip_field_leaks(text))   # $$$…$$$: a display around an inline formula
+    text = unbox(fix_environments(fix_markdown(text)))
     return drop_repeats(place_formulas(restore_formulas(text, source), source))
 
 
@@ -651,6 +824,69 @@ def foreign_signs(guide: str, source: str) -> list[str]:
     return [c for c in dict.fromkeys(used) if c in SYMBOL_SIGNS and c not in own]
 
 
+# -- what the reader's page cannot render --------------------------------------------------------------------------
+# The page renders a handout with KaTeX (frontend RichText.tsx); a formula KaTeX cannot set shows in red and a "$" no
+# formula takes shows as plain text. The tidy-up corrects the slips seen so far; this asks the page's own renderer
+# (frontend/scripts/katex-check.ts, run by bun) about every formula, so a slip never seen before is corrected too.
+KATEX_CHECK = Path(__file__).resolve().parents[3] / "frontend" / "scripts" / "katex-check.ts"
+KATEX_TIMEOUT = 20      # seconds
+RENDER_MAX = 3          # problems given to one correction: the same slip is usually repeated
+log = logging.getLogger("mentor.reading.gates")
+
+
+@functools.lru_cache(maxsize=256)
+def render_problems(text: str) -> tuple[tuple[str, str], ...]:
+    """(formula or line, KaTeX's message or "stray") for what the page would show in red or as raw "$" text. Empty
+    when the renderer cannot be run (no bun, no frontend): the check is then left out, never failed."""
+    bun = shutil.which("bun")
+    if not text or "$" not in text or not bun or not KATEX_CHECK.exists():
+        return ()
+    try:
+        r = subprocess.run([bun, str(KATEX_CHECK)], input=json.dumps([text], ensure_ascii=False).encode("utf-8"),
+                           capture_output=True, timeout=KATEX_TIMEOUT, cwd=KATEX_CHECK.parent.parent)
+        found = json.loads(r.stdout.decode("utf-8"))[0]
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError) as e:
+        log.warning("katex check not run: %s", e)
+        return ()
+    return tuple((p["src"], p["error"]) for p in found)
+
+
+def _formula_excerpt(text: str, src: str) -> str:
+    """The passage a correction rewrites for a formula: a display formula whole, an inline one with its sentence."""
+    for opener in ("$$", "$"):
+        i = text.find(opener + src)
+        if i != -1:
+            if opener == "$$":
+                j = text.find("$$", i + 2 + len(src))
+                return text[i:j + 2 if j != -1 else len(text)]
+            return _sentence_of(text, i)
+    i = text.find(src)
+    return _sentence_of(text, i) if i != -1 else ""
+
+
+def _katex_message(error: str) -> str:
+    """KaTeX's message without its prefix and the underlined copy of the formula after "at position"."""
+    return re.sub(r"^(?:ParseError: )?KaTeX parse error: ", "", error).split(" at position")[0].strip()
+
+
+def render_findings(guide: str) -> list[ra.Finding]:
+    """One problem per passage to rewrite (a sentence with three broken formulas is one replace), at most RENDER_MAX."""
+    by_excerpt: dict[str, list[tuple[str, str]]] = {}
+    for src, error in render_problems(guide):
+        excerpt = src if error == "stray" else _formula_excerpt(guide, src)
+        by_excerpt.setdefault(excerpt, []).append((src, error))
+    out = []
+    for excerpt, problems in list(by_excerpt.items())[:RENDER_MAX]:
+        broken = [(src, _katex_message(e)) for src, e in problems if e != "stray"]
+        parts = [f"公式 ${src[:100]}$ 網頁無法顯示（{msg[:120]}）" for src, msg in broken]
+        if len(broken) < len(problems):
+            parts.append("有 $ 沒有和公式配對，網頁會把它顯示成原始文字（行內公式寫成 $…$，$ 的內側不能有空白，一個公式不能跨行）")
+        detail = "這段講義" + "；".join(parts) + "。要改成網頁能顯示的 LaTeX" + ("，數學符號不能放在 \\text{…} 裡" if broken else "")
+        out.append(ra.Finding(code="math_render", check="program", severity="major", detail=detail,
+                              draft_excerpt=excerpt))
+    return out
+
+
 def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | None = None) -> list[ra.Finding]:
     """Program checks of a handout. Every finding is a fact the program sees; each is corrected in place."""
     g = guide or ""
@@ -665,6 +901,7 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
         return out
     if (g.count("$") - 2 * g.count("$$")) % 2 or g.count("$$") % 2:
         add("broken_math", "講義的 $ 數量不成對，公式會無法顯示")
+    out += render_findings(g)
     gn = formula_bare(ra._norm_math(g))
     for f in required_formulas(t, symbol_evidence):
         if formula_bare(f) not in gn:   # the sentence punctuation left out on both sides
@@ -677,6 +914,11 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
         a, b = g.rfind("\n", 0, m.start()) + 1, g.find("\n\n", m.end())
         add("field_leak", f"講義正文裡寫進了輸出格式的欄位「{next(g for g in m.groups() if g)}」，那部分不屬於講義，要刪除",
             excerpt=g[a:b if b != -1 else len(g)].strip())
+    src, got = text_size(t.text), text_size(g)
+    if src >= HANDOUT_MIN_ZH and got < HANDOUT_MIN_SHARE * src:
+        add("too_short", f"講義只講到課文的一小部分（講義約 {got:.0f} 字，課文約 {src:.0f} 字）：課文後面的內容（例子、"
+            "推理、結論）都沒有講到。用 insert_after 把沒講到的部分依課文順序補上，old 給空字串就接在講義最後；"
+            "用講義的語言講解，不要貼上課文原文")
     for s in repeated_sentences(g)[:1]:
         add("repeated_text", f"講義同一句重複了三次以上：「{s[:40]}」", excerpt=s)
     for s in restated_sentences(g)[:2]:
@@ -711,11 +953,14 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
 
 NOTE_TEXT = {
     "point_missing": lambda f: f"這段講義可能沒有教到：{f.suggested_fix[:80]}",
+    "too_short": lambda f: "這段講義只講到課文的一部分，後面的內容建議直接閱讀課本",
+    "conflict": lambda f: f"這段講義的「{f.draft_excerpt[:60]}」審稿認為和課本不一致，修正後仍未解決，請對照課本：「{f.source_excerpt[:80]}」",
     "conflict_unconfirmed": lambda f: f"這段講義的「{f.draft_excerpt[:60]}」可能和課本不一致，建議對照課本",
     "formula_missing": lambda f: f"這段講義沒有寫出課本的公式 {f.suggested_fix[:80]}",
     "notation_mismatch": lambda f: f.detail[:100],
     "symbol_foreign": lambda f: f.detail[:100],
     "math_word": lambda f: f.detail[:100],
+    "math_render": lambda f: f"這段講義有公式可能無法正常顯示：{f.draft_excerpt[:80]}",
     "language_mixed": lambda f: f"這段講義夾雜了其他語言的文字：{f.draft_excerpt[:80]}",
     "notation_unverified": lambda f: f"PDF 的數學符號沒能確認字型，符號寫法建議對照課本：{f.detail[:80]}",
 }
@@ -725,9 +970,9 @@ ALWAYS_NOTED = {"conflict_unconfirmed", "notation_unverified"}   # never blockin
 
 
 def reader_notes(findings: list[ra.Finding]) -> list[dict]:
-    """Notes published with the handout: what is still open after the corrections (a contradiction is never
-    published; a point or a program fact left open, a contradiction the reviewer could not quote, or symbols that
-    could not be confirmed, are)."""
+    """Notes published with the handout: what is still open after the corrections (a contradiction both readings
+    found and the corrections did not resolve, a point or a program fact left open, a contradiction the reviewer could
+    not quote or only one reading found, or symbols that could not be confirmed)."""
     out = []
     for f in findings:
         make = NOTE_TEXT.get(f.code)
@@ -808,14 +1053,33 @@ def _near(flat: str, q: str) -> tuple[int, int] | None:
 
 
 
+FOREIGN_MIN_SIZE = 30     # text_size of an edit worth judging
+FOREIGN_MAX_CJK = 0.3     # a passage with less Chinese than this share is not Chinese prose
+
+
+def other_language(passage: str, guide: str) -> bool:
+    """A Chinese handout's edit written mostly in Latin words: the textbook pasted instead of taught."""
+    def cjk_share(x: str) -> float:
+        size = text_size(x)
+        return sum(len(m) for m in CJK_SCRIPT_RE.findall(x)) / size if size else 0.0
+    return text_size(passage) >= FOREIGN_MIN_SIZE and cjk_share(guide) > 0.5 and cjk_share(passage) < FOREIGN_MAX_CJK
+
+
 def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
     """(new handout, edits applied with the passage each produced, edits skipped and why). An edit applies only
     where its passage really is; everything else in the handout stays as it was."""
     text, applied, skipped = guide, [], []
     for e in edits:
         new = (e.new or "").strip()
+        if new and other_language(new, guide):
+            skipped.append(f"{e.problem or '?'}：補上的內容是課文原文的語言，要用講義的語言講解，不要貼上原文")
+            continue
         if e.action == "replace":
-            span = _locate(text, e.old)
+            # the passage as review B showed it may open with its heading: the heading stays, its sentences change
+            old_text = without_heading(e.old)
+            if old_text != (e.old or "").strip():
+                new = without_heading(new)
+            span = _locate(text, old_text)
             if span is None:
                 skipped.append(f"{e.problem or '?'}：要換掉的句子不在講義中")
                 continue

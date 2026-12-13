@@ -140,16 +140,20 @@ async def test_a_contradiction_is_corrected_in_place_and_only_the_changed_passag
     assert "F1［和課本矛盾］" in b.prompt("fix") and "從簡單的語言分析進階到複雜的語意理解" in b.prompt("fix")
 
 
-async def test_a_contradiction_left_after_three_corrections_is_not_published():
+async def test_a_contradiction_left_after_three_corrections_is_published_with_a_note_to_check_the_textbook():
+    """CH3 3.5 failed twice on contradictions the reviewer paired from unrelated sentences: a 學習講義 with a note to
+    check the textbook teaches more than no handout at all."""
     edits = [{"edits": [{"problem": "F1", "action": "replace", "old": p, "new": f"錯誤說法第 {k} 版。"}]}
              for k, p in enumerate([WRONG, "錯誤說法第 0 版。", "錯誤說法第 1 版。"])]
     b = Scripted({"draft": [handout(HANDOUT + "\n\n" + WRONG)],
                   "review_conflicts": [conflict_on("從語意理解退回到語言分析")] * 2 + [lambda m: verdicts(m, m["guide"])] * 6,
                   "fix": edits})
     out = await run(b)
-    assert out["status"] == "failed" and out["error"]["code"] == "conflict_with_textbook" and out["artifact"] is None
-    assert out["fixes"] == MAX_FIXES and b.steps().count("draft") == 1      # corrected, never redrafted
-    assert out["guide"].endswith("錯誤說法第 2 版。")                       # the corrected handout is kept for review
+    a = out["artifact"]
+    assert out["status"] == "accepted" and a["review_status"] == "passed_with_notes"
+    assert [u["code"] for u in a["unverified"]] == ["conflict"] and "請對照課本" in a["unverified"][0]["text"]
+    assert a["fixes"] == MAX_FIXES and b.steps().count("draft") == 1      # corrected, never redrafted
+    assert a["guide"].endswith("錯誤說法第 2 版。")
     assert out["budget"]["calls"] <= BUDGETS["guide"]["max_calls"]
 
 
@@ -283,17 +287,17 @@ async def test_resume_after_the_model_went_away_reuses_finished_steps(tmp_path):
     assert out["budget"]["calls"] >= 4                                     # the failed call still counts
 
 
-async def test_review_b_reads_every_paragraph_twice_and_a_conflict_either_reading_finds_is_corrected():
-    """One reading of review B caught 3–5 of 7 planted contradictions on recorded handouts, two readings together 6
-    with no more false alarms: a paragraph is corrected when either reading finds it in conflict. Display formulas
-    are left to the program checks, so the reviewer gets the prose paragraphs, each with its own verdict."""
+async def test_review_b_reads_every_paragraph_twice_and_a_conflict_only_one_reading_finds_is_a_note():
+    """One reading alone paired unrelated sentences as contradictions (CH3 3.5): a paragraph is corrected when both
+    readings find it in conflict, and one reading's verdict is a note for the reader. Display formulas are left to
+    the program checks, so the reviewer gets the prose paragraphs, each with its own verdict."""
     wrong = HANDOUT.replace("它的發展是從語言分析一路走到語意理解，也就是不只看字面，還要掌握意思。", WRONG)
-    fixed = "它的發展是從語言分析進階到語意理解。"
     b = Scripted({"draft": [handout(wrong + "\n\n$$x=1$$")],
-                  "review_conflicts": [lambda m: verdicts(m), conflict_on("從語意理解退回到語言分析")],
-                  "fix": [{"edits": [{"problem": "F1", "action": "replace", "old": WRONG, "new": fixed}]}]})
+                  "review_conflicts": [lambda m: verdicts(m), conflict_on("從語意理解退回到語言分析")]})
     out = await run(b)
-    assert out["status"] == "accepted" and out["artifact"]["fixes"] == 1
+    a = out["artifact"]
+    assert out["status"] == "accepted" and a["fixes"] == 0 and "fix" not in b.steps()
+    assert [u["code"] for u in a["unverified"]] == ["conflict_unconfirmed"]
     first = [c for c in b.calls if c["step"] == "review_conflicts"][:2]
     assert [c["meta"]["run"] for c in first] == [1, 2] and "$$x=1$$" not in first[0]["prompt"]
     assert "【P1】" in first[0]["prompt"] and "符號表記" not in first[0]["prompt"]

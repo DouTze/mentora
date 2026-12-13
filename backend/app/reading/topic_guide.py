@@ -12,7 +12,7 @@ from typing import Any
 
 from .agent import ReadingTaskInput, cited_formulas
 
-TOPIC_GUIDE_VERSION = "topic-blocks-v2"
+TOPIC_GUIDE_VERSION = "topic-blocks-v3"   # v3: one handout per 主題 (cut only past HANDOUT_MAX_TOKENS), 區塊 in order
 
 
 def chunks_of(q: dict) -> list[dict]:

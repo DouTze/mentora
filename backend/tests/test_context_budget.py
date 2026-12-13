@@ -11,7 +11,7 @@ from app.llm.context import (ContextItem, ContextOverflow, Packet, check_fit, es
                              resolve_limits)
 from app.llm.openvino import OpenVINOBackend
 from app.llm.runtime import BackendPool, CallBudget, ListSink, ModelRuntime, ModelSnapshot
-from app.llm.tasks import TaskContext, TaskError, ToolCallRequest, ToolDispatcher, run_structured
+from app.llm.tasks import TaskContext, TaskError, ToolCallRequest, ToolDispatcher, parse_model_json, run_structured
 from app.reading.tools import ReadingScope, build_tools
 
 
@@ -87,7 +87,7 @@ async def test_every_call_records_its_budget_and_uses_the_bucket():
 
 
 async def test_format_fix_that_would_overflow_drops_the_invalid_output_not_the_prompt():
-    big_bad = "x" * 9000                              # ~3150 tokens of invalid output
+    big_bad = " ".join(str(i) for i in range(1900))   # ~3150 tokens of invalid output (not a loop)
     b = Limited(5200, [big_bad, '{"answer":"ok"}'])
     ctx = ctx_for(b)
     out, recs = await run_structured(ctx, [HumanMessage(content="中" * 3000)], Out, task="ask", node="answer",
@@ -223,3 +223,55 @@ def test_tex_commands_a_json_decoder_would_turn_into_control_characters_are_kept
     g = parse_model_json(raw, HandoutDraft, ("guide",)).guide
     assert r"\tag{3.1}" in g and r"\boldsymbol{w}" in g and r"\rho" in g and "\nThe next line." in g
     assert not any(ch in g for ch in "\t\b\f\r")
+
+
+def test_half_a_unicode_pair_in_a_models_json_is_dropped_so_the_call_can_be_stored():
+    """A review answered with "\\udc1c" in a string: storing the call raised UnicodeEncodeError and the 導讀段 failed."""
+    from app.llm.tasks import parse_model_json
+    out = parse_model_json('{"answer": "a\\udc1cb \\ud83d\\ude00"}', Out)
+    assert out.answer == "ab \U0001f600"
+    out.answer.encode("utf-8")
+
+
+async def test_an_output_cut_off_inside_a_loop_is_retried_fresh_not_quoted_back():
+    """A loop the server does not abort runs to the token limit ("\\boxed{\\boxed{..."): quoting it back at temperature
+    0 replayed the same loop every time, so it is retried like an aborted loop, from the original prompt."""
+    from app.llm.tasks import looped
+    cut = '{"answer": "$' + "\\boxed{" * 300
+    assert looped(cut) and not looped(json.dumps({"answer": "好"})) and not looped('{"answer": "a, b, c')
+    b = Looping(32768, [cut, json.dumps({"answer": "好"})])
+    out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
+                                     prompt_version="t")
+    assert out.answer == "好" and recs[1].purpose == "format_fix" and "temperature" not in recs[1].request
+    retry = b.requests[1]["messages"]
+    assert len(retry) == 2 and retry[0]["content"] == "問題" and "重複" in retry[-1]["content"]
+
+
+async def test_an_output_cut_off_at_the_token_limit_is_retried_fresh_even_without_an_exact_loop():
+    """Rows of a table written over and over with small changes are no exact loop, but the output still ran to the
+    token limit: there is nothing to correct in it, so the retry starts from the original prompt."""
+    class Cut(Limited):
+        async def generate(self, messages, *, temperature, max_tokens, context_tokens, meta=None):
+            r = await super().generate(messages, temperature=temperature, max_tokens=max_tokens,
+                                       context_tokens=context_tokens, meta=meta)
+            return LLMResult(text=r.text, latency_ms=1,
+                             usage={"completion_tokens": max_tokens if "high" in r.text else 5})
+    rows = '{"answer": "' + " \\\\ ".join(f"row{i}: high -> {'low' if i % 3 else 'high'}" for i in range(40))
+    b = Cut(32768, [rows, json.dumps({"answer": "好"})])
+    out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
+                                     prompt_version="t")
+    assert out.answer == "好" and len(b.requests[1]["messages"]) == 2 and b.requests[1]["messages"][0]["content"] == "問題"
+
+
+async def test_prose_that_stops_on_a_formula_backslash_is_retried_fresh():
+    """CH3 p. 1–3: the handout ended "狀態集合 $\\" — the model wrote a formula's backslashes, then closed the JSON
+    string (558 tokens, far from the limit). Valid JSON, but no text ends there: retried from the original prompt."""
+    cut = json.dumps({"answer": "有限 MDP 的細節：\n- 狀態集合 $\\\\"})
+    b = Looping(32768, [cut, json.dumps({"answer": "狀態集合 $\\mathscr{S}$ 有限"})])
+    out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
+                                     prompt_version="t", prose_fields=("answer",))
+    assert out.answer == "狀態集合 $\\mathscr{S}$ 有限" and recs[0].error_kind == "invalid_output"
+    retry = b.requests[1]["messages"]
+    assert len(retry) == 2 and retry[0]["content"] == "問題" and "公式中途" in retry[-1]["content"]
+    # a backslash is only a cut at the very end of prose; ids and quotes are not prose
+    assert parse_model_json(json.dumps({"answer": "$a \\\\ b$ 後"}), Out, ("answer",)).answer == "$a \\\\ b$ 後"
