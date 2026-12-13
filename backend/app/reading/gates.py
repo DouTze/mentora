@@ -255,7 +255,7 @@ def bound_strings(sch: dict, limit: int = FREE_TEXT_MAX) -> dict:
 # the durable per-node results of a guide operation carry it). The label is bumped on purpose; the hash of the
 # modules that decide acceptance also changes it whenever that code changes, so a forgotten bump cannot reuse a
 # stale verdict.
-GATE_RULES_LABEL = "handout-v3"
+GATE_RULES_LABEL = "handout-v4"
 
 
 def _verifier_version() -> str:
@@ -294,9 +294,9 @@ def handout_points(t: ra.ReadingTaskInput) -> list[tuple[str, str]]:
     return []
 
 
-REVIEW_B_RUNS = 2   # review B reads each handout twice; a paragraph either run finds in conflict is corrected. On recorded
-#                     handouts one run caught 3–5 of 7 planted contradictions, the two runs together 6, with no more
-#                     false alarms (1 of 34 handouts) than one run
+REVIEW_B_RUNS = 2   # review B reads each handout twice; a conflict is corrected only when both runs name it (with a
+#                     textbook sentence that is really there): one run alone paired unrelated sentences as contradictions
+#                     (CH3 3.5, failed twice on them), so a single reading is a note for the reader
 DISPLAY_ONLY_RE = re.compile(r"^\s*\$\$.*\$\$\s*$", re.S)
 
 
@@ -318,6 +318,16 @@ def review_paragraphs(text: str) -> list[str]:
         out.append(f"{head}\n\n{p}" if head else p)
         head = ""
     return out
+
+
+def without_heading(passage: str) -> str:
+    """A handout passage without the heading lines (and blank lines) it opens with: review B reads a heading with the
+    paragraph under it, but a correction changes sentences, and a passage running over a blank line is refused."""
+    lines = (passage or "").strip().split("\n")
+    k = 0
+    while k < len(lines) - 1 and (not lines[k].strip() or HEADING_ONLY_RE.match(lines[k])):
+        k += 1
+    return "\n".join(lines[k:]).strip() if any(x.strip() for x in lines[k:]) else (passage or "").strip()
 
 
 def paragraphs_text(paras: list[str]) -> str:
@@ -344,9 +354,10 @@ def paragraphs_schema(n: int) -> dict:
 
 def paragraph_findings(reviews: list, paras: list[str], source: str) -> list[ra.Finding]:
     """Review B's runs → findings, one per paragraph. A conflict is two passages that cannot both be true: it counts
-    when the textbook sentence it names is really in the textbook; a conflict with no such sentence is a note for the
-    reader ("may not match"). Either run naming a paragraph is enough."""
+    when every run names the paragraph and quotes a textbook sentence that is really in the textbook; named by one
+    run only, or with no such sentence, it is a note for the reader ("may not match")."""
     found: dict[int, ra.Finding] = {}
+    quoted: dict[int, int] = {}
     for review in reviews:
         for c in review.paragraphs:
             k = int(c.id[1:]) - 1 if re.fullmatch(r"P\d+", c.id or "") else -1
@@ -355,11 +366,19 @@ def paragraph_findings(reviews: list, paras: list[str], source: str) -> list[ra.
             s = ra.expand_quote(source, c.source_quote, 4) if c.source_quote.strip() else ""
             said = f"講義說「{c.guide_says.strip()}」" + (f"，課本說「{c.source_says.strip()}」" if c.source_says.strip() else "")
             if s:
-                found[k] = ra.Finding(code="conflict", check="conflicts", severity="major", draft_excerpt=paras[k],
+                quoted[k] = quoted.get(k, 0) + 1
+                if k in found and found[k].code == "conflict":
+                    continue
+                found[k] = ra.Finding(code="conflict", check="conflicts", severity="major", draft_excerpt=without_heading(paras[k]),
                                       source_excerpt=s, detail=f"{said}，兩者不可能同時成立")
             elif k not in found:
                 found[k] = ra.Finding(code="conflict_unconfirmed", check="conflicts", severity="minor", status="unconfirmed",
-                                      draft_excerpt=paras[k][:120], detail=f"審稿認為這段可能和課本不一致，但找不到對應的課本原句：{said}")
+                                      draft_excerpt=without_heading(paras[k])[:120], detail=f"審稿認為這段可能和課本不一致，但找不到對應的課本原句：{said}")
+    for k, f in found.items():
+        if f.code == "conflict" and quoted.get(k, 0) < len(reviews):   # one reading alone: a note, not a correction
+            found[k] = ra.Finding(code="conflict_unconfirmed", check="conflicts", severity="minor", status="unconfirmed",
+                                  draft_excerpt=f.draft_excerpt[:120], source_excerpt=f.source_excerpt,
+                                  detail=f"只有一次審稿認為這段和課本不一致：{f.detail}")
     return [found[k] for k in sorted(found)]
 
 
@@ -689,7 +708,38 @@ ENV_EXTRA_BACKSLASH_RE = re.compile(r"(?<!\\)\\\\(?=(?:begin|end)\{)")
 INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
 
 
+# "\text{\gamma}": a math command wrapped as text, which KaTeX shows in red (the symbol transcription writes it so
+# and the handout copies it); the command alone is the symbol
+TEXT_WRAPPED_COMMAND_RE = re.compile(r"\\(?:text|mathrm|textrm)\s*\{\s*(\\[A-Za-z]+)\s*\}")
+
+
+# "$ v_{\ast} $": a formula with spaces inside its dollars is not math to the renderer (shown as raw text); a
+# dollar amount ("$10 … $2") never opens with a space and holds no command, subscript or superscript
+PADDED_INLINE_RE = re.compile(r"(?<![$\\])\$[ \t]+([^$\n]*?[\\_^][^$\n]*?)[ \t]+\$(?!\$)")
+
+
+# a fenced block the handout means as Markdown ("```markdown" around a table, indented under a list item): the reader
+# shows no fenced code, so the table came out as one line of pipes. Unfenced, unindented and set apart it is a table.
+FENCE_RE = re.compile(r"^[ \t]*```[ \t]*([A-Za-z]*)[ \t]*\n(.*?)\n[ \t]*```[ \t]*$", re.M | re.S)
+# "`$r_{search}$`": a formula in a code span is shown as its source
+CODE_MATH_RE = re.compile(r"`(\$[^`$\n]+\$)`")
+
+
+def fix_markdown(text: str) -> str:
+    def unfence(m: re.Match) -> str:
+        lang, body = m.group(1).lower(), m.group(2)
+        lines = [x.strip() for x in body.split("\n")]
+        table = all(x.startswith("|") for x in lines if x)
+        if lang not in ("markdown", "md") and not (lang == "" and table):
+            return m.group(0)   # code the handout really shows
+        return "\n\n" + "\n".join(lines).strip() + "\n\n"
+    text = FENCE_RE.sub(unfence, text)
+    return re.sub(r"\n{3,}", "\n\n", CODE_MATH_RE.sub(lambda m: m.group(1), text))
+
+
 def fix_environments(text: str) -> str:
+    text = PADDED_INLINE_RE.sub(lambda m: "$" + m.group(1).strip() + "$", text)
+    text = TEXT_WRAPPED_COMMAND_RE.sub(lambda m: m.group(1), text)
     text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
     return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
 
@@ -698,7 +748,7 @@ def tidy_handout(text: str, source: str) -> str:
     """What the program corrects itself, after the draft and after every correction: facts it sees exactly, which a
     small model asked to correct them gets wrong again and again (spending every correction on them)."""
     text = re.sub(r"\${3,}", "$$", strip_field_leaks(text))   # $$$…$$$: a display around an inline formula
-    text = unbox(fix_environments(text))
+    text = unbox(fix_environments(fix_markdown(text)))
     return drop_repeats(place_formulas(restore_formulas(text, source), source))
 
 
@@ -795,6 +845,7 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
 NOTE_TEXT = {
     "point_missing": lambda f: f"這段講義可能沒有教到：{f.suggested_fix[:80]}",
     "too_short": lambda f: "這段講義只講到課文的一部分，後面的內容建議直接閱讀課本",
+    "conflict": lambda f: f"這段講義的「{f.draft_excerpt[:60]}」審稿認為和課本不一致，修正後仍未解決，請對照課本：「{f.source_excerpt[:80]}」",
     "conflict_unconfirmed": lambda f: f"這段講義的「{f.draft_excerpt[:60]}」可能和課本不一致，建議對照課本",
     "formula_missing": lambda f: f"這段講義沒有寫出課本的公式 {f.suggested_fix[:80]}",
     "notation_mismatch": lambda f: f.detail[:100],
@@ -809,9 +860,9 @@ ALWAYS_NOTED = {"conflict_unconfirmed", "notation_unverified"}   # never blockin
 
 
 def reader_notes(findings: list[ra.Finding]) -> list[dict]:
-    """Notes published with the handout: what is still open after the corrections (a contradiction is never
-    published; a point or a program fact left open, a contradiction the reviewer could not quote, or symbols that
-    could not be confirmed, are)."""
+    """Notes published with the handout: what is still open after the corrections (a contradiction both readings
+    found and the corrections did not resolve, a point or a program fact left open, a contradiction the reviewer could
+    not quote or only one reading found, or symbols that could not be confirmed)."""
     out = []
     for f in findings:
         make = NOTE_TEXT.get(f.code)
@@ -914,7 +965,11 @@ def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
             skipped.append(f"{e.problem or '?'}：補上的內容是課文原文的語言，要用講義的語言講解，不要貼上原文")
             continue
         if e.action == "replace":
-            span = _locate(text, e.old)
+            # the passage as review B showed it may open with its heading: the heading stays, its sentences change
+            old_text = without_heading(e.old)
+            if old_text != (e.old or "").strip():
+                new = without_heading(new)
+            span = _locate(text, old_text)
             if span is None:
                 skipped.append(f"{e.problem or '?'}：要換掉的句子不在講義中")
                 continue

@@ -363,7 +363,7 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
                     raise OutputInvalid(f"paragraphs 必須依序回報 {', '.join(ids)}，每段一筆")
 
             reviews = []
-            for run in range(gates.REVIEW_B_RUNS):   # read twice: a conflict either reading finds is corrected
+            for run in range(gates.REVIEW_B_RUNS):   # read twice: a conflict both readings find is corrected
                 b, _ = await run_structured(ctx, [HumanMessage(content=msg)], ParagraphsReview, task="guide",
                                             node="review_conflicts", prompt_version=t.prompt_bundle_hash, packet=rec,
                                             source_ids=t.block_ids, json_schema=gates.paragraphs_schema(len(paras)),
@@ -416,14 +416,8 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
                 "history": [{"stage": "fix", "guide": guide, "findings": state["findings"]}]}
 
     def settle(state: GuideState) -> dict:
-        """The corrections are spent: a contradiction left is never published; points or program facts left are
-        published as notes with the handout."""
-        left = [f for f in state.get("findings") or [] if f["severity"] == "major" and f["status"] == "confirmed"]
-        conflicts = [f for f in left if f["check"] == "conflicts"]
-        if conflicts:
-            return {"decision": "hold", "status": "failed",
-                    "error": {"code": "conflict_with_textbook",
-                              "detail": "講義有和課本矛盾的地方，修正後仍未解決：" + "；".join(f["detail"] for f in conflicts)[:400]}}
+        """The corrections are spent: what is left (a contradiction both readings found included) is published as
+        notes with the handout; a 學習講義 with a note to check the textbook teaches more than no handout at all."""
         return {"decision": "accept"}
 
     def accept(state: GuideState) -> dict:

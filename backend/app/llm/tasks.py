@@ -153,6 +153,21 @@ def _prose_newlines(obj, fields: tuple[str, ...]):
     return obj
 
 
+LONE_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
+
+
+def _drop_lone_surrogates(obj: Any) -> Any:
+    """A "\\udc1c" escape decodes to half a UTF-16 pair, a character no UTF-8 text can hold: storing the call failed
+    and took the whole 導讀段 down. It never stands for anything a reader could see."""
+    if isinstance(obj, str):
+        return LONE_SURROGATE_RE.sub("", obj)
+    if isinstance(obj, list):
+        return [_drop_lone_surrogates(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _drop_lone_surrogates(v) for k, v in obj.items()}
+    return obj
+
+
 def parse_model_json(text: str, schema: type[BaseModel], prose_fields: tuple[str, ...] = ()) -> BaseModel:
     """Valid JSON keeps its values. The LaTeX repair is used only when the strict parse fails or visibly ate a LaTeX
     command; self-escaped line breaks are restored only in the named prose fields (never in code, quotes or ids)."""
@@ -171,6 +186,7 @@ def parse_model_json(text: str, schema: type[BaseModel], prose_fields: tuple[str
                 obj, _ = dec.raw_decode(repair_latex_escapes(raw))
         except ValueError:
             obj, _ = dec.raw_decode(repair_latex_escapes(raw))
+        obj = _drop_lone_surrogates(obj)
         if prose_fields:
             obj = _prose_newlines(obj, prose_fields)
         return schema.model_validate(obj)

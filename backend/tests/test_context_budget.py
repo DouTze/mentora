@@ -225,6 +225,14 @@ def test_tex_commands_a_json_decoder_would_turn_into_control_characters_are_kept
     assert not any(ch in g for ch in "\t\b\f\r")
 
 
+def test_half_a_unicode_pair_in_a_models_json_is_dropped_so_the_call_can_be_stored():
+    """A review answered with "\\udc1c" in a string: storing the call raised UnicodeEncodeError and the 導讀段 failed."""
+    from app.llm.tasks import parse_model_json
+    out = parse_model_json('{"answer": "a\\udc1cb \\ud83d\\ude00"}', Out)
+    assert out.answer == "ab \U0001f600"
+    out.answer.encode("utf-8")
+
+
 async def test_an_output_cut_off_inside_a_loop_is_retried_fresh_not_quoted_back():
     """A loop the server does not abort runs to the token limit ("\\boxed{\\boxed{..."): quoting it back at temperature
     0 replayed the same loop every time, so it is retried like an aborted loop, from the original prompt."""

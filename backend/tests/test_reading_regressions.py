@@ -50,7 +50,9 @@ def test_a_reviewers_claim_counts_only_with_quotations_that_are_really_there():
     agreed = ParagraphsReview(paragraphs=[ParagraphCheck(id="P1", source_quote="從簡單的語言分析進階到複雜的語意理解",
                                                          relation="consistent")])
     assert gates.paragraph_findings([agreed], paras, ZH) == []          # the same claim in other words
-    assert [f.code for f in gates.paragraph_findings([agreed, real], paras, ZH)] == ["conflict"]   # either reading
+    # one reading alone is a note (CH3 3.5: a single run paired unrelated sentences); both readings make a correction
+    assert [f.code for f in gates.paragraph_findings([agreed, real], paras, ZH)] == ["conflict_unconfirmed"]
+    assert [f.code for f in gates.paragraph_findings([real, real], paras, ZH)] == ["conflict"]
     pts = [("P1", "NLP 的目標"), ("P2", "從分析到理解")]
     a = PointsReview(points=[PointVerdict(id="P1", taught="yes", guide_quote="讓機器理解、解釋並生成人類語言"),
                              PointVerdict(id="P2", taught="no")])
@@ -353,3 +355,36 @@ def test_an_environment_written_inline_or_with_a_backslash_too_many_is_set_as_a_
     assert gates.fix_environments(g) == "只要序列 $$\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$$ 收斂。"
     ok = "$$\\begin{aligned}x&=1 \\\\\\end{aligned}$$ 與 $a \\\\ b$"
     assert gates.fix_environments(ok) == ok
+
+
+def test_a_math_command_wrapped_as_text_is_the_symbol_itself():
+    """CH3 p. 9: the symbol transcription wrote γ as \\text{\\gamma} and the handout copied it; KaTeX shows a math
+    command inside \\text in red."""
+    g = "若 $\\text{\\gamma}<1$，則 $\\frac{1}{1-\\mathrm{ \\gamma }}$ 有限；狀態 $\\text{high}$ 不變。"
+    assert gates.tidy_handout(g, "") == "若 $\\gamma<1$，則 $\\frac{1}{1-\\gamma}$ 有限；狀態 $\\text{high}$ 不變。"
+
+
+def test_a_table_fenced_as_markdown_under_a_list_item_is_set_as_a_table():
+    """CH3 p. 4–8: "```markdown" around a table indented under a list item showed as one line of pipes, and a formula
+    in a code span ("`$r_{search}$`") as its source. Code the handout really shows keeps its fence."""
+    g = ("- **動作**：例如：\n  ```markdown\n  | 狀態 | 動作 |\n  |---|---|\n  | high | search |\n  ```\n\n"
+         "獎勵 `$r_{search}$` 較大。\n\n```python\nx = 1\n```")
+    assert gates.fix_markdown(g) == ("- **動作**：例如：\n\n| 狀態 | 動作 |\n|---|---|\n| high | search |\n\n"
+                                     "獎勵 $r_{search}$ 較大。\n\n```python\nx = 1\n```")
+
+
+def test_a_correction_of_a_paragraph_under_a_heading_is_applied_and_keeps_the_heading():
+    """CH3 3.5: review B reads a heading with the paragraph under it; the corrector copied both as `old`, and the
+    passage over a blank line was refused three times, so the 導讀段 failed on a problem it could not correct."""
+    from app.reading.contracts import HandoutFix
+    guide = "#### 值函數與期望回報\n\n- **價值函數**：估計總期望報酬。\n- **期望回報**：見下式。\n\n下一段。"
+    paras = gates.review_paragraphs(guide)
+    review = ParagraphsReview(paragraphs=[ParagraphCheck(id="P1", guide_says="估計總期望報酬",
+                                                         source_quote="assign to each state", relation="conflict")])
+    f = gates.paragraph_findings([review], paras, "A policy's value functions assign to each state the expected return.")
+    assert f[0].draft_excerpt.startswith("- **價值函數**")
+    fix = HandoutFix.model_validate({"edits": [{"problem": "F1", "action": "replace", "old": paras[0],
+                                                "new": "#### 值函數與期望回報\n\n- **價值函數**：狀態的期望回報。"}]})
+    new, applied, skipped = gates.apply_edits(guide, fix.edits)
+    assert applied and not skipped
+    assert new == "#### 值函數與期望回報\n\n- **價值函數**：狀態的期望回報。\n\n下一段。"
