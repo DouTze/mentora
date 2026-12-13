@@ -32,7 +32,7 @@ def test_the_textbooks_equations_must_be_written_but_a_lone_symbol_need_not():
     ok = "（講義）價值函數是 $$v_\\pi(s) \\doteq \\mathbb{E}_\\pi[G_t \\mid S_t = s]$$ 也就是期望回報。"
     assert gates.handout_program(t, ok) == []
     ev = {"status": "confirmed", "transcription": {"formulas": ["S_t", "p(s', r \\mid s, a) = \\Pr\\{S_t = s'\\}"], "symbols": []}}
-    assert gates.required_formulas(task("文字層"), ev) == ["p(s',r\\mids,a)=\\Pr\\{S_t=s'\\}"]
+    assert gates.required_formulas(task("文字層"), ev) == ["p(s',r|s,a)=\\Pr\\{S_t=s'\\}"]
 
 
 def test_a_reviewers_claim_counts_only_with_quotations_that_are_really_there():
@@ -305,3 +305,43 @@ def test_a_formula_the_region_shows_in_part_is_the_passages_own_not_another_to_w
         "\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\nabla L"]}}
     extra = [f for f in gates.required_formulas(t, ev) if f not in ra.source_formulas(src)[0]]
     assert extra == [ra._norm_math("\\mathbf{w}\\leftarrow\\mathbf{w}-\\eta\\nabla L")]
+
+
+def test_a_formula_handed_to_the_model_keeps_the_space_that_ends_a_command():
+    """The table of the recycling robot was read as p(s' \\mid s, a) = …; squeezed to "\\mids" the formula a handout
+    had to write was broken, and the fix step "repaired" it into \\backslash. A table's empty cell (r = -) is no
+    formula to write."""
+    from app.reading import gates
+    from app.reading.agent import _norm_math
+    assert _norm_math(r"p(s' \mid s, a) = 1 - \alpha") == r"p(s'|s,a)=1-\alpha"
+    assert _norm_math(r"x \in \mathcal S") == r"x\in\mathcal S"
+    assert _norm_math(r"p(s'\mid s,a)") == _norm_math(r"p(s' \mid  s , a)")
+    assert _norm_math(r"\left( x \right)\,\mid\,y") == r"(x)|y"
+    assert gates.EMPTY_SIDE_RE.search("r(s, a, s') = -") and not gates.EMPTY_SIDE_RE.search("r(s, a, s') = -3")
+
+
+def test_a_handout_writes_formulas_without_frames():
+    r"""qwen3-vl:4b framed formulas in \boxed{…} (and looped on it); one frame left unclosed showed in red."""
+    from app.reading.gates import unbox
+    assert unbox(r"狀態（$\boxed{s'\}$）與 $\boxed{\mathscr{S} = \{\text{high}\}}$。") == r"狀態（$s'$）與 $\mathscr{S} = \{\text{high}\}$。"
+    assert unbox(r"$$\boxed{\boxed{x}} = 1$$") == "$$x = 1$$"
+
+
+def test_a_correction_pasting_the_english_textbook_into_a_chinese_handout_is_not_applied():
+    from app.reading.contracts import HandoutFix
+    guide = "代理與環境之間的邊界位置會隨著不同目的而變化。"
+    fix = HandoutFix.model_validate({"edits": [
+        {"problem": "F1", "action": "insert_after", "old": "",
+         "new": "The MDP framework is a considerable abstraction of the problem of goal-directed learning from interaction. "
+                "It proposes that whatever the details of the apparatus, any such problem reduces to three signals."},
+        {"problem": "F2", "action": "insert_after", "old": "", "new": "MDP 框架把目標導向的學習簡化成動作、狀態與獎勵（reward）三種信號。"}]})
+    new, applied, skipped = gates.apply_edits(guide, fix.edits)
+    assert [a["problem"] for a in applied] == ["F2"] and "The MDP" not in new and skipped[0].startswith("F1")
+
+
+def test_a_formula_written_with_a_bar_is_the_textbooks_formula_with_mid():
+    t = task("轉移機率見下表。")
+    ev = {"status": "confirmed", "transcription": {"formulas": [r"p(s' \mid s, a) = 1 - \alpha"], "symbols": []}}
+    assert gates.required_formulas(t, ev) == [r"p(s'|s,a)=1-\alpha"]
+    assert not [f for f in gates.handout_program(t, "（講義）高電量時搜尋，電量變低的機率是 $p(s'|s,a)=1-\\alpha$。", ev)
+                if f.code == "formula_missing"]

@@ -492,6 +492,7 @@ OUTPUT_FIELD_RE = re.compile(r"[\"']?\b(key_points)\b[\"']?\s*[:：]|[\"'](check
                              r"|\*\*\s*(key[ _]points|check)\s*(?:\*\*\s*[:：]|[:：]\s*\*\*)"   # also as a bold label
                              r"|^[ \t]*(key[ _]points(?:[ \t]+\w+){0,3}|check)[ \t]*[:：]", re.I | re.M)   # or opening a paragraph
 CJK_SCRIPT_RE = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+")
+EMPTY_SIDE_RE = re.compile(r"(?:=|<|>)\s*[-–—]?\s*$")   # "r(s,a,s') = -": a table's empty cell read as an equation
 EQUATION_RE = re.compile(r"=|<|>|\\(?:doteq|triangleq|approx|equiv|propto|leftarrow|gets|rightarrow|to|leq?|geq?|neq|sim)\b")
 
 
@@ -513,7 +514,8 @@ def required_formulas(t: ra.ReadingTaskInput, symbol_evidence: dict | None) -> l
     region (a lone symbol such as S_t is notation, not an equation to teach)."""
     import difflib
     display = [f for f in ra.source_formulas(t.text)[0] if not LONE_SIGN_RE.fullmatch(f)]   # an end mark (\square) is no formula
-    ev = [ra._norm_math(f) for f in evidence_formulas(symbol_evidence) if EQUATION_RE.search(f) and len(f) >= 6]
+    ev = [ra._norm_math(f) for f in evidence_formulas(symbol_evidence) if EQUATION_RE.search(f) and len(f) >= 6
+          and not EMPTY_SIDE_RE.search(f)]
     def key(f: str) -> str:   # spacing, $ delimiters, rows of an aligned display and \text{\gamma} wrappers aside
         f = re.sub(r"\\(?:text|mathrm)\{(\\[A-Za-z]+)\}", r"\1", formula_bare(f))
         return re.sub(r"\\\\|&|\s|\$|\\(?:begin|end)\{[a-z]+\*?\}", "", f).rstrip("=.,")
@@ -648,10 +650,44 @@ def place_formulas(text: str, source: str) -> str:
     return "\n\n".join(p + "".join("\n\n" + f for f in after.get(k, [])) for k, p in enumerate(paras)).strip()
 
 
+BOX_RE = re.compile(r"\\(?:boxed|fbox|framebox)\s*\{")
+
+
+def unbox(text: str) -> str:
+    """A handout writes formulas, it does not frame them: \\boxed{…} (a small model's habit, and where it loops)
+    becomes its content. A frame never closed inside its formula ("$\\boxed{s'\\}$", shown in red) loses its opening
+    and the unmatched closing brace before the formula ends."""
+    out, i = [], 0
+    for m in BOX_RE.finditer(text):
+        if m.start() < i:
+            continue
+        depth, j, end = 1, m.end(), None
+        while j < len(text) and text[j] != "$":
+            if text[j] == "\\":
+                j += 2
+                continue
+            depth += {"{": 1, "}": -1}.get(text[j], 0)
+            if depth == 0:
+                end = j
+                break
+            j += 1
+        out.append(text[i:m.start()])
+        if end is not None:
+            out.append(unbox(text[m.end():end]))
+            i = end + 1
+        else:   # unclosed before the formula ends: drop the frame and a stray "\\}" or "}" just before the "$"
+            body = text[m.end():j]
+            out.append(re.sub(r"\\?\}\s*$", "", body) if body.count("{") < body.count("}") + 1 else body)
+            i = j
+    out.append(text[i:])
+    return "".join(out)
+
+
 def tidy_handout(text: str, source: str) -> str:
     """What the program corrects itself, after the draft and after every correction: facts it sees exactly, which a
     small model asked to correct them gets wrong again and again (spending every correction on them)."""
     text = re.sub(r"\${3,}", "$$", strip_field_leaks(text))   # $$$…$$$: a display around an inline formula
+    text = unbox(text)
     return drop_repeats(place_formulas(restore_formulas(text, source), source))
 
 
@@ -711,7 +747,8 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
     src, got = text_size(t.text), text_size(g)
     if src >= HANDOUT_MIN_ZH and got < HANDOUT_MIN_SHARE * src:
         add("too_short", f"講義只講到課文的一小部分（講義約 {got:.0f} 字，課文約 {src:.0f} 字）：課文後面的內容（例子、"
-            "推理、結論）都沒有講到。用 insert_after 把沒講到的部分依課文順序補上，old 給空字串就接在講義最後")
+            "推理、結論）都沒有講到。用 insert_after 把沒講到的部分依課文順序補上，old 給空字串就接在講義最後；"
+            "用講義的語言講解，不要貼上課文原文")
     for s in repeated_sentences(g)[:1]:
         add("repeated_text", f"講義同一句重複了三次以上：「{s[:40]}」", excerpt=s)
     for s in restated_sentences(g)[:2]:
@@ -844,12 +881,27 @@ def _near(flat: str, q: str) -> tuple[int, int] | None:
 
 
 
+FOREIGN_MIN_SIZE = 30     # text_size of an edit worth judging
+FOREIGN_MAX_CJK = 0.3     # a passage with less Chinese than this share is not Chinese prose
+
+
+def other_language(passage: str, guide: str) -> bool:
+    """A Chinese handout's edit written mostly in Latin words: the textbook pasted instead of taught."""
+    def cjk_share(x: str) -> float:
+        size = text_size(x)
+        return sum(len(m) for m in CJK_SCRIPT_RE.findall(x)) / size if size else 0.0
+    return text_size(passage) >= FOREIGN_MIN_SIZE and cjk_share(guide) > 0.5 and cjk_share(passage) < FOREIGN_MAX_CJK
+
+
 def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
     """(new handout, edits applied with the passage each produced, edits skipped and why). An edit applies only
     where its passage really is; everything else in the handout stays as it was."""
     text, applied, skipped = guide, [], []
     for e in edits:
         new = (e.new or "").strip()
+        if new and other_language(new, guide):
+            skipped.append(f"{e.problem or '?'}：補上的內容是課文原文的語言，要用講義的語言講解，不要貼上原文")
+            continue
         if e.action == "replace":
             span = _locate(text, e.old)
             if span is None:
