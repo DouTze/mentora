@@ -388,3 +388,9 @@ def test_a_correction_of_a_paragraph_under_a_heading_is_applied_and_keeps_the_he
     new, applied, skipped = gates.apply_edits(guide, fix.edits)
     assert applied and not skipped
     assert new == "#### 值函數與期望回報\n\n- **價值函數**：狀態的期望回報。\n\n下一段。"
+
+
+def test_an_unclosed_frame_keeps_the_braces_of_what_it_framed():
+    """CH3 p. 6: "$\\boxed{\\mathscr{S}$" lost the closing brace of \\mathscr{S} with the frame and a paragraph turned red."""
+    assert gates.unbox("狀態（$\\boxed{\\mathscr{S}$）") == "狀態（$\\mathscr{S}$）"
+    assert gates.unbox("$\\boxed{s'\\}$") == "$s'$"

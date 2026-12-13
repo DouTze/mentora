@@ -696,7 +696,7 @@ def unbox(text: str) -> str:
             i = end + 1
         else:   # unclosed before the formula ends: drop the frame and a stray "\\}" or "}" just before the "$"
             body = text[m.end():j]
-            out.append(re.sub(r"\\?\}\s*$", "", body) if body.count("{") < body.count("}") + 1 else body)
+            out.append(re.sub(r"\\?\}\s*$", "", body) if body.count("}") > body.count("{") else body)
             i = j
     out.append(text[i:])
     return "".join(out)

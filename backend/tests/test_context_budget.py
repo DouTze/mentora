@@ -11,7 +11,7 @@ from app.llm.context import (ContextItem, ContextOverflow, Packet, check_fit, es
                              resolve_limits)
 from app.llm.openvino import OpenVINOBackend
 from app.llm.runtime import BackendPool, CallBudget, ListSink, ModelRuntime, ModelSnapshot
-from app.llm.tasks import TaskContext, TaskError, ToolCallRequest, ToolDispatcher, run_structured
+from app.llm.tasks import TaskContext, TaskError, ToolCallRequest, ToolDispatcher, parse_model_json, run_structured
 from app.reading.tools import ReadingScope, build_tools
 
 
@@ -261,3 +261,17 @@ async def test_an_output_cut_off_at_the_token_limit_is_retried_fresh_even_withou
     out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
                                      prompt_version="t")
     assert out.answer == "好" and len(b.requests[1]["messages"]) == 2 and b.requests[1]["messages"][0]["content"] == "問題"
+
+
+async def test_prose_that_stops_on_a_formula_backslash_is_retried_fresh():
+    """CH3 p. 1–3: the handout ended "狀態集合 $\\" — the model wrote a formula's backslashes, then closed the JSON
+    string (558 tokens, far from the limit). Valid JSON, but no text ends there: retried from the original prompt."""
+    cut = json.dumps({"answer": "有限 MDP 的細節：\n- 狀態集合 $\\\\"})
+    b = Looping(32768, [cut, json.dumps({"answer": "狀態集合 $\\mathscr{S}$ 有限"})])
+    out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
+                                     prompt_version="t", prose_fields=("answer",))
+    assert out.answer == "狀態集合 $\\mathscr{S}$ 有限" and recs[0].error_kind == "invalid_output"
+    retry = b.requests[1]["messages"]
+    assert len(retry) == 2 and retry[0]["content"] == "問題" and "公式中途" in retry[-1]["content"]
+    # a backslash is only a cut at the very end of prose; ids and quotes are not prose
+    assert parse_model_json(json.dumps({"answer": "$a \\\\ b$ 後"}), Out, ("answer",)).answer == "$a \\\\ b$ 後"
