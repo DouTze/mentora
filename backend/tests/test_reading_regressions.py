@@ -404,3 +404,9 @@ def test_an_inline_formula_broken_over_a_line_or_padded_with_spaces_is_one_formu
     assert gates.fix_environments("$x$ to $ y $") == "$x$ to $y$"
     for ok in ["花 $10 和 $2 買", "$$\n\\begin{aligned}a&=1 \\\\\n&=2\\end{aligned}\n$$", "$x$ 和 $y$"]:
         assert gates.fix_environments(ok) == ok
+
+
+def test_a_math_command_wrapped_in_several_text_commands_is_the_symbol_itself():
+    """CH4 p. 1: "$\\text{\\textit{\\mathscr{S}}}$" shown in red; a text command inside \\text is text and stays."""
+    g = "記為 $\\text{\\textit{\\mathscr{S}}}$, $\\text{\\textit{\\textit{\\mathscr{R}}}}$，狀態 $\\text{\\textbf{high}}$"
+    assert gates.fix_environments(g) == "記為 $\\mathscr{S}$, $\\mathscr{R}$，狀態 $\\text{\\textbf{high}}$"

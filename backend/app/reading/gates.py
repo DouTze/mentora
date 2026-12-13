@@ -708,9 +708,20 @@ ENV_EXTRA_BACKSLASH_RE = re.compile(r"(?<!\\)\\\\(?=(?:begin|end)\{)")
 INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
 
 
-# "\text{\gamma}": a math command wrapped as text, which KaTeX shows in red (the symbol transcription writes it so
-# and the handout copies it); the command alone is the symbol
-TEXT_WRAPPED_COMMAND_RE = re.compile(r"\\(?:text|mathrm|textrm)\s*\{\s*(\\[A-Za-z]+)\s*\}")
+# "\text{\gamma}", "\text{\textit{\mathscr{S}}}" (CH4 p. 1): a math command wrapped as text, which KaTeX shows in
+# red (the symbol transcription writes it so and the handout copies it). Unwrapped from the inside out while what a
+# wrapper holds is one math command with its arguments (no text command: "\text{\textbf{high}}" is right as it is)
+TEXT_WRAPPED_COMMAND_RE = re.compile(
+    r"\\(?:text|textit|textbf|textrm|textsf|textup|mathrm)\s*\{\s*"
+    r"(\\(?!text|emph)[A-Za-z]+(?:\s*\{[^{}]*\})*)\s*\}")
+
+
+def unwrap_text_commands(text: str) -> str:
+    while True:
+        new = TEXT_WRAPPED_COMMAND_RE.sub(lambda m: m.group(1), text)
+        if new == text:
+            return text
+        text = new
 
 
 # "$S_t \\⏎\\in \\mathscr{S}$" (CH3 p. 2, written by a correction): an inline formula cannot go over a line, and
@@ -761,7 +772,7 @@ def fix_markdown(text: str) -> str:
 
 def fix_environments(text: str) -> str:
     text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
-    text = TEXT_WRAPPED_COMMAND_RE.sub(lambda m: m.group(1), text)
+    text = unwrap_text_commands(text)
     text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
     return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
 
