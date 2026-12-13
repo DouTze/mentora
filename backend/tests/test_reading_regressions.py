@@ -441,3 +441,10 @@ def test_a_line_break_written_as_backslash_n_inside_a_formula_is_a_space():
     """CH4 p. 2: "$$\\n\\begin{aligned}…$$" showed a red "\\n"; three corrections did not remove it."""
     g = "$$\\n\\begin{aligned}r=-1\\end{aligned}\\n$$ 與 $\\nabla f \\neq 0$，$a\\n+b$"
     assert gates.fix_environments(g) == "$$ \\begin{aligned}r=-1\\end{aligned} $$ 與 $\\nabla f \\neq 0$，$a +b$"
+
+
+def test_latex_paren_and_bracket_delimiters_become_dollars():
+    """CH4 p. 4: "集合\\( \\mathcal{S} = \\{1,2,\\ldots ,14\\} \\)與" showed as source: the page reads only $ and $$."""
+    g = "集合\\( \\mathcal{S} = \\{1,2,\\ldots ,14\\} \\)與動作\\( a \\)。\\[ v(s)=1 \\]，$$a \\\\[4pt] b$$"
+    assert gates.fix_environments(g) == (
+        "集合$\\mathcal{S} = \\{1,2,\\ldots ,14\\}$與動作$a$。\n$$v(s)=1$$\n，$$a \\\\[4pt] b$$")
