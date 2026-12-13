@@ -763,6 +763,20 @@ FENCE_RE = re.compile(r"^[ \t]*```[ \t]*([A-Za-z]*)[ \t]*\n(.*?)\n[ \t]*```[ \t]
 CODE_MATH_RE = re.compile(r"`(\$[^`$\n]+\$)`")
 
 
+# "- **貝爾曼最優方程式**：\n  $$\nv_*(h)=…\n$$\n  其中：\n  - $r_s$ 是…" (CH3 p. 21): the page reads a display formula only
+# from a line's start, and an indented line under a list item as more words of that item, so the formula's "$$" ran
+# into the item's text and every "$" after it paired wrongly; an indented item ("  - $r_s$") was shown inside the item
+# before it as " - $r_s$". An indented display becomes a block of its own; an indented item one of the list's items.
+INDENTED_DISPLAY_RE = re.compile(r"^[ \t]+\$\$.*?\$\$[ \t]*$|^[ \t]+\$\$[ \t]*\n.*?^[ \t]*\$\$[ \t]*$", re.M | re.S)
+NESTED_ITEM_RE = re.compile(r"^[ \t]+(?=(?:[-*•]|\d+[.)])[ \t]+\S)", re.M)
+
+
+def unnest(text: str) -> str:
+    text = INDENTED_DISPLAY_RE.sub(
+        lambda m: "\n\n" + "\n".join(x.strip() for x in m.group(0).split("\n")) + "\n\n", text)
+    return re.sub(r"\n{3,}", "\n\n", NESTED_ITEM_RE.sub("", text))
+
+
 def fix_markdown(text: str) -> str:
     def unfence(m: re.Match) -> str:
         lang, body = m.group(1).lower(), m.group(2)
@@ -771,7 +785,7 @@ def fix_markdown(text: str) -> str:
         if lang not in ("markdown", "md") and not (lang == "" and table):
             return m.group(0)   # code the handout really shows
         return "\n\n" + "\n".join(lines).strip() + "\n\n"
-    text = FENCE_RE.sub(unfence, text)
+    text = unnest(FENCE_RE.sub(unfence, text))
     return re.sub(r"\n{3,}", "\n\n", CODE_MATH_RE.sub(lambda m: m.group(1), text))
 
 

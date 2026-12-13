@@ -500,3 +500,15 @@ def test_a_correction_whose_formula_the_page_cannot_show_is_not_applied():
     assert new == guide and "bapprox" in skipped[0]
     good = Edit(problem="F1", action="replace", old="這是平均。", new="這是 $a$ 的平均。")
     assert gates.apply_edits(guide, [good])[0].endswith("這是 $a$ 的平均。")
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_a_display_formula_or_a_list_item_indented_under_an_item_stands_on_its_own():
+    """CH3 p. 21: a "$$" block and sub-items indented under a list item ran into the item's text on the page."""
+    g = ("- **貝爾曼最優方程式**：\n  $$\nv_{\\ast}(h) = r_s + \\gamma v_{\\ast}(l)\n$$\n  其中：\n"
+         "  - $r_s$ 是搜尋的報酬；\n  - $\\alpha$ 是機率。\n- 另一項\n    $$a=b$$\n\n下一段 $x$。")
+    assert gates.render_problems(g)
+    out = gates.fix_markdown(g)
+    assert out == ("- **貝爾曼最優方程式**：\n\n$$\nv_{\\ast}(h) = r_s + \\gamma v_{\\ast}(l)\n$$\n\n  其中：\n"
+                   "- $r_s$ 是搜尋的報酬；\n- $\\alpha$ 是機率。\n- 另一項\n\n$$a=b$$\n\n下一段 $x$。")
+    assert gates.render_problems(out) == ()
