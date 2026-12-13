@@ -775,7 +775,14 @@ def fix_markdown(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", CODE_MATH_RE.sub(lambda m: m.group(1), text))
 
 
+# "$$\n\begin{aligned}…" (CH4 p. 2): a line break written as the two characters \n inside a formula (a model's
+# self-escaped newline), shown by KaTeX as a red "\n". No command is \n followed by a non-letter: it is a space.
+MATH_SPAN_RE = re.compile(r"\$\$.+?\$\$|(?<![$\\])\$[^$\n]+?\$", re.S)
+LITERAL_NEWLINE_IN_MATH_RE = re.compile(r"\\n(?![A-Za-z])")
+
+
 def fix_environments(text: str) -> str:
+    text = MATH_SPAN_RE.sub(lambda m: LITERAL_NEWLINE_IN_MATH_RE.sub(" ", m.group(0)), text)
     text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
     text = unwrap_text_commands(text)
     text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)

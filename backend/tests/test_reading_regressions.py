@@ -435,3 +435,9 @@ def test_what_the_page_cannot_render_is_a_problem_to_correct_one_per_passage():
 def test_a_math_command_wrapped_as_text_keeps_its_prime():
     """CH4 p. 6: "$v_{\\text{\\pi'}}(s)$" in red: the command with its prime is the symbol."""
     assert gates.fix_environments("$v_{\\text{\\pi'}}(s)$") == "$v_{\\pi'}(s)$"
+
+
+def test_a_line_break_written_as_backslash_n_inside_a_formula_is_a_space():
+    """CH4 p. 2: "$$\\n\\begin{aligned}…$$" showed a red "\\n"; three corrections did not remove it."""
+    g = "$$\\n\\begin{aligned}r=-1\\end{aligned}\\n$$ 與 $\\nabla f \\neq 0$，$a\\n+b$"
+    assert gates.fix_environments(g) == "$$ \\begin{aligned}r=-1\\end{aligned} $$ 與 $\\nabla f \\neq 0$，$a +b$"
