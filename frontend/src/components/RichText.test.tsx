@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
-import { RichText } from "./RichText";
+import { RichText, mathProblems } from "./RichText";
 
 afterEach(cleanup);
 
@@ -28,5 +28,17 @@ describe("RichText", () => {
     const { container } = render(<RichText text="價格是 $5 而已" />);
     expect(container.querySelector(".katex")).toBeNull();
     expect(container.textContent).toBe("價格是 $5 而已");
+  });
+});
+
+describe("mathProblems", () => {
+  test("finds what renders in red or as raw dollars, the way the page renders", () => {
+    const found = mathProblems(
+      "集合 $\\text{\\textit{\\mathscr{S}}}$ 與 $\\gamma$\n\n- 狀態 $ s $ 時\n\n$$x^{2$$\n\n| a | b |\n|---|---|\n| $\\text{\\mathscr{A}}$ | 1 |\n\n花 $10 元",
+    );
+    expect(found.map((p) => (p.error === "stray" ? `stray: ${p.src}` : p.src))).toEqual([
+      "\\text{\\textit{\\mathscr{S}}}", "stray: 狀態 $ s $ 時", "x^{2", "\\text{\\mathscr{A}}",
+    ]);
+    expect(mathProblems("$\\textgamma$ 與 $$\\frac{1}{2}$$ 和 $s$")).toEqual([]);
   });
 });

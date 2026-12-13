@@ -220,3 +220,62 @@ function renderBlocks(text: string): ReactNode[] {
     }
   });
 }
+
+// -- what does not render -------------------------------------------------------------------------------------------
+export interface MathProblem {
+  /** the formula as written (or the text around a "$" left as plain text) */
+  src: string;
+  /** KaTeX's message, or "stray" for a "$" no formula took */
+  error: string;
+}
+
+/** The formulas of `text` that render in red (KaTeX cannot set them as written) and the "$" left over as plain text
+ * ("$ s $", a formula broken over a line), found the way RichText renders: the same blocks, the same inline tokens,
+ * the same KaTeX options. The handout check (backend gates.py, through scripts/katex-check.ts) asks to correct them. */
+export function mathProblems(text: string): MathProblem[] {
+  const out: MathProblem[] = [];
+  const check = (src: string, display: boolean) => {
+    let html: string;
+    try {
+      html = katex.renderToString(src, { ...KATEX, macros: { ...MACROS }, displayMode: display });
+    } catch (e) {
+      out.push({ src, error: String((e as Error).message ?? e) });
+      return;
+    }
+    if (html.includes("katex-error") || html.includes("#cc0000")) {
+      const title = /title="([^"]*)"/.exec(html)?.[1] ?? "";
+      const msg = title.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+      out.push({ src, error: msg || "a command KaTeX sets in red (a math command inside \\text{…})" });
+    }
+  };
+  const inline = (s: string) => {
+    for (const m of s.matchAll(INLINE_RE)) {
+      if (m[1]) check(m[1].slice(2, -2), true);
+      else if (m[2]) check(m[2].slice(1, -1), false);
+    }
+    // the formulas and code blanked out, positions kept: a "$" left is plain text; reported with its line as written
+    const rest = s.replace(INLINE_RE, (t, d, dollar, code) => (d || dollar || code ? " ".repeat(t.length) : t));
+    for (const m of rest.matchAll(/\$(?![\d\s]*\d)/g)) {   // "$10" is an amount, not a formula
+      const i = m.index ?? 0;
+      const a = s.lastIndexOf("\n", i) + 1;
+      const b = s.indexOf("\n", i);
+      out.push({ src: s.slice(a, b === -1 ? s.length : b).trim(), error: "stray" });
+    }
+  };
+  const walk = (t: string) => {
+    for (const b of parseBlocks(t)) {
+      if (b.kind === "p") inline(b.lines.join("\n"));
+      else if (b.kind === "h") inline(b.text);
+      else if (b.kind === "ul" || b.kind === "ol") b.items.forEach(inline);
+      else if (b.kind === "quote") walk(b.lines.join("\n"));
+      else if (b.kind === "math") check(b.src, true);
+      else if (b.kind === "table") b.rows.forEach((r) => r.forEach(inline));
+    }
+  };
+  walk(text);
+  const seen = new Set<string>();
+  return out.filter((p) => {
+    const key = `${p.error}\u0000${p.src}`;
+    return seen.has(key) ? false : (seen.add(key), true);
+  });
+}

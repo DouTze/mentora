@@ -1,6 +1,8 @@
 """Program rules of the handout review (reading-graph-v3), each from a case seen with qwen3-vl:4b: what the program
 treats as a fact (a reprint of the textbook, a missing equation, a reviewer's quotation that is not there) and what
 it leaves to the reviewers."""
+import pytest
+
 from app.reading import agent as ra
 from app.reading import gates
 from app.reading.contracts import Edit, ParagraphCheck, ParagraphsReview, PointsReview, PointVerdict
@@ -213,7 +215,8 @@ def test_a_formula_is_matched_by_its_equation_number_and_without_sentence_punctu
     assert gates.tidy_handout("$$x=1\\tag{9.9}$$", source).startswith("$$x=1\\tag{9.9}$$")   # not the passage's
     t = ra.ReadingTaskInput.model_construct(text=source, language="src", block_ids=[])
     inline = "The dynamics are $p(s',r|s,a)\\doteq\\Pr\\{S_t=s'\\}\\tag{3.2}$ for every state."
-    assert [f.code for f in gates.handout_program(t, inline)] == []
+    # matched as the textbook's formula; KaTeX sets \tag only in a display, so the page check asks to correct it
+    assert [f.code for f in gates.handout_program(t, inline)] in ([], ["math_render"])
 
 
 
@@ -410,3 +413,20 @@ def test_a_math_command_wrapped_in_several_text_commands_is_the_symbol_itself():
     """CH4 p. 1: "$\\text{\\textit{\\mathscr{S}}}$" shown in red; a text command inside \\text is text and stays."""
     g = "記為 $\\text{\\textit{\\mathscr{S}}}$, $\\text{\\textit{\\textit{\\mathscr{R}}}}$，狀態 $\\text{\\textbf{high}}$"
     assert gates.fix_environments(g) == "記為 $\\mathscr{S}$, $\\mathscr{R}$，狀態 $\\text{\\textbf{high}}$"
+
+
+@pytest.mark.skipif(not gates.KATEX_CHECK.exists() or not __import__("shutil").which("bun"), reason="needs bun and the frontend")
+def test_what_the_page_cannot_render_is_a_problem_to_correct_one_per_passage():
+    """CH4 p. 1–3: slips the tidy-up had never seen ("$\\text{\\textit{\\mathscr{S}}}$" in red, "$ s $" as raw text)
+    reached the reader. The page's own renderer is asked about every formula; a sentence is rewritten once."""
+    t = ra.ReadingTaskInput.model_construct(text="The sets S, A and R.", language="src", block_ids=[])
+    g = ("模型知道集合（記為 $\\text{\\textit{\\mathscr{S}}}$, $\\text{\\textit{\\mathscr{A}}}$）。\n\n"
+         "在狀態 $ s $ 選擇動作。\n\n$$x^{2$$\n\n花 $10 買，$v_{\\pi}(s)$ 正常。")
+    found = [f for f in gates.handout_program(t, g) if f.code == "math_render"]
+    assert len(found) == 3
+    assert "\\mathscr{S}" in found[0].detail and "\\mathscr{A}" in found[0].detail and "text mode" in found[0].detail
+    assert found[0].draft_excerpt.startswith("模型知道集合")
+    assert "沒有和公式配對" in found[1].detail and found[1].draft_excerpt == "在狀態 $ s $ 選擇動作。"
+    assert found[2].draft_excerpt == "$$x^{2$$"
+    assert gates.reader_notes(found)[0]["code"] == "math_render"
+    assert [f for f in gates.handout_program(t, "符號 $\\mathscr{S}$ 與 $s$，花 $10。") if f.code == "math_render"] == []

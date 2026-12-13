@@ -18,9 +18,14 @@ Nothing here decides that two sentences mean the same thing; the program decides
 whether the evidence offered is real."""
 from __future__ import annotations
 
+import functools
 import json
+import logging
 import re
+import shutil
+import subprocess
 import unicodedata
+from pathlib import Path
 
 from . import agent as ra
 from .source import sentence_cuts
@@ -255,7 +260,7 @@ def bound_strings(sch: dict, limit: int = FREE_TEXT_MAX) -> dict:
 # the durable per-node results of a guide operation carry it). The label is bumped on purpose; the hash of the
 # modules that decide acceptance also changes it whenever that code changes, so a forgotten bump cannot reuse a
 # stale verdict.
-GATE_RULES_LABEL = "handout-v4"
+GATE_RULES_LABEL = "handout-v5"
 
 
 def _verifier_version() -> str:
@@ -812,6 +817,69 @@ def foreign_signs(guide: str, source: str) -> list[str]:
     return [c for c in dict.fromkeys(used) if c in SYMBOL_SIGNS and c not in own]
 
 
+# -- what the reader's page cannot render --------------------------------------------------------------------------
+# The page renders a handout with KaTeX (frontend RichText.tsx); a formula KaTeX cannot set shows in red and a "$" no
+# formula takes shows as plain text. The tidy-up corrects the slips seen so far; this asks the page's own renderer
+# (frontend/scripts/katex-check.ts, run by bun) about every formula, so a slip never seen before is corrected too.
+KATEX_CHECK = Path(__file__).resolve().parents[3] / "frontend" / "scripts" / "katex-check.ts"
+KATEX_TIMEOUT = 20      # seconds
+RENDER_MAX = 3          # problems given to one correction: the same slip is usually repeated
+log = logging.getLogger("mentor.reading.gates")
+
+
+@functools.lru_cache(maxsize=256)
+def render_problems(text: str) -> tuple[tuple[str, str], ...]:
+    """(formula or line, KaTeX's message or "stray") for what the page would show in red or as raw "$" text. Empty
+    when the renderer cannot be run (no bun, no frontend): the check is then left out, never failed."""
+    bun = shutil.which("bun")
+    if not text or "$" not in text or not bun or not KATEX_CHECK.exists():
+        return ()
+    try:
+        r = subprocess.run([bun, str(KATEX_CHECK)], input=json.dumps([text], ensure_ascii=False).encode("utf-8"),
+                           capture_output=True, timeout=KATEX_TIMEOUT, cwd=KATEX_CHECK.parent.parent)
+        found = json.loads(r.stdout.decode("utf-8"))[0]
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError) as e:
+        log.warning("katex check not run: %s", e)
+        return ()
+    return tuple((p["src"], p["error"]) for p in found)
+
+
+def _formula_excerpt(text: str, src: str) -> str:
+    """The passage a correction rewrites for a formula: a display formula whole, an inline one with its sentence."""
+    for opener in ("$$", "$"):
+        i = text.find(opener + src)
+        if i != -1:
+            if opener == "$$":
+                j = text.find("$$", i + 2 + len(src))
+                return text[i:j + 2 if j != -1 else len(text)]
+            return _sentence_of(text, i)
+    i = text.find(src)
+    return _sentence_of(text, i) if i != -1 else ""
+
+
+def _katex_message(error: str) -> str:
+    """KaTeX's message without its prefix and the underlined copy of the formula after "at position"."""
+    return re.sub(r"^(?:ParseError: )?KaTeX parse error: ", "", error).split(" at position")[0].strip()
+
+
+def render_findings(guide: str) -> list[ra.Finding]:
+    """One problem per passage to rewrite (a sentence with three broken formulas is one replace), at most RENDER_MAX."""
+    by_excerpt: dict[str, list[tuple[str, str]]] = {}
+    for src, error in render_problems(guide):
+        excerpt = src if error == "stray" else _formula_excerpt(guide, src)
+        by_excerpt.setdefault(excerpt, []).append((src, error))
+    out = []
+    for excerpt, problems in list(by_excerpt.items())[:RENDER_MAX]:
+        broken = [(src, _katex_message(e)) for src, e in problems if e != "stray"]
+        parts = [f"公式 ${src[:100]}$ 網頁無法顯示（{msg[:120]}）" for src, msg in broken]
+        if len(broken) < len(problems):
+            parts.append("有 $ 沒有和公式配對，網頁會把它顯示成原始文字（行內公式寫成 $…$，$ 的內側不能有空白，一個公式不能跨行）")
+        detail = "這段講義" + "；".join(parts) + "。要改成網頁能顯示的 LaTeX" + ("，數學符號不能放在 \\text{…} 裡" if broken else "")
+        out.append(ra.Finding(code="math_render", check="program", severity="major", detail=detail,
+                              draft_excerpt=excerpt))
+    return out
+
+
 def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | None = None) -> list[ra.Finding]:
     """Program checks of a handout. Every finding is a fact the program sees; each is corrected in place."""
     g = guide or ""
@@ -826,6 +894,7 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
         return out
     if (g.count("$") - 2 * g.count("$$")) % 2 or g.count("$$") % 2:
         add("broken_math", "講義的 $ 數量不成對，公式會無法顯示")
+    out += render_findings(g)
     gn = formula_bare(ra._norm_math(g))
     for f in required_formulas(t, symbol_evidence):
         if formula_bare(f) not in gn:   # the sentence punctuation left out on both sides
@@ -884,6 +953,7 @@ NOTE_TEXT = {
     "notation_mismatch": lambda f: f.detail[:100],
     "symbol_foreign": lambda f: f.detail[:100],
     "math_word": lambda f: f.detail[:100],
+    "math_render": lambda f: f"這段講義有公式可能無法正常顯示：{f.draft_excerpt[:80]}",
     "language_mixed": lambda f: f"這段講義夾雜了其他語言的文字：{f.draft_excerpt[:80]}",
     "notation_unverified": lambda f: f"PDF 的數學符號沒能確認字型，符號寫法建議對照課本：{f.detail[:80]}",
 }
