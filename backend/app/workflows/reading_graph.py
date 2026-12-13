@@ -431,7 +431,8 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
         notes = gates.reader_notes(fs)
         ev = state.get("symbol_evidence") or {}
         return {"status": "accepted", "artifact": {
-            "guide": state["guide"], "key_points": d.get("key_points") or [], "check": d.get("check") or "",
+            "guide": state["guide"], "key_points": [gates.tidy_line(p) for p in d.get("key_points") or []],
+            "check": gates.tidy_line(d.get("check") or ""),
             "limits": [], "points": [p for _, p in points_of(state, task(state))], "role": (state.get("intent") or {}).get("role", ""),
             "unverified": notes, "warnings": [f.model_dump() for f in fs if f.severity == "minor"],
             "open_findings": [f.model_dump() for f in fs if f.severity == "major"],

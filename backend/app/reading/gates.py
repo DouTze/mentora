@@ -792,13 +792,30 @@ def latex_delimiters_to_dollars(text: str) -> str:
     return PAREN_MATH_RE.sub(lambda m: "$" + m.group(1).strip() + "$", text)
 
 
+# "**不要混淆 $v_*$ 和 $q_*$**" (CH3 p. 14): the page reads a "*" as emphasis before it reads the formula inside bold, so
+# "*$ 和 $q_*" became italics and both formulas showed as raw "$". KaTeX draws \ast as the same symbol.
+# A star that is part of a name stays: \operatorname*{argmax}, \begin{align*}, and \* itself.
+MATH_STAR_RE = re.compile(r"(\\[A-Za-z]+\*|\\.|\{[A-Za-z]+\*\})|\*(?=([A-Za-z])?)")
+
+
+def _math_inside(span: str) -> str:
+    return MATH_STAR_RE.sub(lambda m: m.group(1) or "\\ast" + (" " if m.group(2) else ""),   # "$v_\ast $" is no formula
+                            LITERAL_NEWLINE_IN_MATH_RE.sub(" ", span))
+
+
 def fix_environments(text: str) -> str:
     text = latex_delimiters_to_dollars(text)
-    text = MATH_SPAN_RE.sub(lambda m: LITERAL_NEWLINE_IN_MATH_RE.sub(" ", m.group(0)), text)
+    text = MATH_SPAN_RE.sub(lambda m: _math_inside(m.group(0)), text)
     text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
     text = unwrap_text_commands(text)
     text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
     return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
+
+
+def tidy_line(text: str) -> str:
+    """The formula cleanup of `tidy_handout` for a short field shown beside the handout (a key point, the self-check
+    question): the page reads them the same way."""
+    return unbox(fix_environments(re.sub(r"\${3,}", "$$", text or "")))
 
 
 def tidy_handout(text: str, source: str) -> str:
@@ -1077,6 +1094,12 @@ def other_language(passage: str, guide: str) -> bool:
     return text_size(passage) >= FOREIGN_MIN_SIZE and cjk_share(guide) > 0.5 and cjk_share(passage) < FOREIGN_MAX_CJK
 
 
+def _cuts_formula(text: str, a: int, b: int) -> bool:
+    """Whether the passage text[a:b] starts or ends inside a formula: replacing it leaves half a formula behind
+    ("：$v_" taken for a sentence's start left "*(s) = \\max_{\\pi} v_\\pi(s)$" as text, CH3 p. 14)."""
+    return any(m.start() < k < m.end() for m in MATH_SPAN_RE.finditer(text) for k in (a, b))
+
+
 def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
     """(new handout, edits applied with the passage each produced, edits skipped and why). An edit applies only
     where its passage really is; everything else in the handout stays as it was."""
@@ -1100,6 +1123,9 @@ def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
                 # a correction changes the sentences a problem is about; a passage running over paragraphs is the
                 # handout written anew (a small model has copied most of it and replaced it with the textbook)
                 skipped.append(f"{e.problem or '?'}：要換掉的文字跨了好幾段，修正只換有問題的那一兩句")
+                continue
+            if _cuts_formula(text, a, b):
+                skipped.append(f"{e.problem or '?'}：要換掉的文字從公式中間開始或結束，要連同整個公式（兩個 $ 之間）一起換")
                 continue
             text = text[:a] + new + text[b:]
         else:

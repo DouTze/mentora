@@ -1,6 +1,8 @@
 """Program rules of the handout review (reading-graph-v3), each from a case seen with qwen3-vl:4b: what the program
 treats as a fact (a reprint of the textbook, a missing equation, a reviewer's quotation that is not there) and what
 it leaves to the reviewers."""
+import shutil
+
 import pytest
 
 from app.reading import agent as ra
@@ -448,3 +450,28 @@ def test_latex_paren_and_bracket_delimiters_become_dollars():
     g = "集合\\( \\mathcal{S} = \\{1,2,\\ldots ,14\\} \\)與動作\\( a \\)。\\[ v(s)=1 \\]，$$a \\\\[4pt] b$$"
     assert gates.fix_environments(g) == (
         "集合$\\mathcal{S} = \\{1,2,\\ldots ,14\\}$與動作$a$。\n$$v(s)=1$$\n，$$a \\\\[4pt] b$$")
+
+
+def test_a_star_inside_a_formula_is_written_as_ast_so_bold_text_does_not_read_it_as_emphasis():
+    """CH3 p. 14: "**不要混淆 $v_*$ 和 $q_*$：**" showed both formulas as raw "$": the "*" was read as italics."""
+    g = "**不要混淆 $v_*$ 和 $q_*(s,a)$：** 好，$a*b$，$$x^*$$，$\\*$"
+    assert gates.fix_environments(g) == "**不要混淆 $v_\\ast$ 和 $q_\\ast(s,a)$：** 好，$a\\ast b$，$$x^\\ast$$，$\\*$"
+    keep = "$\\operatorname*{arg\\,max}_a q(a)$ 與 $$\\begin{align*}a&=b\\end{align*}$$"
+    assert gates.fix_environments(keep) == keep
+    assert gates.render_problems(gates.fix_environments(g.split("，$\\*")[0])) == () or shutil.which("bun") is None
+
+
+def test_key_points_get_the_same_formula_cleanup_as_the_handout():
+    """CH3 p. 24: the key point "MDP動態描述中$ p(s',r|s,a) $同時涵…" was never tidied; padded, the page shows raw "$"."""
+    assert gates.tidy_line("MDP動態描述中$ p(s',r|s,a) $同時涵蓋，集合\\( \\mathcal{S} \\)與 $v_*$") == (
+        "MDP動態描述中$p(s',r|s,a)$同時涵蓋，集合$\\mathcal{S}$與 $v_\\ast$")
+
+
+def test_a_correction_that_starts_inside_a_formula_is_not_applied():
+    """CH3 p. 14: a replacement starting at "：$v_" left "*(s) = \\max_{\\pi} v_\\pi(s)$" as text in the handout."""
+    guide = "**狀態價值函數**：$v_\\ast(s) = \\max_{\\pi} v_\\pi(s)$。這表示最大期望回報。"
+    new, applied, skipped = gates.apply_edits(guide, [Edit(problem="F1", action="replace", old="價值函數**：$v_", new="改寫")])
+    assert new == guide and applied == [] and "公式中間" in skipped[0]
+    whole = "$v_\\ast(s) = \\max_{\\pi} v_\\pi(s)$"
+    new, applied, _ = gates.apply_edits(guide, [Edit(problem="F1", action="replace", old=whole, new="$v_\\ast(s)$")])
+    assert new == "**狀態價值函數**：$v_\\ast(s)$。這表示最大期望回報。" and len(applied) == 1
