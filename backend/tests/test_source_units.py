@@ -976,3 +976,19 @@ def test_an_english_paragraph_on_the_same_subject_is_no_summary_by_its_letters()
     chunks = seg.make_chunks(blocks)
     assert seg.repeated_share(blocks, chunks[1], chunks[0]) < seg.REPEAT_MIN_WORDS
     assert seg.repeated_share(blocks, chunks[2], chunks[0]) > seg.REPEAT_MIN_WORDS
+
+
+def test_a_figures_ticks_read_as_display_math_are_left_out_with_its_labels():
+    """SBRL ch. 4, figure 4.2 (Jack's car rental): the contour labels came out as display math, some after a lone
+    tick number ("5", "0"), and stood in the text as four lines of formulas with nothing but symbols."""
+    body = "\n".join(["The agent observes the state and picks an action, and the environment answers"] * 3
+                     + ["with a reward signal."])
+    pages = [body + "\n\n$$\\underline{4}_{\\underline{2}_{1}}^{\\underline{3}}$$\n\n"
+             "$${}^{\\underline{3}_{\\underline{2}_{\\underline{1}}}^{4}}0$$\n\n5\n\n$${}^{!1}!2_{!3_{\\overline{-4}}}$$\n\n"
+             "0\n\n$$\\pi_{11}$$ $$\\pi_{00}$$ $$\\pi_{22}$$\n\n$$\\pi_{33}$$\n\n"
+             "Figure 4.2: The sequence of policies found by policy iteration on the car rental problem, and the\n"
+             "final state-value function.\n\n" + body + "\n\n$$v_{k+1}(s) = \\max_a q(s,a)$$\n\n" + body]
+    _, blocks = extract_blocks("m", "page", 1, 1, pages)
+    texts = " ".join(b.text for b in blocks)
+    assert "underline" not in texts and "\\pi_{11}" not in texts and "overline" not in texts
+    assert "Figure 4.2: The sequence of policies" in texts and "v_{k+1}(s) = \\max_a q(s,a)" in texts

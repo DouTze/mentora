@@ -23,7 +23,7 @@ import re
 
 from .schemas import Locator, SourceBlock
 
-EXTRACTION_VERSION = "blocks-v9"   # v2: heading levels and structure confidence; v3: PDF text stream cut into sentences;
+EXTRACTION_VERSION = "blocks-v10"   # v2: heading levels and structure confidence; v3: PDF text stream cut into sentences;
                                    # v4: numbered PDF headings confirmed by their siblings, runs of cell-like lines are tables;
                                    # v5: PDF footnotes kept out of the sentence they interrupt, figure-internal text dropped;
                                    # v6: a Latin "." closes a PDF paragraph, figure captions marked, a numbered section
@@ -293,6 +293,10 @@ def pdf_layout(units: list[str]) -> list[list[tuple[int, int, str]]]:
     return _figures(units, _tables(units, _layout_pass(units, siblings) if siblings else first))
 
 
+DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.S)
+FIGURE_WORD_RE = re.compile(r"[A-Za-z]{2,}|[\u4e00-\u9fff]")   # a word: text, not a figure's ticks
+
+
 def _figures(units: list[str], layout: list[list[tuple[int, int, str]]]) -> list[list[tuple[int, int, str]]]:
     """What the text layer took out of a drawn figure, and what a heading guess really was.
 
@@ -320,7 +324,14 @@ def _figures(units: list[str], layout: list[list[tuple[int, int, str]]]) -> list
                 return True   # a table set right before a figure's caption is the figure's legend or labels
             if kind in ("item", "label"):
                 return len(t) <= HEADING_MAX_CHARS and not ends_sentence(t)
-            return kind == "body" and "\n" not in t and len(t) <= HEADING_MAX_CHARS and not ends_sentence(t)
+            if kind == "body" and "\n" not in t and len(t) <= HEADING_MAX_CHARS and not ends_sentence(t):
+                return True
+            # tick numbers and symbols read as display math ("5 $${}^{1}2_{3}$$", "$$\pi_{1}$$ $$\pi_{2}$$"): no word,
+            # no sentence, and no relation in any of its formulas
+            maths = DISPLAY_MATH_RE.findall(t)
+            rest = DISPLAY_MATH_RE.sub(" ", t).strip()
+            return (kind == "body" and bool(maths) and len(rest) <= HEADING_MAX_CHARS and not ends_sentence(rest)
+                    and not FIGURE_WORD_RE.search(rest) and not any(MATH_SIGN_RE.search(m) or "=" in m for m in maths))
 
         for k in range(len(kinds)):
             if CAPTION_RE.match(text(k)) and k and label(k - 1):

@@ -683,11 +683,22 @@ def unbox(text: str) -> str:
     return "".join(out)
 
 
+# "\\begin{aligned}": a line break glued to the environment's name (one backslash too many), which shows the whole
+# formula as an error; and an environment set inline ("$\begin{aligned}…$") is a display
+ENV_EXTRA_BACKSLASH_RE = re.compile(r"(?<!\\)\\\\(?=(?:begin|end)\{)")
+INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
+
+
+def fix_environments(text: str) -> str:
+    text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
+    return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
+
+
 def tidy_handout(text: str, source: str) -> str:
     """What the program corrects itself, after the draft and after every correction: facts it sees exactly, which a
     small model asked to correct them gets wrong again and again (spending every correction on them)."""
     text = re.sub(r"\${3,}", "$$", strip_field_leaks(text))   # $$$…$$$: a display around an inline formula
-    text = unbox(text)
+    text = unbox(fix_environments(text))
     return drop_repeats(place_formulas(restore_formulas(text, source), source))
 
 

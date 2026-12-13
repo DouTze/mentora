@@ -345,3 +345,11 @@ def test_a_formula_written_with_a_bar_is_the_textbooks_formula_with_mid():
     assert gates.required_formulas(t, ev) == [r"p(s'|s,a)=1-\alpha"]
     assert not [f for f in gates.handout_program(t, "（講義）高電量時搜尋，電量變低的機率是 $p(s'|s,a)=1-\\alpha$。", ev)
                 if f.code == "formula_missing"]
+
+
+def test_an_environment_written_inline_or_with_a_backslash_too_many_is_set_as_a_display():
+    """CH4 p. 13: "$\\\\begin{aligned}v_{k+1}(s)&…\\end{aligned}$" showed as an error."""
+    g = "只要序列 $\\\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$ 收斂。"
+    assert gates.fix_environments(g) == "只要序列 $$\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$$ 收斂。"
+    ok = "$$\\begin{aligned}x&=1 \\\\\\end{aligned}$$ 與 $a \\\\ b$"
+    assert gates.fix_environments(ok) == ok
