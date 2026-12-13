@@ -952,7 +952,9 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
         add("repeated_text", f"講義同一句重複了三次以上：「{s[:40]}」", excerpt=s)
     for s in restated_sentences(g)[:2]:
         add("repeated_text", f"這一句和講義前面的一句幾乎一樣，重複了：「{s[:60]}」，刪掉這一句", excerpt=s)
-    for m in list(dict.fromkeys(OPERATOR_WORD_RE.findall(g)))[:2]:
+    # the textbook's own words ("\\mathrm{sum}\\ \\mathrm{of}\\ \\text{rewards}", Sutton & Barto (2.1)) are no slip
+    book_words = set(OPERATOR_WORD_RE.findall("\n".join([t.text, *required_formulas(t, symbol_evidence)])))
+    for m in [w for w in dict.fromkeys(OPERATOR_WORD_RE.findall(g)) if w not in book_words][:2]:
         add("math_word", f"講義的數學式把運算子寫成文字 \\text{{{m}}}，要寫成 \\{m}",
             excerpt=_sentence_of(g, g.find("{" + m + "}")))
     # the passage (with the formulas read from its PDF region: the text layer loses signs), the formulas it cites, the
@@ -1108,6 +1110,12 @@ def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
         new = (e.new or "").strip()
         if new and other_language(new, guide):
             skipped.append(f"{e.problem or '?'}：補上的內容是課文原文的語言，要用講義的語言講解，不要貼上原文")
+            continue
+        broken = render_problems(fix_environments(new)) if "$" in new else ()
+        if broken:   # a correction that breaks a formula ("$$Q_t(a)\\bapprox…$$, \\tag{2.1}$$", CH2 p. 2) is never applied
+            src, err = broken[0]
+            why = "多了一個沒有配對的 $" if err == "stray" else f"網頁無法顯示（{_katex_message(err)}）"
+            skipped.append(f"{e.problem or '?'}：改寫後的公式 {src[:80]} {why}，這次修正沒有套用")
             continue
         if e.action == "replace":
             # the passage as review B showed it may open with its heading: the heading stays, its sentences change

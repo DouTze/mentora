@@ -475,3 +475,28 @@ def test_a_correction_that_starts_inside_a_formula_is_not_applied():
     whole = "$v_\\ast(s) = \\max_{\\pi} v_\\pi(s)$"
     new, applied, _ = gates.apply_edits(guide, [Edit(problem="F1", action="replace", old=whole, new="$v_\\ast(s)$")])
     assert new == "**狀態價值函數**：$v_\\ast(s)$。這表示最大期望回報。" and len(applied) == 1
+
+
+def test_the_textbooks_own_words_in_a_formula_are_not_an_operator_written_as_text():
+    """CH2 p. 2: (2.1) is written in words, "\\mathrm{sum}\\ \\mathrm{of}\\ \\text{rewards}…"; asked to write \\sum
+    there, three corrections broke the formula."""
+    f21 = "$$Q_t(a)\\doteq\\frac{\\mathrm{sum}\\ \\mathrm{of}\\ \\text{rewards}}{\\text{number}\\ \\mathrm{of}\\ \\text{times}}$$"
+    t = ra.ReadingTaskInput.model_construct(text=f"One natural way is averaging:\n\n{f21}", cited=[], topic=None,
+                                            prev_points=[], language="src")
+    assert not [f for f in gates.handout_program(t, f"用平均估計：\n\n{f21}") if f.code == "math_word"]
+    assert [f for f in gates.handout_program(t, "合計是 $\\text{max}_a Q(a)$。") if f.code == "math_word"]
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_a_correction_whose_formula_the_page_cannot_show_is_not_applied():
+    """CH2 p. 2: a correction wrote "$$Q_{t}(a)\\bapprox\\frac{…}{…}$$, \\n\\tag{2.1}$$" (an unknown command and a
+    "$$" with no partner); applied, everything after it showed as raw text."""
+    guide = "樣本平均法：\n\n$$Q_t(a)\\doteq\\frac{a}{b}$$\n\n這是平均。"
+    bad = Edit(problem="F1", action="replace", old="$$Q_t(a)\\doteq\\frac{a}{b}$$", new="$$Q_t(a)\\frac{a}{b}$$, \n\\tag{2.1}$$")
+    new, applied, skipped = gates.apply_edits(guide, [bad])
+    assert new == guide and applied == [] and "沒有套用" in skipped[0]
+    unknown = Edit(problem="F1", action="replace", old="$$Q_t(a)\\doteq\\frac{a}{b}$$", new="$$Q_t(a)\\bapprox\\frac{a}{b}$$")
+    new, _, skipped = gates.apply_edits(guide, [unknown])
+    assert new == guide and "bapprox" in skipped[0]
+    good = Edit(problem="F1", action="replace", old="這是平均。", new="這是 $a$ 的平均。")
+    assert gates.apply_edits(guide, [good])[0].endswith("這是 $a$ 的平均。")
