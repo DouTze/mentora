@@ -265,6 +265,9 @@ def sym_of(g: Glyph) -> Sym:
     return Sym(tex, list(g.rect), None if hangs else g.oy, g.size, g.font, bold=bold)
 
 
+PIECE_GAP = 0.1   # of the font size: the most two pieces of one big delimiter lie apart
+
+
 def _merge_pieces(syms: list[Sym]) -> list[Sym]:
     """Big delimiters drawn in pieces (top, middle, bottom, extension) → one delimiter; empty pieces dropped."""
     syms = [s for s in syms if s.tex]
@@ -272,7 +275,9 @@ def _merge_pieces(syms: list[Sym]) -> list[Sym]:
     for s in sorted(syms, key=lambda s: (s.rect[0], s.rect[1])):
         prev = next((p for p in reversed(out[-4:]) if p.tex == s.tex and p.tex in DELIMS and p.oy is None and s.oy is None
                      and min(p.rect[2], s.rect[2]) - max(p.rect[0], s.rect[0]) > 0.5 * min(p.w, s.w)), None)
-        if prev and s.rect[1] - prev.rect[3] < 0.5 * s.size:
+        # pieces of one delimiter touch; whole braces stacked over each other ("= max{…}" three times, SBRL ch. 3)
+        # leave a gap between them and stay apart
+        if prev and s.rect[1] - prev.rect[3] < PIECE_GAP * s.size:
             prev.rect = _union([prev.rect, s.rect])
             continue
         out.append(s)
@@ -459,7 +464,32 @@ def _parse(syms: list[Sym], rules: list[list[float]]) -> str:
         members = [op, *upper, *lower]
         syms = [s for s in syms if s not in members] + [Sym(tex, _union(s.rect for s in members), op.oy, op.size, kind="group")]
 
-    # 4. rows, then the baseline and its scripts
+    # 4. a pair of tall braces around stacked rows ("max{ p(h|h,s)[…], p(h|h,w)[…] }", SBRL eq. after 3.19): the rows
+    #    inside are one group set on the axis between them. The left side ("v(h) = max") sits half-way between the
+    #    rows; read with them, it joined them into one line and every symbol of the lower row became a subscript of
+    #    the one above it ("p_{p}(_{(}h_{h}")
+    for lb in sorted([s for s in syms if s.tex == "\\{" and s.oy is None and s.rect[3] - s.rect[1] > 1.5 * ref],
+                     key=lambda s: s.rect[0]):
+        if lb not in syms:
+            continue
+        h = lb.rect[3] - lb.rect[1]
+        rb = min((s for s in syms if s.tex == "\\}" and s.oy is None and s.rect[0] >= lb.rect[2]
+                  and min(s.rect[3], lb.rect[3]) - max(s.rect[1], lb.rect[1]) > 0.8 * h), key=lambda s: s.rect[0], default=None)
+        if rb is None:
+            continue
+        inside = [s for s in syms if s is not lb and s is not rb and lb.rect[2] - 0.1 <= s.cx <= rb.rect[0] + 0.1
+                  and lb.rect[1] - 0.2 * ref <= s.cy <= lb.rect[3] + 0.2 * ref]
+        rows = _rows(inside, ref)
+        bases = [median([s.oy for s in r if s.oy is not None] or [0.0]) for r in rows]
+        if len(rows) < 2 or not all(bases):
+            continue
+        tex = ("\\left\\{\\begin{array}{l}" + " \\\\ ".join(_baseline(sorted(r, key=lambda s: s.rect[0]), ref) for r in rows)
+               + "\\end{array}\\right\\}")
+        members = [lb, rb, *inside]
+        syms = [s for s in syms if s not in members] + [Sym(tex, _union(s.rect for s in members), (bases[0] + bases[-1]) / 2,
+                                                            ref, kind="group")]
+
+    # 5. rows, then the baseline and its scripts
     rows = _rows(syms, ref)
     if len(rows) > 1:
         return _rows_tex(rows, ref)

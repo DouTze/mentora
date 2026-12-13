@@ -5,7 +5,7 @@ from __future__ import annotations
 from .inspect import page_annotations, page_images, page_links, view_rect
 from .text import PageText, extract_page
 
-LAYER_VERSION = 2
+LAYER_VERSION = 3   # v3: rows inside a pair of braces, stacked braces kept apart
 
 
 def _runs(text: PageText, start: int, end: int) -> list[dict]:

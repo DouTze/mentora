@@ -23,7 +23,7 @@ import re
 
 from .schemas import Locator, SourceBlock
 
-EXTRACTION_VERSION = "blocks-v10"   # v2: heading levels and structure confidence; v3: PDF text stream cut into sentences;
+EXTRACTION_VERSION = "blocks-v11"   # v2: heading levels and structure confidence; v3: PDF text stream cut into sentences;
                                    # v4: numbered PDF headings confirmed by their siblings, runs of cell-like lines are tables;
                                    # v5: PDF footnotes kept out of the sentence they interrupt, figure-internal text dropped;
                                    # v6: a Latin "." closes a PDF paragraph, figure captions marked, a numbered section
