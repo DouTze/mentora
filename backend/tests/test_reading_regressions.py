@@ -394,3 +394,13 @@ def test_an_unclosed_frame_keeps_the_braces_of_what_it_framed():
     """CH3 p. 6: "$\\boxed{\\mathscr{S}$" lost the closing brace of \\mathscr{S} with the frame and a paragraph turned red."""
     assert gates.unbox("狀態（$\\boxed{\\mathscr{S}$）") == "狀態（$\\mathscr{S}$）"
     assert gates.unbox("$\\boxed{s'\\}$") == "$s'$"
+
+
+def test_an_inline_formula_broken_over_a_line_or_padded_with_spaces_is_one_formula():
+    """CH3 p. 2: a correction wrote "$S_t \\\\⏎\\in \\mathscr{S}$"; p. 7: "$ s $", "$ (s,a) $" — the renderer shows
+    both as raw text. The dollars are paired as the renderer pairs them: the gap between two formulas is no formula."""
+    g = "狀態 $S_t \\\n\\in \\mathscr{S}$，狀態-動作對（$ (s,a) $），從 $ s $ 選 $ a $"
+    assert gates.fix_environments(g) == "狀態 $S_t \\in \\mathscr{S}$，狀態-動作對（$(s,a)$），從 $s$ 選 $a$"
+    assert gates.fix_environments("$x$ to $ y $") == "$x$ to $y$"
+    for ok in ["花 $10 和 $2 買", "$$\n\\begin{aligned}a&=1 \\\\\n&=2\\end{aligned}\n$$", "$x$ 和 $y$"]:
+        assert gates.fix_environments(ok) == ok

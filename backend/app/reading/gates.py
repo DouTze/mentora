@@ -713,9 +713,31 @@ INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
 TEXT_WRAPPED_COMMAND_RE = re.compile(r"\\(?:text|mathrm|textrm)\s*\{\s*(\\[A-Za-z]+)\s*\}")
 
 
-# "$ v_{\ast} $": a formula with spaces inside its dollars is not math to the renderer (shown as raw text); a
-# dollar amount ("$10 … $2") never opens with a space and holds no command, subscript or superscript
-PADDED_INLINE_RE = re.compile(r"(?<![$\\])\$[ \t]+([^$\n]*?[\\_^][^$\n]*?)[ \t]+\$(?!\$)")
+# "$S_t \\⏎\\in \\mathscr{S}$" (CH3 p. 2, written by a correction): an inline formula cannot go over a line, and
+# a formula ending a line on its backslash goes on with a command on the next one
+BROKEN_INLINE_RE = re.compile(r"(?<![$\\])(\$(?!\$)[^$\n]*?)[ \t]*\\{1,2}[ \t]*\n[ \t]*(\\[A-Za-z][^$\n]*?\$)(?!\$)")
+INLINE_DOLLAR_RE = re.compile(r"\$\$|(?<!\\)\$")
+CJK_RE = re.compile(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]")
+
+
+def unpad_inline(text: str) -> str:
+    """"$ s $", "$ (s,a) $": a formula with spaces inside its dollars is not math to the renderer (shown as raw text).
+    The dollars of a line are paired from the left as the renderer pairs them, so the gap between two formulas
+    ("$x$ 到 $ y $") is never taken for one; what holds Chinese text is no formula."""
+    out = []
+    for line in text.split("\n"):
+        marks = [m.start() for m in INLINE_DOLLAR_RE.finditer(line) if m.group(0) == "$"]
+        if "$$" in line:   # a display formula on the line: left as it is
+            out.append(line)
+            continue
+        pieces, pos = [], 0
+        for a, b in zip(marks[0::2], marks[1::2]):
+            body = line[a + 1:b]
+            if body.strip() and body != body.strip() and not CJK_RE.search(body):
+                pieces += [line[pos:a], "$" + body.strip() + "$"]
+                pos = b + 1
+        out.append("".join(pieces) + line[pos:])
+    return "\n".join(out)
 
 
 # a fenced block the handout means as Markdown ("```markdown" around a table, indented under a list item): the reader
@@ -738,7 +760,7 @@ def fix_markdown(text: str) -> str:
 
 
 def fix_environments(text: str) -> str:
-    text = PADDED_INLINE_RE.sub(lambda m: "$" + m.group(1).strip() + "$", text)
+    text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
     text = TEXT_WRAPPED_COMMAND_RE.sub(lambda m: m.group(1), text)
     text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
     return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
