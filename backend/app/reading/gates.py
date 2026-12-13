@@ -781,7 +781,19 @@ MATH_SPAN_RE = re.compile(r"\$\$.+?\$\$|(?<![$\\])\$[^$\n]+?\$", re.S)
 LITERAL_NEWLINE_IN_MATH_RE = re.compile(r"\\n(?![A-Za-z])")
 
 
+# "集合\( \mathcal{S} = \{1,…,14\} \)與" (CH4 p. 4): LaTeX's own delimiters \( \) and \[ \], which the page does not read
+# as math (it reads $ and $$), so the formula shows as raw source. A preceding backslash is a row break (\\[4pt]).
+PAREN_MATH_RE = re.compile(r"(?<!\\)\\\((.+?)(?<!\\)\\\)")
+BRACKET_MATH_RE = re.compile(r"(?<!\\)\\\[(.+?)(?<!\\)\\\]", re.S)
+
+
+def latex_delimiters_to_dollars(text: str) -> str:
+    text = BRACKET_MATH_RE.sub(lambda m: "\n$$" + m.group(1).strip() + "$$\n", text)
+    return PAREN_MATH_RE.sub(lambda m: "$" + m.group(1).strip() + "$", text)
+
+
 def fix_environments(text: str) -> str:
+    text = latex_delimiters_to_dollars(text)
     text = MATH_SPAN_RE.sub(lambda m: LITERAL_NEWLINE_IN_MATH_RE.sub(" ", m.group(0)), text)
     text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
     text = unwrap_text_commands(text)
