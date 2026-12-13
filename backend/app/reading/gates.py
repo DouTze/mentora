@@ -718,7 +718,7 @@ INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
 # wrapper holds is one math command with its arguments (no text command: "\text{\textbf{high}}" is right as it is)
 TEXT_WRAPPED_COMMAND_RE = re.compile(
     r"\\(?:text|textit|textbf|textrm|textsf|textup|mathrm)\s*\{\s*"
-    r"(\\(?!text|emph)[A-Za-z]+(?:\s*\{[^{}]*\})*)\s*\}")
+    r"(\\(?!text|emph)[A-Za-z]+(?:\s*\{[^{}]*\})*'*)\s*\}")   # with its primes: \text{\pi'} (CH4 p. 6)
 
 
 def unwrap_text_commands(text: str) -> str:

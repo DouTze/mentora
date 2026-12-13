@@ -252,9 +252,12 @@ export function mathProblems(text: string): MathProblem[] {
     for (const m of s.matchAll(INLINE_RE)) {
       if (m[1]) check(m[1].slice(2, -2), true);
       else if (m[2]) check(m[2].slice(1, -1), false);
+      else if (m[4]) inline(m[4].slice(2, -2));   // **bold** and *italic* are rendered inline again
+      else if (m[5]) inline(m[5].slice(1, -1));
     }
-    // the formulas and code blanked out, positions kept: a "$" left is plain text; reported with its line as written
-    const rest = s.replace(INLINE_RE, (t, d, dollar, code) => (d || dollar || code ? " ".repeat(t.length) : t));
+    // every token blanked out, positions kept (bold and italic were looked into above): a "$" left is plain text,
+    // reported with its line as written
+    const rest = s.replace(INLINE_RE, (t) => " ".repeat(t.length));
     for (const m of rest.matchAll(/\$(?![\d\s]*\d)/g)) {   // "$10" is an amount, not a formula
       const i = m.index ?? 0;
       const a = s.lastIndexOf("\n", i) + 1;

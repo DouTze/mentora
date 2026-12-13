@@ -430,3 +430,8 @@ def test_what_the_page_cannot_render_is_a_problem_to_correct_one_per_passage():
     assert found[2].draft_excerpt == "$$x^{2$$"
     assert gates.reader_notes(found)[0]["code"] == "math_render"
     assert [f for f in gates.handout_program(t, "符號 $\\mathscr{S}$ 與 $s$，花 $10。") if f.code == "math_render"] == []
+
+
+def test_a_math_command_wrapped_as_text_keeps_its_prime():
+    """CH4 p. 6: "$v_{\\text{\\pi'}}(s)$" in red: the command with its prime is the symbol."""
+    assert gates.fix_environments("$v_{\\text{\\pi'}}(s)$") == "$v_{\\pi'}(s)$"
