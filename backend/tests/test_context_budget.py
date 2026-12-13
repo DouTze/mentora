@@ -87,7 +87,7 @@ async def test_every_call_records_its_budget_and_uses_the_bucket():
 
 
 async def test_format_fix_that_would_overflow_drops_the_invalid_output_not_the_prompt():
-    big_bad = "x" * 9000                              # ~3150 tokens of invalid output
+    big_bad = " ".join(str(i) for i in range(1900))   # ~3150 tokens of invalid output (not a loop)
     b = Limited(5200, [big_bad, '{"answer":"ok"}'])
     ctx = ctx_for(b)
     out, recs = await run_structured(ctx, [HumanMessage(content="中" * 3000)], Out, task="ask", node="answer",
@@ -223,3 +223,33 @@ def test_tex_commands_a_json_decoder_would_turn_into_control_characters_are_kept
     g = parse_model_json(raw, HandoutDraft, ("guide",)).guide
     assert r"\tag{3.1}" in g and r"\boldsymbol{w}" in g and r"\rho" in g and "\nThe next line." in g
     assert not any(ch in g for ch in "\t\b\f\r")
+
+
+async def test_an_output_cut_off_inside_a_loop_is_retried_fresh_not_quoted_back():
+    """A loop the server does not abort runs to the token limit ("\\boxed{\\boxed{..."): quoting it back at temperature
+    0 replayed the same loop every time, so it is retried like an aborted loop, from the original prompt."""
+    from app.llm.tasks import looped
+    cut = '{"answer": "$' + "\\boxed{" * 300
+    assert looped(cut) and not looped(json.dumps({"answer": "好"})) and not looped('{"answer": "a, b, c')
+    b = Looping(32768, [cut, json.dumps({"answer": "好"})])
+    out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
+                                     prompt_version="t")
+    assert out.answer == "好" and recs[1].purpose == "format_fix" and "temperature" not in recs[1].request
+    retry = b.requests[1]["messages"]
+    assert len(retry) == 2 and retry[0]["content"] == "問題" and "重複" in retry[-1]["content"]
+
+
+async def test_an_output_cut_off_at_the_token_limit_is_retried_fresh_even_without_an_exact_loop():
+    """Rows of a table written over and over with small changes are no exact loop, but the output still ran to the
+    token limit: there is nothing to correct in it, so the retry starts from the original prompt."""
+    class Cut(Limited):
+        async def generate(self, messages, *, temperature, max_tokens, context_tokens, meta=None):
+            r = await super().generate(messages, temperature=temperature, max_tokens=max_tokens,
+                                       context_tokens=context_tokens, meta=meta)
+            return LLMResult(text=r.text, latency_ms=1,
+                             usage={"completion_tokens": max_tokens if "high" in r.text else 5})
+    rows = '{"answer": "' + " \\\\ ".join(f"row{i}: high -> {'low' if i % 3 else 'high'}" for i in range(40))
+    b = Cut(32768, [rows, json.dumps({"answer": "好"})])
+    out, recs = await run_structured(ctx_for(b), [HumanMessage(content="問題")], Out, task="ask", node="answer",
+                                     prompt_version="t")
+    assert out.answer == "好" and len(b.requests[1]["messages"]) == 2 and b.requests[1]["messages"][0]["content"] == "問題"

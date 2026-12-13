@@ -248,3 +248,12 @@ def test_settings_remote_endpoint_is_a_backend_choice_whose_token_never_leaves_t
         assert row["model_config"]["backend"] == "remote"
         dump = json.dumps(row, ensure_ascii=False, default=str) + json.dumps(app.state.repo.list_llm_calls(sid), default=str)
         assert "tok-123" not in dump and "new-tunnel" not in json.dumps(row["model_config"])
+
+
+def test_prose_calls_get_a_repeat_penalty_structured_answers_do_not(seen):
+    b = ollama.OllamaBackend("http://127.0.0.1:11434", "qwen3-vl:4b")
+    for meta in ({"prose": True}, {}):
+        asyncio.run(b.generate([{"role": "user", "content": "hi"}], temperature=0.2, max_tokens=8, context_tokens=1024,
+                               meta=meta))
+    prose, plain = (json.loads(r.content)["options"] for r in seen[-2:])
+    assert prose["repeat_penalty"] == ollama.PROSE_REPEAT_PENALTY and "repeat_penalty" not in plain

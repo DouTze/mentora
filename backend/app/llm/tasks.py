@@ -192,6 +192,20 @@ class TaskContext:
     operation_key: str | None = None
 
 
+LOOP_WARNING = ("上一次輸出一直重複同樣的內容，寫到長度上限被中止了。請重新作答：寫得精簡，每個欄位只寫一次，"
+                "不要重複句子、表格列或符號，只輸出一個符合格式的 JSON 物件。")
+LOOP_TAIL = 400       # characters of the cut-off end that are inspected
+LOOP_UNIT = 60        # longest repeated unit
+LOOP_MIN_REPEATS = 6  # a unit repeated this many times back to back ends the output
+
+
+def looped(text: str) -> bool:
+    """True when the output stops inside a repetition loop (e.g. "\\boxed{\\boxed{..." until the token limit): its
+    end is one short unit repeated back to back, which no finished JSON object ends with."""
+    tail = (text or "").rstrip()[-LOOP_TAIL:]
+    return bool(tail) and re.search(r"(.{1,%d}?)\1{%d,}$" % (LOOP_UNIT, LOOP_MIN_REPEATS - 1), tail, re.S) is not None
+
+
 def _record(ctx: TaskContext, *, task, node, purpose, prompt_version, messages, source_ids, params) -> CallRecord:
     return CallRecord(task=task, node=node, attempt=ctx.budget.calls, purpose=purpose, prompt_version=prompt_version,
                       request={"messages": [{"role": m.type, "content": m.content} for m in messages], **params},
@@ -233,7 +247,8 @@ async def run_structured(ctx: TaskContext, messages: list[BaseMessage], schema: 
         except BudgetExceeded as e:
             raise TaskError("budget", str(e), records=records) from e
         model = ctx.runtime.chat_model(min_max_tokens=max_tokens)
-        bind: dict[str, Any] = {"json_schema": json_schema or schema.model_json_schema(), "meta": {"task": task, **(meta or {})},
+        bind: dict[str, Any] = {"json_schema": json_schema or schema.model_json_schema(),
+                                "meta": {"task": task, **(meta or {}), **({"prose": True} if prose_fields else {})},
                                 "context_tokens": fit["num_ctx"]}
         if temperature is not None:
             bind["temperature"] = temperature
@@ -254,9 +269,7 @@ async def run_structured(ctx: TaskContext, messages: list[BaseMessage], schema: 
             records.append(rec)
             if not allow_fix or purpose == "format_fix" or not ctx.budget.can("format_fix"):
                 raise TaskError("invalid_output", str(e), records=records) from e
-            msgs = list(messages) + [HumanMessage(content=(
-                "上一次輸出一直重複同一段文字，被中止了。請重新作答：每個欄位只寫一次，不要重複句子或符號，"
-                "只輸出一個符合格式的 JSON 物件。"))]
+            msgs = list(messages) + [HumanMessage(content=LOOP_WARNING)]
             purpose = "format_fix"
             continue
         except LLMError as e:
@@ -277,6 +290,12 @@ async def run_structured(ctx: TaskContext, messages: list[BaseMessage], schema: 
             # at most one format fix per call site, and only while the task's budget has one left
             if not allow_fix or purpose == "format_fix" or not ctx.budget.can("format_fix"):
                 raise TaskError("invalid_output", str(e), records=records) from e
+            if looped(text) or (rec.usage.get("completion_tokens") or 0) >= max_tokens:
+                # cut off by the token limit (a loop, near-verbatim rows of a table, …): quoting it back (at temperature
+                # 0) only replays it, so retry like an aborted loop, from the original prompt with the warning
+                msgs = list(messages) + [HumanMessage(content=LOOP_WARNING)]
+                purpose = "format_fix"
+                continue
             msgs = msgs + [AIMessage(content=text), HumanMessage(content=(
                 f"你的輸出不符合要求：{e}。請修正這個問題，只輸出一個符合格式的 JSON 物件，不要有其他文字。"))]
             purpose, temperature = "format_fix", 0.0
