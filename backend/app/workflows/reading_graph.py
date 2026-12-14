@@ -418,8 +418,9 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
 
     def settle(state: GuideState) -> dict:
         """The corrections are spent: what is left (a contradiction both readings found included) is published as
-        notes with the handout; a 學習講義 with a note to check the textbook teaches more than no handout at all."""
-        return {"decision": "accept"}
+        notes with the handout; a 學習講義 with a note to check the textbook teaches more than no handout at all. A
+        formula the page still cannot show goes out as its LaTeX source, never in red."""
+        return {"decision": "accept", "guide": gates.unrenderable_as_source(state["guide"])}
 
     def accept(state: GuideState) -> dict:
         if state.get("gate_rules") != gates.GATE_RULES_VERSION:

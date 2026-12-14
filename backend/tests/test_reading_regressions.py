@@ -193,7 +193,6 @@ def test_an_edit_replacing_text_over_several_paragraphs_is_not_applied():
     assert "what an action is" in new and applied
 
 
-
 def test_a_transcribed_formula_the_passage_does_not_have_is_dropped():
     """A small model reading an image sometimes answers with the prompt's example: a formula none of whose letters
     are in the passage is not the passage's and is never required from the handout."""
@@ -221,7 +220,6 @@ def test_a_formula_is_matched_by_its_equation_number_and_without_sentence_punctu
     assert [f.code for f in gates.handout_program(t, inline)] in ([], ["math_render"])
 
 
-
 def test_a_textbook_formula_the_handout_writes_in_part_is_written_in_full_by_the_program():
     """A small model writes a long formula in part (its right-hand side); asked to write it in full it adds copies and
     explanations each time. The program writes the textbook's formula after the paragraph that talks about it."""
@@ -233,10 +231,9 @@ def test_a_textbook_formula_the_handout_writes_in_part_is_written_in_full_by_the
     assert gates.tidy_handout(written, source) == written
 
 
-def test_a_field_label_opening_a_paragraph_and_tripled_dollars_are_tidied():
-    """Other fields written as plain labels ("Key points:", "Check:") open a paragraph that is not the handout's; a
-    formula set in $$$ … $$$ does not render."""
-    guide = ("The robot has two states.\n\nThe state set is $$$\\mathcal{S}=\\{a,b\\}$$$ here.\n\n"
+def test_a_field_label_opening_a_paragraph_is_tidied():
+    """Other fields written as plain labels ("Key points:", "Check:") open a paragraph that is not the handout's."""
+    guide = ("The robot has two states.\n\nThe state set is $$\\mathcal{S}=\\{a,b\\}$$ here.\n\n"
              "Key points: the robot balances risk.\n\nCheck: Why recharge?")
     out = gates.tidy_handout(guide, "The robot has two states.")
     assert out == "The robot has two states.\n\nThe state set is $$\\mathcal{S}=\\{a,b\\}$$ here."
@@ -328,9 +325,9 @@ def test_a_formula_handed_to_the_model_keeps_the_space_that_ends_a_command():
 
 
 def test_a_handout_writes_formulas_without_frames():
-    r"""qwen3-vl:4b framed formulas in \boxed{…} (and looped on it); one frame left unclosed showed in red."""
+    r"""qwen3-vl:4b framed formulas in \boxed{…} (and looped on it); a frame never closed is left to the render check."""
     from app.reading.gates import unbox
-    assert unbox(r"狀態（$\boxed{s'\}$）與 $\boxed{\mathscr{S} = \{\text{high}\}}$。") == r"狀態（$s'$）與 $\mathscr{S} = \{\text{high}\}$。"
+    assert unbox(r"狀態（$\boxed{s'\}$）與 $\boxed{\mathscr{S} = \{\text{high}\}}$。") == r"狀態（$\boxed{s'\}$）與 $\mathscr{S} = \{\text{high}\}$。"
     assert unbox(r"$$\boxed{\boxed{x}} = 1$$") == "$$x = 1$$"
 
 
@@ -354,30 +351,6 @@ def test_a_formula_written_with_a_bar_is_the_textbooks_formula_with_mid():
                 if f.code == "formula_missing"]
 
 
-def test_an_environment_written_inline_or_with_a_backslash_too_many_is_set_as_a_display():
-    """CH4 p. 13: "$\\\\begin{aligned}v_{k+1}(s)&…\\end{aligned}$" showed as an error."""
-    g = "只要序列 $\\\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$ 收斂。"
-    assert gates.fix_environments(g) == "只要序列 $$\\begin{aligned}v_{k+1}(s)&\\doteq\\max_{a}q \\\\ &=1\\end{aligned}$$ 收斂。"
-    ok = "$$\\begin{aligned}x&=1 \\\\\\end{aligned}$$ 與 $a \\\\ b$"
-    assert gates.fix_environments(ok) == ok
-
-
-def test_a_math_command_wrapped_as_text_is_the_symbol_itself():
-    """CH3 p. 9: the symbol transcription wrote γ as \\text{\\gamma} and the handout copied it; KaTeX shows a math
-    command inside \\text in red."""
-    g = "若 $\\text{\\gamma}<1$，則 $\\frac{1}{1-\\mathrm{ \\gamma }}$ 有限；狀態 $\\text{high}$ 不變。"
-    assert gates.tidy_handout(g, "") == "若 $\\gamma<1$，則 $\\frac{1}{1-\\gamma}$ 有限；狀態 $\\text{high}$ 不變。"
-
-
-def test_a_table_fenced_as_markdown_under_a_list_item_is_set_as_a_table():
-    """CH3 p. 4–8: "```markdown" around a table indented under a list item showed as one line of pipes, and a formula
-    in a code span ("`$r_{search}$`") as its source. Code the handout really shows keeps its fence."""
-    g = ("- **動作**：例如：\n  ```markdown\n  | 狀態 | 動作 |\n  |---|---|\n  | high | search |\n  ```\n\n"
-         "獎勵 `$r_{search}$` 較大。\n\n```python\nx = 1\n```")
-    assert gates.fix_markdown(g) == ("- **動作**：例如：\n\n| 狀態 | 動作 |\n|---|---|\n| high | search |\n\n"
-                                     "獎勵 $r_{search}$ 較大。\n\n```python\nx = 1\n```")
-
-
 def test_a_correction_of_a_paragraph_under_a_heading_is_applied_and_keeps_the_heading():
     """CH3 3.5: review B reads a heading with the paragraph under it; the corrector copied both as `old`, and the
     passage over a blank line was refused three times, so the 導讀段 failed on a problem it could not correct."""
@@ -395,28 +368,6 @@ def test_a_correction_of_a_paragraph_under_a_heading_is_applied_and_keeps_the_he
     assert new == "#### 值函數與期望回報\n\n- **價值函數**：狀態的期望回報。\n\n下一段。"
 
 
-def test_an_unclosed_frame_keeps_the_braces_of_what_it_framed():
-    """CH3 p. 6: "$\\boxed{\\mathscr{S}$" lost the closing brace of \\mathscr{S} with the frame and a paragraph turned red."""
-    assert gates.unbox("狀態（$\\boxed{\\mathscr{S}$）") == "狀態（$\\mathscr{S}$）"
-    assert gates.unbox("$\\boxed{s'\\}$") == "$s'$"
-
-
-def test_an_inline_formula_broken_over_a_line_or_padded_with_spaces_is_one_formula():
-    """CH3 p. 2: a correction wrote "$S_t \\\\⏎\\in \\mathscr{S}$"; p. 7: "$ s $", "$ (s,a) $" — the renderer shows
-    both as raw text. The dollars are paired as the renderer pairs them: the gap between two formulas is no formula."""
-    g = "狀態 $S_t \\\n\\in \\mathscr{S}$，狀態-動作對（$ (s,a) $），從 $ s $ 選 $ a $"
-    assert gates.fix_environments(g) == "狀態 $S_t \\in \\mathscr{S}$，狀態-動作對（$(s,a)$），從 $s$ 選 $a$"
-    assert gates.fix_environments("$x$ to $ y $") == "$x$ to $y$"
-    for ok in ["花 $10 和 $2 買", "$$\n\\begin{aligned}a&=1 \\\\\n&=2\\end{aligned}\n$$", "$x$ 和 $y$"]:
-        assert gates.fix_environments(ok) == ok
-
-
-def test_a_math_command_wrapped_in_several_text_commands_is_the_symbol_itself():
-    """CH4 p. 1: "$\\text{\\textit{\\mathscr{S}}}$" shown in red; a text command inside \\text is text and stays."""
-    g = "記為 $\\text{\\textit{\\mathscr{S}}}$, $\\text{\\textit{\\textit{\\mathscr{R}}}}$，狀態 $\\text{\\textbf{high}}$"
-    assert gates.fix_environments(g) == "記為 $\\mathscr{S}$, $\\mathscr{R}$，狀態 $\\text{\\textbf{high}}$"
-
-
 @pytest.mark.skipif(not gates.KATEX_CHECK.exists() or not __import__("shutil").which("bun"), reason="needs bun and the frontend")
 def test_what_the_page_cannot_render_is_a_problem_to_correct_one_per_passage():
     """CH4 p. 1–3: slips the tidy-up had never seen ("$\\text{\\textit{\\mathscr{S}}}$" in red, "$ s $" as raw text)
@@ -432,39 +383,6 @@ def test_what_the_page_cannot_render_is_a_problem_to_correct_one_per_passage():
     assert found[2].draft_excerpt == "$$x^{2$$"
     assert gates.reader_notes(found)[0]["code"] == "math_render"
     assert [f for f in gates.handout_program(t, "符號 $\\mathscr{S}$ 與 $s$，花 $10。") if f.code == "math_render"] == []
-
-
-def test_a_math_command_wrapped_as_text_keeps_its_prime():
-    """CH4 p. 6: "$v_{\\text{\\pi'}}(s)$" in red: the command with its prime is the symbol."""
-    assert gates.fix_environments("$v_{\\text{\\pi'}}(s)$") == "$v_{\\pi'}(s)$"
-
-
-def test_a_line_break_written_as_backslash_n_inside_a_formula_is_a_space():
-    """CH4 p. 2: "$$\\n\\begin{aligned}…$$" showed a red "\\n"; three corrections did not remove it."""
-    g = "$$\\n\\begin{aligned}r=-1\\end{aligned}\\n$$ 與 $\\nabla f \\neq 0$，$a\\n+b$"
-    assert gates.fix_environments(g) == "$$ \\begin{aligned}r=-1\\end{aligned} $$ 與 $\\nabla f \\neq 0$，$a +b$"
-
-
-def test_latex_paren_and_bracket_delimiters_become_dollars():
-    """CH4 p. 4: "集合\\( \\mathcal{S} = \\{1,2,\\ldots ,14\\} \\)與" showed as source: the page reads only $ and $$."""
-    g = "集合\\( \\mathcal{S} = \\{1,2,\\ldots ,14\\} \\)與動作\\( a \\)。\\[ v(s)=1 \\]，$$a \\\\[4pt] b$$"
-    assert gates.fix_environments(g) == (
-        "集合$\\mathcal{S} = \\{1,2,\\ldots ,14\\}$與動作$a$。\n$$v(s)=1$$\n，$$a \\\\[4pt] b$$")
-
-
-def test_a_star_inside_a_formula_is_written_as_ast_so_bold_text_does_not_read_it_as_emphasis():
-    """CH3 p. 14: "**不要混淆 $v_*$ 和 $q_*$：**" showed both formulas as raw "$": the "*" was read as italics."""
-    g = "**不要混淆 $v_*$ 和 $q_*(s,a)$：** 好，$a*b$，$$x^*$$，$\\*$"
-    assert gates.fix_environments(g) == "**不要混淆 $v_\\ast$ 和 $q_\\ast(s,a)$：** 好，$a\\ast b$，$$x^\\ast$$，$\\*$"
-    keep = "$\\operatorname*{arg\\,max}_a q(a)$ 與 $$\\begin{align*}a&=b\\end{align*}$$"
-    assert gates.fix_environments(keep) == keep
-    assert gates.render_problems(gates.fix_environments(g.split("，$\\*")[0])) == () or shutil.which("bun") is None
-
-
-def test_key_points_get_the_same_formula_cleanup_as_the_handout():
-    """CH3 p. 24: the key point "MDP動態描述中$ p(s',r|s,a) $同時涵…" was never tidied; padded, the page shows raw "$"."""
-    assert gates.tidy_line("MDP動態描述中$ p(s',r|s,a) $同時涵蓋，集合\\( \\mathcal{S} \\)與 $v_*$") == (
-        "MDP動態描述中$p(s',r|s,a)$同時涵蓋，集合$\\mathcal{S}$與 $v_\\ast$")
 
 
 def test_a_correction_that_starts_inside_a_formula_is_not_applied():
@@ -502,18 +420,6 @@ def test_a_correction_whose_formula_the_page_cannot_show_is_not_applied():
     assert gates.apply_edits(guide, [good])[0].endswith("這是 $a$ 的平均。")
 
 
-@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
-def test_a_display_formula_or_a_list_item_indented_under_an_item_stands_on_its_own():
-    """CH3 p. 21: a "$$" block and sub-items indented under a list item ran into the item's text on the page."""
-    g = ("- **貝爾曼最優方程式**：\n  $$\nv_{\\ast}(h) = r_s + \\gamma v_{\\ast}(l)\n$$\n  其中：\n"
-         "  - $r_s$ 是搜尋的報酬；\n  - $\\alpha$ 是機率。\n- 另一項\n    $$a=b$$\n\n下一段 $x$。")
-    assert gates.render_problems(g)
-    out = gates.fix_markdown(g)
-    assert out == ("- **貝爾曼最優方程式**：\n\n$$\nv_{\\ast}(h) = r_s + \\gamma v_{\\ast}(l)\n$$\n\n  其中：\n"
-                   "- $r_s$ 是搜尋的報酬；\n- $\\alpha$ 是機率。\n- 另一項\n\n$$a=b$$\n\n下一段 $x$。")
-    assert gates.render_problems(out) == ()
-
-
 def test_an_added_passage_with_a_paragraph_of_the_textbook_pasted_under_chinese_is_not_applied():
     """CH3 p. 5: asked to cover the rest of the passage, a correction copied the whole handout and pasted the last
     five paragraphs of the English textbook under it; Chinese as a whole, it was applied."""
@@ -526,8 +432,16 @@ def test_an_added_passage_with_a_paragraph_of_the_textbook_pasted_under_chinese_
     assert gates.apply_edits(guide, [Edit(problem="F1", action="insert_after", old="", new=ok)])[1]
 
 
-def test_a_backslash_spelled_out_and_glued_to_a_command_is_that_command():
-    """CH3 p. 10: the teaching points wrote "$\\backslashpi$" for π, and the handout copied it everywhere."""
-    g = "政策 $\\backslashpi$ 與 $\\backslashpi(a|s)$，集合 $A \\backslash B$"
-    assert gates.fix_environments(g) == "政策 $\\pi$ 與 $\\pi(a|s)$，集合 $A \\backslash B$"
-    assert gates.tidy_line("理解政策 $\\backslashpi$ 的定義") == "理解政策 $\\pi$ 的定義"
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_a_formula_still_unrenderable_after_the_corrections_is_shown_as_its_source():
+    """No rule guesses what a broken formula meant (CH3 p. 10 "$\\backslashpi$", CH2 p. 2 "\\bapprox"): the render
+    check asks the corrector with KaTeX's own message, and what is still broken goes out as LaTeX source, not in red."""
+    g = "政策 $\\backslashpi$ 好，$x$ 正常。\n\n$$\na^{2\n$$\n\n結尾 \\(\\foo\\)，另 \\(y\\)。"
+    found = gates.render_findings(g)
+    assert any("undefined command \\backslashpi" in f.detail for f in found)
+    assert gates.unrenderable_as_source(g) == "政策 `\\backslashpi` 好，$x$ 正常。\n\n```latex\na^{2\n```\n\n結尾 `\\foo`，另 \\(y\\)。"
+    assert gates.render_problems(gates.unrenderable_as_source(g)) == ()
+    assert gates.unrenderable_as_source("$x$ 與 \\(y\\)") == "$x$ 與 \\(y\\)"
+    assert gates.render_problems("只有 \\(\\foo\\)")   # a handout without any "$" is checked too

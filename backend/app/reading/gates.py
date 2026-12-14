@@ -260,7 +260,7 @@ def bound_strings(sch: dict, limit: int = FREE_TEXT_MAX) -> dict:
 # the durable per-node results of a guide operation carry it). The label is bumped on purpose; the hash of the
 # modules that decide acceptance also changes it whenever that code changes, so a forgotten bump cannot reuse a
 # stale verdict.
-GATE_RULES_LABEL = "handout-v5"
+GATE_RULES_LABEL = "handout-v6"
 
 
 def _verifier_version() -> str:
@@ -679,8 +679,7 @@ BOX_RE = re.compile(r"\\(?:boxed|fbox|framebox)\s*\{")
 
 def unbox(text: str) -> str:
     """A handout writes formulas, it does not frame them: \\boxed{…} (a small model's habit, and where it loops)
-    becomes its content. A frame never closed inside its formula ("$\\boxed{s'\\}$", shown in red) loses its opening
-    and the unmatched closing brace before the formula ends."""
+    becomes its content."""
     out, i = [], 0
     for m in BOX_RE.finditer(text):
         if m.start() < i:
@@ -699,150 +698,27 @@ def unbox(text: str) -> str:
         if end is not None:
             out.append(unbox(text[m.end():end]))
             i = end + 1
-        else:   # unclosed before the formula ends: drop the frame and a stray "\\}" or "}" just before the "$"
-            body = text[m.end():j]
-            out.append(re.sub(r"\\?\}\s*$", "", body) if body.count("}") > body.count("{") else body)
-            i = j
+        else:   # never closed inside its formula: left as written, for the render check to report
+            out.append(m.group(0))
+            i = m.end()
     out.append(text[i:])
     return "".join(out)
 
 
-# "\\begin{aligned}": a line break glued to the environment's name (one backslash too many), which shows the whole
-# formula as an error; and an environment set inline ("$\begin{aligned}…$") is a display
-ENV_EXTRA_BACKSLASH_RE = re.compile(r"(?<!\\)\\\\(?=(?:begin|end)\{)")
-INLINE_ENV_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]*?\\begin\{[^$]*?)\$(?!\$)")
-
-
-# "\text{\gamma}", "\text{\textit{\mathscr{S}}}" (CH4 p. 1): a math command wrapped as text, which KaTeX shows in
-# red (the symbol transcription writes it so and the handout copies it). Unwrapped from the inside out while what a
-# wrapper holds is one math command with its arguments (no text command: "\text{\textbf{high}}" is right as it is)
-TEXT_WRAPPED_COMMAND_RE = re.compile(
-    r"\\(?:text|textit|textbf|textrm|textsf|textup|mathrm)\s*\{\s*"
-    r"(\\(?!text|emph)[A-Za-z]+(?:\s*\{[^{}]*\})*'*)\s*\}")   # with its primes: \text{\pi'} (CH4 p. 6)
-
-
-def unwrap_text_commands(text: str) -> str:
-    while True:
-        new = TEXT_WRAPPED_COMMAND_RE.sub(lambda m: m.group(1), text)
-        if new == text:
-            return text
-        text = new
-
-
-# "$S_t \\⏎\\in \\mathscr{S}$" (CH3 p. 2, written by a correction): an inline formula cannot go over a line, and
-# a formula ending a line on its backslash goes on with a command on the next one
-BROKEN_INLINE_RE = re.compile(r"(?<![$\\])(\$(?!\$)[^$\n]*?)[ \t]*\\{1,2}[ \t]*\n[ \t]*(\\[A-Za-z][^$\n]*?\$)(?!\$)")
-INLINE_DOLLAR_RE = re.compile(r"\$\$|(?<!\\)\$")
-CJK_RE = re.compile(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]")
-
-
-def unpad_inline(text: str) -> str:
-    """"$ s $", "$ (s,a) $": a formula with spaces inside its dollars is not math to the renderer (shown as raw text).
-    The dollars of a line are paired from the left as the renderer pairs them, so the gap between two formulas
-    ("$x$ 到 $ y $") is never taken for one; what holds Chinese text is no formula."""
-    out = []
-    for line in text.split("\n"):
-        marks = [m.start() for m in INLINE_DOLLAR_RE.finditer(line) if m.group(0) == "$"]
-        if "$$" in line:   # a display formula on the line: left as it is
-            out.append(line)
-            continue
-        pieces, pos = [], 0
-        for a, b in zip(marks[0::2], marks[1::2]):
-            body = line[a + 1:b]
-            if body.strip() and body != body.strip() and not CJK_RE.search(body):
-                pieces += [line[pos:a], "$" + body.strip() + "$"]
-                pos = b + 1
-        out.append("".join(pieces) + line[pos:])
-    return "\n".join(out)
-
-
-# a fenced block the handout means as Markdown ("```markdown" around a table, indented under a list item): the reader
-# shows no fenced code, so the table came out as one line of pipes. Unfenced, unindented and set apart it is a table.
-FENCE_RE = re.compile(r"^[ \t]*```[ \t]*([A-Za-z]*)[ \t]*\n(.*?)\n[ \t]*```[ \t]*$", re.M | re.S)
-# "`$r_{search}$`": a formula in a code span is shown as its source
-CODE_MATH_RE = re.compile(r"`(\$[^`$\n]+\$)`")
-
-
-# "- **貝爾曼最優方程式**：\n  $$\nv_*(h)=…\n$$\n  其中：\n  - $r_s$ 是…" (CH3 p. 21): the page reads a display formula only
-# from a line's start, and an indented line under a list item as more words of that item, so the formula's "$$" ran
-# into the item's text and every "$" after it paired wrongly; an indented item ("  - $r_s$") was shown inside the item
-# before it as " - $r_s$". An indented display becomes a block of its own; an indented item one of the list's items.
-INDENTED_DISPLAY_RE = re.compile(r"^[ \t]+\$\$.*?\$\$[ \t]*$|^[ \t]+\$\$[ \t]*\n.*?^[ \t]*\$\$[ \t]*$", re.M | re.S)
-NESTED_ITEM_RE = re.compile(r"^[ \t]+(?=(?:[-*•]|\d+[.)])[ \t]+\S)", re.M)
-
-
-def unnest(text: str) -> str:
-    text = INDENTED_DISPLAY_RE.sub(
-        lambda m: "\n\n" + "\n".join(x.strip() for x in m.group(0).split("\n")) + "\n\n", text)
-    return re.sub(r"\n{3,}", "\n\n", NESTED_ITEM_RE.sub("", text))
-
-
-def fix_markdown(text: str) -> str:
-    def unfence(m: re.Match) -> str:
-        lang, body = m.group(1).lower(), m.group(2)
-        lines = [x.strip() for x in body.split("\n")]
-        table = all(x.startswith("|") for x in lines if x)
-        if lang not in ("markdown", "md") and not (lang == "" and table):
-            return m.group(0)   # code the handout really shows
-        return "\n\n" + "\n".join(lines).strip() + "\n\n"
-    text = unnest(FENCE_RE.sub(unfence, text))
-    return re.sub(r"\n{3,}", "\n\n", CODE_MATH_RE.sub(lambda m: m.group(1), text))
-
-
-# "$$\n\begin{aligned}…" (CH4 p. 2): a line break written as the two characters \n inside a formula (a model's
-# self-escaped newline), shown by KaTeX as a red "\n". No command is \n followed by a non-letter: it is a space.
-MATH_SPAN_RE = re.compile(r"\$\$.+?\$\$|(?<![$\\])\$[^$\n]+?\$", re.S)
-LITERAL_NEWLINE_IN_MATH_RE = re.compile(r"\\n(?![A-Za-z])")
-
-
-# "集合\( \mathcal{S} = \{1,…,14\} \)與" (CH4 p. 4): LaTeX's own delimiters \( \) and \[ \], which the page does not read
-# as math (it reads $ and $$), so the formula shows as raw source. A preceding backslash is a row break (\\[4pt]).
-PAREN_MATH_RE = re.compile(r"(?<!\\)\\\((.+?)(?<!\\)\\\)")
-BRACKET_MATH_RE = re.compile(r"(?<!\\)\\\[(.+?)(?<!\\)\\\]", re.S)
-
-
-def latex_delimiters_to_dollars(text: str) -> str:
-    text = BRACKET_MATH_RE.sub(lambda m: "\n$$" + m.group(1).strip() + "$$\n", text)
-    return PAREN_MATH_RE.sub(lambda m: "$" + m.group(1).strip() + "$", text)
-
-
-# "**不要混淆 $v_*$ 和 $q_*$**" (CH3 p. 14): the page reads a "*" as emphasis before it reads the formula inside bold, so
-# "*$ 和 $q_*" became italics and both formulas showed as raw "$". KaTeX draws \ast as the same symbol.
-# A star that is part of a name stays: \operatorname*{argmax}, \begin{align*}, and \* itself.
-MATH_STAR_RE = re.compile(r"(\\[A-Za-z]+\*|\\.|\{[A-Za-z]+\*\})|\*(?=([A-Za-z])?)")
-
-
-# "$\\backslashpi$" (CH3 p. 10): a model spelled a command's backslash out as \\backslash, glued to the name; no command
-# starts so, the only reading is the backslash, then the command
-SPELLED_BACKSLASH_RE = re.compile(r"\\backslash(?=[A-Za-z])")
-
-
-def _math_inside(span: str) -> str:
-    span = SPELLED_BACKSLASH_RE.sub(lambda m: "\\", span)
-    return MATH_STAR_RE.sub(lambda m: m.group(1) or "\\ast" + (" " if m.group(2) else ""),   # "$v_\ast $" is no formula
-                            LITERAL_NEWLINE_IN_MATH_RE.sub(" ", span))
-
-
-def fix_environments(text: str) -> str:
-    text = latex_delimiters_to_dollars(text)
-    text = MATH_SPAN_RE.sub(lambda m: _math_inside(m.group(0)), text)
-    text = unpad_inline(BROKEN_INLINE_RE.sub(lambda m: m.group(1).rstrip() + " " + m.group(2), text))
-    text = unwrap_text_commands(text)
-    text = ENV_EXTRA_BACKSLASH_RE.sub(lambda m: "\\", text)
-    return INLINE_ENV_RE.sub(lambda m: "$$" + m.group(1).strip() + "$$", text)
+# a formula of the handout as the page reads it ($…$, $$…$$, \(…\), \[…\]): an edit must not start or end inside one
+MATH_SPAN_RE = re.compile(r"\$\$.+?\$\$|(?<![$\\])\$[^$\n]+?\$|(?<!\\)\\\(.+?\\\)|(?<!\\)\\\[.+?\\\]", re.S)
 
 
 def tidy_line(text: str) -> str:
-    """The formula cleanup of `tidy_handout` for a short field shown beside the handout (a key point, the self-check
-    question): the page reads them the same way."""
-    return unbox(fix_environments(re.sub(r"\${3,}", "$$", text or "")))
+    """The tidy-up of `tidy_handout` for a short field shown beside the handout (a key point, the self-check question)."""
+    return unbox(text or "")
 
 
 def tidy_handout(text: str, source: str) -> str:
-    """What the program corrects itself, after the draft and after every correction: facts it sees exactly, which a
-    small model asked to correct them gets wrong again and again (spending every correction on them)."""
-    text = re.sub(r"\${3,}", "$$", strip_field_leaks(text))   # $$$…$$$: a display around an inline formula
-    text = unbox(fix_environments(fix_markdown(text)))
+    """What the program settles itself, after the draft and after every correction: no frames, no answer fields in
+    the text, the textbook's own formulas where the handout misquotes them, no sentence said twice. A formula the page
+    cannot show is not guessed at here: the render check asks for its correction, with KaTeX's own message."""
+    text = unbox(strip_field_leaks(text))
     return drop_repeats(place_formulas(restore_formulas(text, source), source))
 
 
@@ -888,7 +764,7 @@ def render_problems(text: str) -> tuple[tuple[str, str], ...]:
     """(formula or line, KaTeX's message or "stray") for what the page would show in red or as raw "$" text. Empty
     when the renderer cannot be run (no bun, no frontend): the check is then left out, never failed."""
     bun = shutil.which("bun")
-    if not text or "$" not in text or not bun or not KATEX_CHECK.exists():
+    if not text or not re.search(r"\$|\\[([]", text) or not bun or not KATEX_CHECK.exists():
         return ()
     try:
         r = subprocess.run([bun, str(KATEX_CHECK)], input=json.dumps([text], ensure_ascii=False).encode("utf-8"),
@@ -902,13 +778,10 @@ def render_problems(text: str) -> tuple[tuple[str, str], ...]:
 
 def _formula_excerpt(text: str, src: str) -> str:
     """The passage a correction rewrites for a formula: a display formula whole, an inline one with its sentence."""
-    for opener in ("$$", "$"):
-        i = text.find(opener + src)
-        if i != -1:
-            if opener == "$$":
-                j = text.find("$$", i + 2 + len(src))
-                return text[i:j + 2 if j != -1 else len(text)]
-            return _sentence_of(text, i)
+    for m in MATH_SPAN_RE.finditer(text):
+        span = m.group(0)
+        if src.strip() in span:
+            return span if span.startswith(("$$", "\\[")) else _sentence_of(text, m.start())
     i = text.find(src)
     return _sentence_of(text, i) if i != -1 else ""
 
@@ -916,6 +789,32 @@ def _formula_excerpt(text: str, src: str) -> str:
 def _katex_message(error: str) -> str:
     """KaTeX's message without its prefix and the underlined copy of the formula after "at position"."""
     return re.sub(r"^(?:ParseError: )?KaTeX parse error: ", "", error).split(" at position")[0].strip()
+
+
+def _math_inner(span: str) -> tuple[str, bool]:
+    """(the formula, whether it is a display) of a span MATH_SPAN_RE found."""
+    if span.startswith("$$") or span.startswith("\\["):
+        return span[2:-2].strip(), True
+    return (span[2:-2] if span.startswith("\\(") else span[1:-1]).strip(), False
+
+
+def unrenderable_as_source(guide: str) -> str:
+    """The corrections spent, a formula KaTeX still cannot set is shown as its LaTeX source (code), not in red or with
+    the text after it run into it; the reader's note says to check the textbook. Nothing is guessed: the formula is
+    exactly what the handout wrote."""
+    broken = {src.strip() for src, error in render_problems(guide) if error != "stray"}
+    if not broken:
+        return guide
+
+    def source(m: re.Match) -> str:
+        inner, display = _math_inner(m.group(0))
+        if inner not in broken:
+            return m.group(0)
+        if display:
+            return "\n\n```latex\n" + inner + "\n```\n\n"
+        tick = "``" if "`" in inner else "`"
+        return f"{tick} {inner} {tick}" if tick == "``" else f"`{inner}`"
+    return re.sub(r"\n{3,}", "\n\n", MATH_SPAN_RE.sub(source, guide)).strip()
 
 
 def render_findings(guide: str) -> list[ra.Finding]:
@@ -929,8 +828,8 @@ def render_findings(guide: str) -> list[ra.Finding]:
         broken = [(src, _katex_message(e)) for src, e in problems if e != "stray"]
         parts = [f"公式 ${src[:100]}$ 網頁無法顯示（{msg[:120]}）" for src, msg in broken]
         if len(broken) < len(problems):
-            parts.append("有 $ 沒有和公式配對，網頁會把它顯示成原始文字（行內公式寫成 $…$，$ 的內側不能有空白，一個公式不能跨行）")
-        detail = "這段講義" + "；".join(parts) + "。要改成網頁能顯示的 LaTeX" + ("，數學符號不能放在 \\text{…} 裡" if broken else "")
+            parts.append("有 $ 沒有和公式配對，網頁會把它顯示成原始文字（行內公式寫成 $…$，$ 的內側不能有空白）")
+        detail = "這段講義" + "；".join(parts) + "。要改成網頁能顯示的 LaTeX"
         out.append(ra.Finding(code="math_render", check="program", severity="major", detail=detail,
                               draft_excerpt=excerpt))
     return out
@@ -948,8 +847,6 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
     if len(g.strip()) < 10:
         add("empty_guide", "講義是空的")
         return out
-    if (g.count("$") - 2 * g.count("$$")) % 2 or g.count("$$") % 2:
-        add("broken_math", "講義的 $ 數量不成對，公式會無法顯示")
     out += render_findings(g)
     gn = formula_bare(ra._norm_math(g))
     for f in required_formulas(t, symbol_evidence):
@@ -1011,7 +908,7 @@ NOTE_TEXT = {
     "notation_mismatch": lambda f: f.detail[:100],
     "symbol_foreign": lambda f: f.detail[:100],
     "math_word": lambda f: f.detail[:100],
-    "math_render": lambda f: f"這段講義有公式可能無法正常顯示：{f.draft_excerpt[:80]}",
+    "math_render": lambda f: f"這段講義有公式無法正常顯示（已改以 LaTeX 原始碼呈現），請對照課本：{f.draft_excerpt[:80]}",
     "language_mixed": lambda f: f"這段講義夾雜了其他語言的文字：{f.draft_excerpt[:80]}",
     "notation_unverified": lambda f: f"PDF 的數學符號沒能確認字型，符號寫法建議對照課本：{f.detail[:80]}",
 }
@@ -1134,7 +1031,7 @@ def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
         if new and other_language(new, guide):
             skipped.append(f"{e.problem or '?'}：補上的內容是課文原文的語言，要用講義的語言講解，不要貼上原文")
             continue
-        broken = render_problems(fix_environments(new)) if "$" in new else ()
+        broken = render_problems(new) if re.search(r"\$|\\[([]", new) else ()
         if broken:   # a correction that breaks a formula ("$$Q_t(a)\\bapprox…$$, \\tag{2.1}$$", CH2 p. 2) is never applied
             src, err = broken[0]
             why = "多了一個沒有配對的 $" if err == "stray" else f"網頁無法顯示（{_katex_message(err)}）"

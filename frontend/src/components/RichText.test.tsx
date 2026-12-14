@@ -24,6 +24,19 @@ describe("RichText", () => {
     expect(container.querySelectorAll("td").length).toBe(2);
   });
 
+  test("reads standard Markdown and LaTeX the way models write it", () => {
+    // math inside bold, a display and sub-items indented under a list item, \( \) delimiters, a fenced Markdown table
+    const text = "**不要混淆 $v_*$ 和 $q_*$：** 好\n\n- **貝爾曼**：\n  $$\nv_*(h) = r_s\n$$\n  其中：\n  - $r_s$ 是報酬；\n  - $\\alpha$ 是機率。\n\n"
+      + "集合\\( \\mathcal{S} \\)，花 $10 和 $20。\n\n```markdown\n| a | b |\n|---|---|\n| $x$ | 2 |\n```";
+    const { container } = render(<RichText text={text} />);
+    expect(container.querySelector("strong")?.querySelectorAll(".katex").length).toBe(2);
+    expect(container.querySelectorAll("li li").length).toBe(2);
+    expect(container.querySelector("li .math-display")).toBeTruthy();
+    expect(container.querySelectorAll("td .katex").length).toBe(1);
+    expect(container.textContent).toContain("花 $10 和 $20。");
+    expect(mathProblems(text)).toEqual([]);
+  });
+
   test("leaves a lone dollar sign alone", () => {
     const { container } = render(<RichText text="價格是 $5 而已" />);
     expect(container.querySelector(".katex")).toBeNull();
