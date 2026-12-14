@@ -344,6 +344,7 @@ def build_learning_graph(deps: WorkflowDeps, checkpointer):
                 raise ReadingUnavailable(e.detail) from e
             return {**tg.fallback_overview(chunks), "note": f"主題總摘要無效，改用區塊摘要：{e.detail[:120]}"}
         payload = {**ov.model_dump(), "by": "model"}
+        payload |= {"key_points": [gates.tidy_line(p) for p in ov.key_points], "check": gates.tidy_line(ov.check)}
         repo.put_artifact(key, kind="topic_overview", status="cached", payload=payload, session_id=sid, unit_id=task.unit_id)
         return payload
 

@@ -294,7 +294,8 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
             if e.kind in ("unavailable", "budget", "context_overflow"):
                 raise
             return {"intent": None}
-        return {"intent": ti.model_dump()}
+        # every later step writes from these points: a formula slip here is copied into the handout and the reviews
+        return {"intent": {**ti.model_dump(), "teaches": [gates.tidy_line(x) for x in ti.teaches]}}
 
     async def draft(state, ctx):
         t = task(state)
@@ -329,7 +330,8 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
         points = points_of(state, t)
         still = {f.item for f in prior if f.code == "point_missing"}
         pending = [p for p in points if p[0] in still] if recheck else points
-        found = gates.handout_program(t, guide, state.get("symbol_evidence")) + symbol_note(state)
+        found = gates.handout_program(t, guide, state.get("symbol_evidence"), gates.field_texts(state.get("draft"))) \
+            + symbol_note(state)
         if pending:
             msg, rec = await prompt_for(ctx, state, "review", "reading_review_points", ("quote_text", "points"),
                                         {"guide": guide, "points": gates.points_text(pending),
@@ -393,15 +395,17 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
         if state.get("refix"):   # the last correction's edits pointed at passages the handout does not have
             problems += ("\n\n上一次的修正沒有套用：" + "；".join(state["refix"])
                          + "。old 要從上面「目前的講義」一字不改地複製，只複製要換掉的那一兩句。")
+        fields = gates.field_texts(state.get("draft"))
+        shown = guide + (gates.fields_block(fields) if any(f.draft_excerpt in fields.values() for f in blocking) else "")
         msg, rec = await prompt_for(ctx, state, "fix", "reading_fix", ("quote_text", "symbol_evidence"),
-                                    {"guide": guide, "problems": problems}, gates.handout_tokens(t.text))
+                                    {"guide": shown, "problems": problems}, gates.handout_tokens(t.text))
         x, _ = await run_structured(ctx, [HumanMessage(content=msg)], HandoutFix, task="guide", node="fix",
                                     prompt_version=t.prompt_bundle_hash, packet=rec, source_ids=t.block_ids,
                                     purpose="revision", json_schema=gates.fix_schema(t.text, len(blocking)),
                                     meta={"step": "fix", "quote_text": t.text, "guide": guide, "language": t.language,
                                           "problems": [f.model_dump() for f in blocking]},
                                     min_max_tokens=gates.handout_tokens(t.text), min_context_tokens=ra.GUIDE_CONTEXT_TOKENS)
-        new, applied, skipped = gates.apply_edits(guide, x.edits)
+        new, applied, skipped = gates.apply_edits(guide, x.edits, fields)
         new = gates.tidy_handout(new, t.text)
         fixes = int(state.get("fixes") or 0) + 1
         # no edit could be applied: another review would see the same handout, so the next correction is asked
@@ -409,7 +413,7 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
         # as it was is the corrector disputing the problem; it is reviewed again (the new verdict replaces the old one)
         retry = not applied and fixes < MAX_FIXES and can(ctx.budget, 3)
         stalled = not applied and not retry
-        return {"guide": new, "fixes": fixes, "stalled": stalled, "refix": (skipped or ["沒有給出任何 edit"]) if retry else [],
+        return {"guide": new, "draft": gates.with_fields(state.get("draft"), fields), "fixes": fixes, "stalled": stalled, "refix": (skipped or ["沒有給出任何 edit"]) if retry else [],
                 "changed": [a["passage"] for a in applied if a["passage"]],
                 "fix_log": (state.get("fix_log") or []) + [{"problems": [f.detail[:160] for f in blocking],
                                                              "applied": applied, "skipped": skipped}],
@@ -417,8 +421,11 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
 
     def settle(state: GuideState) -> dict:
         """The corrections are spent: what is left (a contradiction both readings found included) is published as
-        notes with the handout; a 學習講義 with a note to check the textbook teaches more than no handout at all."""
-        return {"decision": "accept"}
+        notes with the handout; a 學習講義 with a note to check the textbook teaches more than no handout at all. A
+        formula the page still cannot show goes out as its LaTeX source, never in red."""
+        fields = {k: gates.unrenderable_as_source(v) for k, v in gates.field_texts(state.get("draft")).items()}
+        return {"decision": "accept", "guide": gates.unrenderable_as_source(state["guide"]),
+                "draft": gates.with_fields(state.get("draft"), fields)}
 
     def accept(state: GuideState) -> dict:
         if state.get("gate_rules") != gates.GATE_RULES_VERSION:
@@ -431,8 +438,9 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
         notes = gates.reader_notes(fs)
         ev = state.get("symbol_evidence") or {}
         return {"status": "accepted", "artifact": {
-            "guide": state["guide"], "key_points": d.get("key_points") or [], "check": d.get("check") or "",
-            "limits": [], "points": [p for _, p in points_of(state, task(state))], "role": (state.get("intent") or {}).get("role", ""),
+            "guide": state["guide"], "key_points": [gates.tidy_line(p) for p in d.get("key_points") or []],
+            "check": gates.tidy_line(d.get("check") or ""),
+            "limits": [], "points": [gates.tidy_line(p) for _, p in points_of(state, task(state))], "role": (state.get("intent") or {}).get("role", ""),
             "unverified": notes, "warnings": [f.model_dump() for f in fs if f.severity == "minor"],
             "open_findings": [f.model_dump() for f in fs if f.severity == "major"],
             "review_status": "passed_with_notes" if notes else "passed",
