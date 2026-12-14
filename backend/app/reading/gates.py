@@ -803,18 +803,67 @@ def unrenderable_as_source(guide: str) -> str:
     the text after it run into it; the reader's note says to check the textbook. Nothing is guessed: the formula is
     exactly what the handout wrote."""
     broken = {src.strip() for src, error in render_problems(guide) if error != "stray"}
-    if not broken:
+    if broken:
+        guide = re.sub(r"\n{3,}", "\n\n", MATH_SPAN_RE.sub(lambda m: _as_source(m, broken), guide)).strip()
+    stray = [src.strip() for src, error in render_problems(guide) if error == "stray" and src.strip()]
+    if not stray:
         return guide
+    # a "$" no formula takes pairs the formulas after it wrongly ("$ s $、動作$ a $" set "、動作" as math): in its
+    # paragraph every "$" is shown as itself
+    paras = re.split(r"(\n\s*\n)", guide)
+    return "".join(re.sub(r"(?<!\\)\$", r"\\$", p) if any(s[:30] in p for s in stray) else p for p in paras)
 
-    def source(m: re.Match) -> str:
-        inner, display = _math_inner(m.group(0))
-        if inner not in broken:
-            return m.group(0)
-        if display:
-            return "\n\n```latex\n" + inner + "\n```\n\n"
-        tick = "``" if "`" in inner else "`"
-        return f"{tick} {inner} {tick}" if tick == "``" else f"`{inner}`"
-    return re.sub(r"\n{3,}", "\n\n", MATH_SPAN_RE.sub(source, guide)).strip()
+
+def _as_source(m: re.Match, broken: set[str]) -> str:
+
+    inner, display = _math_inner(m.group(0))
+    if inner not in broken:
+        return m.group(0)
+    if display:
+        return "\n\n```latex\n" + inner + "\n```\n\n"
+    return f"`` {inner} ``" if "`" in inner else f"`{inner}`"
+
+
+# -- the short fields shown with the handout: its key points and the question to check oneself with ----------------
+FIELD_LABELS = {"key_points": "重點", "check": "自我檢查題"}
+FIELD_LABEL_RE = re.compile(r"^\s*-?\s*(?:重點|自我檢查題)\s*[：:]\s*")
+
+
+def field_texts(draft: dict | None) -> dict[str, str]:
+    """{"key_points/0": …, "check": …}: the fields of a draft the reader sees beside the handout."""
+    d = draft or {}
+    out = {f"key_points/{i}": p for i, p in enumerate(d.get("key_points") or []) if p}
+    if d.get("check"):
+        out["check"] = d["check"]
+    return out
+
+
+def with_fields(draft: dict | None, fields: dict[str, str]) -> dict:
+    d = dict(draft or {})
+    d["key_points"] = [fields.get(f"key_points/{i}", p) for i, p in enumerate(d.get("key_points") or [])]
+    if "check" in fields:
+        d["check"] = fields["check"]
+    return d
+
+
+def field_label(key: str) -> str:
+    return FIELD_LABELS[key.split("/")[0]]
+
+
+def field_render_findings(fields: dict[str, str]) -> list[ra.Finding]:
+    """The render check of the short fields: the page reads them as it reads the handout."""
+    out = []
+    for key, text in fields.items():
+        for f in render_findings(text)[:1]:
+            out.append(f.model_copy(update={"detail": f"講義下方的{field_label(key)}：" + f.detail.removeprefix("這段講義"),
+                                            "draft_excerpt": text}))
+    return out
+
+
+def fields_block(fields: dict[str, str]) -> str:
+    """The short fields as the corrector sees them after the handout, when a problem is about one of them."""
+    return ("\n\n---\n（以下是講義下方另外顯示的重點與自我檢查題，不屬於講義正文；問題指到它們時一樣用 replace，"
+            "old 一字不改地複製其中要換掉的句子）\n" + "\n".join(f"- {field_label(k)}：{v}" for k, v in fields.items()))
 
 
 def render_findings(guide: str) -> list[ra.Finding]:
@@ -835,7 +884,8 @@ def render_findings(guide: str) -> list[ra.Finding]:
     return out
 
 
-def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | None = None) -> list[ra.Finding]:
+def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | None = None,
+                    fields: dict[str, str] | None = None) -> list[ra.Finding]:
     """Program checks of a handout. Every finding is a fact the program sees; each is corrected in place."""
     g = guide or ""
     out: list[ra.Finding] = []
@@ -847,7 +897,7 @@ def handout_program(t: ra.ReadingTaskInput, guide: str, symbol_evidence: dict | 
     if len(g.strip()) < 10:
         add("empty_guide", "講義是空的")
         return out
-    out += render_findings(g)
+    out += render_findings(g) + field_render_findings(fields or {})
     gn = formula_bare(ra._norm_math(g))
     for f in required_formulas(t, symbol_evidence):
         if formula_bare(f) not in gn:   # the sentence punctuation left out on both sides
@@ -1022,9 +1072,10 @@ def _cuts_formula(text: str, a: int, b: int) -> bool:
     return any(m.start() < k < m.end() for m in MATH_SPAN_RE.finditer(text) for k in (a, b))
 
 
-def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
+def apply_edits(guide: str, edits: list, fields: dict[str, str] | None = None) -> tuple[str, list[dict], list[str]]:
     """(new handout, edits applied with the passage each produced, edits skipped and why). An edit applies only
-    where its passage really is; everything else in the handout stays as it was."""
+    where its passage really is; everything else in the handout stays as it was. A replace whose passage is in one of
+    the short `fields` (key points, the self-check question) changes that field in place (the dict is updated)."""
     text, applied, skipped = guide, [], []
     for e in edits:
         new = (e.new or "").strip()
@@ -1043,6 +1094,13 @@ def apply_edits(guide: str, edits: list) -> tuple[str, list[dict], list[str]]:
             if old_text != (e.old or "").strip():
                 new = without_heading(new)
             span = _locate(text, old_text)
+            if span is None and fields:
+                key = next((k for k, v in fields.items() if _locate(v, FIELD_LABEL_RE.sub("", old_text))), None)
+                if key:
+                    a, b = _locate(fields[key], FIELD_LABEL_RE.sub("", old_text))
+                    fields[key] = (fields[key][:a] + FIELD_LABEL_RE.sub("", new) + fields[key][b:]).strip()
+                    applied.append({"problem": e.problem, "action": e.action, "passage": "", "field": key})
+                    continue
             if span is None:
                 skipped.append(f"{e.problem or '?'}：要換掉的句子不在講義中")
                 continue

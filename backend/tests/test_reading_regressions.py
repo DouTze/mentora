@@ -445,3 +445,28 @@ def test_a_formula_still_unrenderable_after_the_corrections_is_shown_as_its_sour
     assert gates.render_problems(gates.unrenderable_as_source(g)) == ()
     assert gates.unrenderable_as_source("$x$ 與 \\(y\\)") == "$x$ 與 \\(y\\)"
     assert gates.render_problems("只有 \\(\\foo\\)")   # a handout without any "$" is checked too
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_the_self_check_question_and_key_points_are_render_checked_and_corrected_in_place():
+    """CH3 p. 1: the self-check question wrote "狀態$ s $、動作$ a $"; the page read "、動作" as the formula. Only the
+    handout was checked, so it was never corrected."""
+    check = "解釋狀態$ s $、動作$ a $如何影響決策。"
+    fields = gates.field_texts({"key_points": ["重點 $v$ 正常"], "check": check})
+    found = gates.field_render_findings(fields)
+    assert len(found) == 1 and found[0].detail.startswith("講義下方的自我檢查題") and found[0].draft_excerpt == check
+    t = ra.ReadingTaskInput.model_construct(text="x", cited=[], topic=None, prev_points=[], language="src")
+    assert "math_render" in [f.code for f in gates.handout_program(t, "講義正文 $x$ 沒問題。", None, fields)]
+    guide = "講義正文 $x$ 沒問題。"
+    new, applied, _ = gates.apply_edits(guide, [Edit(problem="F1", action="replace", old="自我檢查題：解釋狀態$ s $、動作$ a $",
+                                                    new="解釋狀態 $s$、動作 $a$")], fields)
+    assert new == guide and applied[0]["field"] == "check" and fields["check"] == "解釋狀態 $s$、動作 $a$如何影響決策。"
+    assert gates.with_fields({"key_points": ["重點 $v$ 正常"], "check": check}, fields)["check"] == fields["check"]
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_a_dollar_no_formula_takes_is_shown_as_itself_in_its_paragraph_when_the_corrections_are_spent():
+    g = "第一段 $x$ 正常。\n\n解釋狀態$ s $、動作$ a $如何影響。"
+    out = gates.unrenderable_as_source(g)
+    assert out == "第一段 $x$ 正常。\n\n解釋狀態\\$ s \\$、動作\\$ a \\$如何影響。"
+    assert gates.render_problems(out) == ()

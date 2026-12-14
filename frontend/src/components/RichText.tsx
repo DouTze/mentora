@@ -252,7 +252,7 @@ export function mathProblems(text: string): MathProblem[] {
         for (const it of (t as Tokens.List).items) walk(it.tokens);
       } else if ("tokens" in t && t.tokens) {
         walk(t.tokens as Token[]);
-      } else if (t.type === "text" || t.type === "escape" || t.type === "html") {
+      } else if (t.type === "text" || t.type === "html") {   // an escaped "\$" is a dollar sign on purpose
         stray((t as { text?: string; raw: string }).text ?? t.raw);
       }
     }

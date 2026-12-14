@@ -315,3 +315,14 @@ async def test_a_formula_the_corrections_could_not_mend_is_published_as_its_sour
     assert out["status"] == "accepted" and a["review_status"] == "passed_with_notes"
     assert a["guide"].endswith("符號 `\\backslashpi` 是政策。")
     assert "math_render" in [u["code"] for u in a["unverified"]]
+
+
+@pytest.mark.skipif(__import__("shutil").which("bun") is None, reason="the page's renderer needs bun")
+async def test_a_self_check_question_the_page_cannot_show_is_corrected_like_the_handout():
+    d = handout()
+    d["check"] = "解釋狀態$ s $、動作$ a $如何影響決策？"
+    b = Scripted({"draft": [d], "fix": [{"edits": [{"problem": "F1", "action": "replace", "old": "解釋狀態$ s $、動作$ a $",
+                                                    "new": "解釋狀態 $s$、動作 $a$"}]}]})
+    out = await run(b)
+    a = out["artifact"]
+    assert out["status"] == "accepted" and a["check"] == "解釋狀態 $s$、動作 $a$如何影響決策？" and a["guide"] == HANDOUT
