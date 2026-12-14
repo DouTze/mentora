@@ -39,6 +39,7 @@ describe("mathProblems", () => {
     expect(found.map((p) => (p.error === "stray" ? `stray: ${p.src}` : p.src))).toEqual([
       "\\text{\\textit{\\mathscr{S}}}", "stray: 狀態 $ s $ 時", "x^{2", "\\text{\\mathscr{A}}",
     ]);
+    expect(mathProblems("政策 $\\backslashpi$")).toEqual([{ src: "\\backslashpi", error: "undefined command \\backslashpi" }]);
     expect(mathProblems("$\\textgamma$ 與 $$\\frac{1}{2}$$ 和 $s$，**粗體 $v_k$ 與 $v_{k+1}$** 和 *斜體 $x$*")).toEqual([]);
   });
 });

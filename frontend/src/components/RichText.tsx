@@ -245,7 +245,9 @@ export function mathProblems(text: string): MathProblem[] {
     if (html.includes("katex-error") || html.includes("#cc0000")) {
       const title = /title="([^"]*)"/.exec(html)?.[1] ?? "";
       const msg = title.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-      out.push({ src, error: msg || "a command KaTeX sets in red (a math command inside \\text{…})" });
+      // an undefined command is drawn in red with no message: name it (\backslashpi is no \text slip)
+      const unknown = /mathcolor="#cc0000"><mtext>(\\[A-Za-z]+)/.exec(html)?.[1];
+      out.push({ src, error: msg || (unknown ? `undefined command ${unknown}` : "a command KaTeX sets in red (a math command inside \\text{…})") });
     }
   };
   const inline = (s: string) => {
