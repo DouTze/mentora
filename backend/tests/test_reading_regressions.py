@@ -470,3 +470,16 @@ def test_a_dollar_no_formula_takes_is_shown_as_itself_in_its_paragraph_when_the_
     out = gates.unrenderable_as_source(g)
     assert out == "第一段 $x$ 正常。\n\n解釋狀態\\$ s \\$、動作\\$ a \\$如何影響。"
     assert gates.render_problems(out) == ()
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_a_formula_written_in_plain_text_is_sent_for_correction():
+    """CH3 p. 9: "回報的遞推公式：G_t = R_{t+1} + γG_{t+1}", "γ^k 倍" were written without $…$ and shown as typed."""
+    g = "前一句。課文推導出回報的遞推公式：G_t = R_{t+1} + γG_{t+1}。這表示回報。\n\n其等價於 γ^k 倍，(1-γ)^2 很小。"
+    found = gates.render_findings(g)
+    assert [f.draft_excerpt for f in found] == ["課文推導出回報的遞推公式：G_t = R_{t+1} + γG_{t+1}。", "其等價於 γ^k 倍，(1-γ)^2 很小。"]
+    assert "沒有用 $…$ 包起來" in found[0].detail
+    ok = "公式 $G_t = R_{t+1} + \\gamma G_{t+1}$，檔名 my_file、網址 https://a.b/c_d，`code_x`。"
+    assert gates.render_findings(ok) == []
+    _, applied, skipped = gates.apply_edits("這表示回報。", [Edit(problem="F1", action="replace", old="這表示回報。", new="即 G_t = 1。")])
+    assert applied == [] and "沒有用 $…$ 包起來" in skipped[0]

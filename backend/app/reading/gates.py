@@ -764,7 +764,7 @@ def render_problems(text: str) -> tuple[tuple[str, str], ...]:
     """(formula or line, KaTeX's message or "stray") for what the page would show in red or as raw "$" text. Empty
     when the renderer cannot be run (no bun, no frontend): the check is then left out, never failed."""
     bun = shutil.which("bun")
-    if not text or not re.search(r"\$|\\[([]", text) or not bun or not KATEX_CHECK.exists():
+    if not text or not re.search(r"[$\\_^]", text) or not bun or not KATEX_CHECK.exists():
         return ()
     try:
         r = subprocess.run([bun, str(KATEX_CHECK)], input=json.dumps([text], ensure_ascii=False).encode("utf-8"),
@@ -802,7 +802,7 @@ def unrenderable_as_source(guide: str) -> str:
     """The corrections spent, a formula KaTeX still cannot set is shown as its LaTeX source (code), not in red or with
     the text after it run into it; the reader's note says to check the textbook. Nothing is guessed: the formula is
     exactly what the handout wrote."""
-    broken = {src.strip() for src, error in render_problems(guide) if error != "stray"}
+    broken = {src.strip() for src, error in render_problems(guide) if error != "stray" and not error.startswith("bare: ")}
     if broken:
         guide = re.sub(r"\n{3,}", "\n\n", MATH_SPAN_RE.sub(lambda m: _as_source(m, broken), guide)).strip()
     stray = [src.strip() for src, error in render_problems(guide) if error == "stray" and src.strip()]
@@ -870,13 +870,19 @@ def render_findings(guide: str) -> list[ra.Finding]:
     """One problem per passage to rewrite (a sentence with three broken formulas is one replace), at most RENDER_MAX."""
     by_excerpt: dict[str, list[tuple[str, str]]] = {}
     for src, error in render_problems(guide):
-        excerpt = src if error == "stray" else _formula_excerpt(guide, src)
+        if error.startswith("bare: "):   # markup in plain text: the sentence where it is
+            at = guide.find(src)
+            excerpt = _sentence_of(guide, guide.find(error[6:], max(at, 0)))
+        else:
+            excerpt = src if error == "stray" else _formula_excerpt(guide, src)
         by_excerpt.setdefault(excerpt, []).append((src, error))
     out = []
     for excerpt, problems in list(by_excerpt.items())[:RENDER_MAX]:
-        broken = [(src, _katex_message(e)) for src, e in problems if e != "stray"]
+        broken = [(src, _katex_message(e)) for src, e in problems if e != "stray" and not e.startswith("bare: ")]
         parts = [f"公式 ${src[:100]}$ 網頁無法顯示（{msg[:120]}）" for src, msg in broken]
-        if len(broken) < len(problems):
+        parts += [f"公式 {e[6:]} 寫在一般文字裡，沒有用 $…$ 包起來，網頁會照原樣顯示 _、^ 和大括號（整個公式要用 $…$ 包起來）"
+                  for _, e in problems if e.startswith("bare: ")]
+        if any(e == "stray" for _, e in problems):
             parts.append("有 $ 沒有和公式配對，網頁會把它顯示成原始文字（行內公式寫成 $…$，$ 的內側不能有空白）")
         detail = "這段講義" + "；".join(parts) + "。要改成網頁能顯示的 LaTeX"
         out.append(ra.Finding(code="math_render", check="program", severity="major", detail=detail,
@@ -958,7 +964,7 @@ NOTE_TEXT = {
     "notation_mismatch": lambda f: f.detail[:100],
     "symbol_foreign": lambda f: f.detail[:100],
     "math_word": lambda f: f.detail[:100],
-    "math_render": lambda f: f"這段講義有公式無法正常顯示（已改以 LaTeX 原始碼呈現），請對照課本：{f.draft_excerpt[:80]}",
+    "math_render": lambda f: f"這段講義有公式無法正常顯示，請對照課本：{f.draft_excerpt[:80]}",
     "language_mixed": lambda f: f"這段講義夾雜了其他語言的文字：{f.draft_excerpt[:80]}",
     "notation_unverified": lambda f: f"PDF 的數學符號沒能確認字型，符號寫法建議對照課本：{f.detail[:80]}",
 }
@@ -1082,10 +1088,11 @@ def apply_edits(guide: str, edits: list, fields: dict[str, str] | None = None) -
         if new and other_language(new, guide):
             skipped.append(f"{e.problem or '?'}：補上的內容是課文原文的語言，要用講義的語言講解，不要貼上原文")
             continue
-        broken = render_problems(new) if re.search(r"\$|\\[([]", new) else ()
+        broken = render_problems(new)
         if broken:   # a correction that breaks a formula ("$$Q_t(a)\\bapprox…$$, \\tag{2.1}$$", CH2 p. 2) is never applied
             src, err = broken[0]
-            why = "多了一個沒有配對的 $" if err == "stray" else f"網頁無法顯示（{_katex_message(err)}）"
+            why = ("多了一個沒有配對的 $" if err == "stray" else f"裡的 {err[6:]} 沒有用 $…$ 包起來" if err.startswith("bare: ")
+                   else f"網頁無法顯示（{_katex_message(err)}）")
             skipped.append(f"{e.problem or '?'}：改寫後的公式 {src[:80]} {why}，這次修正沒有套用")
             continue
         if e.action == "replace":

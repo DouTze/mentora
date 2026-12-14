@@ -204,6 +204,10 @@ function decode(s: string): string {
 }
 
 // -- what does not render -------------------------------------------------------------------------------------------
+// a LaTeX command, or a sub- / superscript written with _ or ^ on a one-character symbol (G_t, γ^k, R_{t+1}, (1-γ)^2) —
+// not inside a Latin or Greek word or a path (my_file, a/c_d); Chinese runs into a symbol (則G_T, 的γ^k)
+const BARE_MATH_RE = /\\[A-Za-z]+|(?:(?<![A-Za-z\d\p{Script=Greek}/.:\-_])[A-Za-z\d\p{Script=Greek}]|[)\]}])[_^]\{?[A-Za-z\d\p{Script=Greek}+\-*]+\}?/u;
+
 export interface MathProblem {
   /** the formula as written (or the text around a "$" left as plain text) */
   src: string;
@@ -234,6 +238,9 @@ export function mathProblems(text: string): MathProblem[] {
   };
   const stray = (s: string) => {
     if (/\$(?![\d\s]*\d)/.test(s)) out.push({ src: decode(s).trim(), error: "stray" });   // "$10" is an amount
+    // LaTeX markup in plain text ("G_t = R_{t+1} + γG_{t+1}", "γ^k", "\gamma"): a formula not set as one, shown as typed
+    const bare = BARE_MATH_RE.exec(s);
+    if (bare) out.push({ src: decode(s).trim(), error: `bare: ${bare[0]}` });
   };
   const walk = (tokens: Token[] | undefined) => {
     for (const t of tokens ?? []) {
@@ -243,7 +250,7 @@ export function mathProblems(text: string): MathProblem[] {
       } else if (t.type === "code") {
         const c = t as Tokens.Code;
         if (MARKDOWN_FENCE.test(c.lang ?? "")) walk(blockTokens(c.text));
-      } else if (t.type === "codespan") {
+      } else if (t.type === "codespan" || t.type === "link") {
         continue;
       } else if (t.type === "table") {
         const tb = t as Tokens.Table;
