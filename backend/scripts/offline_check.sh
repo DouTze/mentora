@@ -35,6 +35,7 @@ if [ "${1:-}" = "inner" ]; then
   W=$OUT/work
   mkdir -p "$W"
   cd "$HOME/mentora/backend"
+  export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"   # the reading graph runs frontend/scripts/katex-check.ts with bun
   export OLLAMA_NO_CLOUD=1 OLLAMA_VULKAN=1 GGML_VK_VISIBLE_DEVICES=$GPU OLLAMA_HOST=127.0.0.1:$OL_PORT OLLAMA_KEEP_ALIVE=5m
   "$HOME/ollama/bin/ollama" serve > "$OUT/ollama.log" 2>&1 &
   OPID=$!

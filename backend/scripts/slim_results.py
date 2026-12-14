@@ -54,7 +54,7 @@ def slim_assess_row(r: dict) -> dict:
             "judgement": {k: j.get(k) for k in ("assessment", "reasoning_ok")},
             "decision": {k: d.get(k) for k in ("rule", "action", "assessment", "reasoning_ok", "hint_count",
                                                 "probe_count", "strategy_id")},
-            "message_action": m.get("action"),
+            "message_action": m.get("action"), "language": r.get("language"),
             "calls": [{k: x.get(k) for k in ("purpose", "latency_ms", "usage", "error_kind")} for x in r.get("calls", [])]}
 
 

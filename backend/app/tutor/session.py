@@ -17,6 +17,7 @@ from ..models import ModelJudgement, QuestionView, ReadingView, SessionView, Tut
 from ..materials import MaterialStore
 from .. import config
 from . import engine, library
+from .reading import session_output
 
 
 class SessionError(Exception):
@@ -216,7 +217,12 @@ class TutorService:
         self.db.update_session(sid, state=new_state, status=status, summary=summary)
         return {"turn": turn, "message": msg.model_dump(), "session": self.view(sid).model_dump()}
 
-    def _build_request(self, content, strategy, state, q, concept, student_answer, sid):
+    def _build_request(self, content, strategy, state, q, concept, student_answer, sid, out: dict | None = None):
+        """The assessment prompt. Its reader-facing text is written in the session's output language (`out`, else
+        the one stored when the session started), the same language as the session's guides and questions."""
+        if out is None:
+            s = self.db.get_session(sid) or {}
+            out = session_output(s.get("workflow_meta") or {}, (content.get("source") or {}).get("text") or "")
         turns = self.db.list_turns(sid)
         n = int(strategy.get("recent_turns_in_context", 4))
         recent = [t for t in turns if t.get("question_id") == q["id"] and not t.get("error")][-n:]
@@ -234,7 +240,7 @@ class TutorService:
             "student_answer": student_answer, "allowed_actions": "、".join(allowed),
             "concept_ids": ", ".join(c["id"] for c in content["concepts"]),
         }
-        prompt = library.render_prompt(library.load_prompt(strategy.get("prompt_id", "assess")), fields)
+        prompt = library.render_prompt(library.load_prompt(strategy.get("prompt_id", "assess"), out), fields)
         messages = [{"role": "user", "content": prompt}]
         meta = {"student_answer": student_answer, "key_terms": concept.get("key_terms", []), "concept_id": concept["id"],
                 "hints": q.get("hints", []), "hint_count": state["hint_count"], "question_id": q["id"]}
