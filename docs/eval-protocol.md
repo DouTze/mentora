@@ -118,7 +118,10 @@ cost comparison with cloud services.
    glyphs `← − η ∇` only in its text layer. PyMuPDF's built-in Symbol font cannot encode them, so the file stores a
    bullet and a control character instead, and the page renders as `w • w • ••L`. The formula is absent from both the
    text layer and the rendered page, so no model can keep the fixture's formula item. E1 reports retention with and
-   without this case; the case's guide statuses are reported as they are. The fixture was corrected in `b5686ea`: the
+   without this case; the case's guide statuses are reported as they are. The fixture was corrected in `269723c`: the
    page now draws `w ← w − η∇L`, and the text layer maps these glyphs to private-use code points, so they are still
    lost there. Runs before that commit used the defective file.
-
+5. **Results in the repository (2026-12-14).** `results/b70/` keeps one summary per run (the report, summary or
+   console output that holds its numbers) instead of the raw JSON/CSV, logs and `SHA256SUMS`. The raw files hold the
+   fixtures' text, prompts, model outputs and packet captures; the team keeps them, including the runs excluded in
+   deviations 1–3. The E2 whole-guide summary is computed from them with `backend/scripts/b70_report.py`.

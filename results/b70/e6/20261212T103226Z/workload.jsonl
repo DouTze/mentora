@@ -1,9 +1,0 @@
-{"t": "2026-12-12T10:32:43.217+00:00", "step": "health", "backend": {"backend": "ollama", "model": "qwen3-vl:8b", "simulated": false}, "ok": true}
-{"t": "2026-12-12T10:32:43.790+00:00", "step": "import", "material_id": "f4c8b6b09767", "units": 1, "status": "ready", "file": "symbols.pdf"}
-{"t": "2026-12-12T10:34:20.684+00:00", "step": "session", "session_id": "c6aea48c3f4e", "waiting": "student"}
-{"t": "2026-12-12T10:34:20.684+00:00", "step": "guide_ready", "unit": 0}
-{"t": "2026-12-12T10:34:37.101+00:00", "step": "reading_done", "waiting": "answer", "seconds": 113.3}
-{"t": "2026-12-12T10:34:41.742+00:00", "step": "answered", "waiting": "answer", "trace_keys": ["commands", "llm_calls"]}
-{"t": "2026-12-12T10:34:41.926+00:00", "step": "backend_restart"}
-{"t": "2026-12-12T10:34:43.063+00:00", "step": "health", "ok": true}
-{"t": "2026-12-12T10:34:43.081+00:00", "step": "resumed", "session_id": "c6aea48c3f4e", "waiting": "answer", "export_status": 200, "export_bytes": 75482}

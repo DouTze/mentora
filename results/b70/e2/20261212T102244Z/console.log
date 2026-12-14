@@ -1,4 +1,0 @@
-gpu: decode {'median': 37.6, 'range': [37.5, 37.7]} tok/s · prefill {'median': 1883.2, 'range': [1869.3, 1904.8]} tok/s over {'median': 3847, 'range': [3847, 3847]} prompt tokens · placement {'size': 10228271676, 'size_vram': 10228271676} · valid
-cpu: decode {'median': 37.6, 'range': [37.6, 37.6]} tok/s · prefill {'median': 1862.8, 'range': [1847.3, 1867.1]} tok/s over {'median': 3847, 'range': [3847, 3847]} prompt tokens · placement {'size': 6604393020, 'size_vram': 6604393020} · INVALID: model not fully off the GPU
-wrote /home/devcloud/results/b70/e2/20261212T102244Z/results.json
-exit 0
