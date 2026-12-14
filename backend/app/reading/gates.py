@@ -1103,11 +1103,14 @@ FOREIGN_MAX_CJK = 0.3     # a passage with less Chinese than this share is not C
 
 
 def other_language(passage: str, guide: str) -> bool:
-    """A Chinese handout's edit written mostly in Latin words: the textbook pasted instead of taught."""
+    """A Chinese handout's edit with a paragraph written mostly in Latin words: the textbook pasted instead of taught.
+    Paragraph by paragraph: an edit that copied the whole handout and pasted five paragraphs of the textbook under it
+    (CH3 p. 5) is Chinese as a whole."""
     def cjk_share(x: str) -> float:
         size = text_size(x)
         return sum(len(m) for m in CJK_SCRIPT_RE.findall(x)) / size if size else 0.0
-    return text_size(passage) >= FOREIGN_MIN_SIZE and cjk_share(guide) > 0.5 and cjk_share(passage) < FOREIGN_MAX_CJK
+    return cjk_share(guide) > 0.5 and any(text_size(x) >= FOREIGN_MIN_SIZE and cjk_share(x) < FOREIGN_MAX_CJK
+                                          for x in re.split(r"\n\s*\n", passage))
 
 
 def _cuts_formula(text: str, a: int, b: int) -> bool:

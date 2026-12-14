@@ -512,3 +512,15 @@ def test_a_display_formula_or_a_list_item_indented_under_an_item_stands_on_its_o
     assert out == ("- **貝爾曼最優方程式**：\n\n$$\nv_{\\ast}(h) = r_s + \\gamma v_{\\ast}(l)\n$$\n\n  其中：\n"
                    "- $r_s$ 是搜尋的報酬；\n- $\\alpha$ 是機率。\n- 另一項\n\n$$a=b$$\n\n下一段 $x$。")
     assert gates.render_problems(out) == ()
+
+
+def test_an_added_passage_with_a_paragraph_of_the_textbook_pasted_under_chinese_is_not_applied():
+    """CH3 p. 5: asked to cover the rest of the passage, a correction copied the whole handout and pasted the last
+    five paragraphs of the English textbook under it; Chinese as a whole, it was applied."""
+    guide = "代理與環境的邊界由代理能否任意改變來決定，報酬的計算屬於環境。" * 4
+    pasted = (guide + "\n\nThe general rule we follow is that anything that cannot be changed arbitrarily by the agent is "
+              "considered to be outside of it and thus part of its environment, and the reward computation is external.")
+    new, applied, skipped = gates.apply_edits(guide, [Edit(problem="F1", action="insert_after", old="", new=pasted)])
+    assert new == guide and applied == [] and "原文" in skipped[0]
+    ok = guide + "\n\n$$v_{\\ast}(h)=\\max\\{r_{search}+\\gamma v_{high}(h), r_{wait}+\\gamma v_{low}(l)\\}$$\n\n這是最優方程式。"
+    assert gates.apply_edits(guide, [Edit(problem="F1", action="insert_after", old="", new=ok)])[1]
