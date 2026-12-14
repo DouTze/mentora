@@ -4,6 +4,8 @@ For every answer it builds the request with TutorService._build_request, calls t
 (task "assess", the same budget and schema as the learning graph's assess node), and lets engine.decide pick the
 tutor action. It reports whether the action is one the contract allows for that kind of answer
 (evals/assessment/items.json → expected_actions), plus the judgement, the message and every model call.
+The session's output language is the one the app picks for a material in the items' language with the default setting
+(guides in the source's language), and the report counts the reader-facing texts (feedback, hint, probe) written in it.
 
     .venv/bin/python scripts/assess_probe.py --backend ollama --model qwen3-vl:8b --runs 3 --out data/evals/e4-b70-8b
     .venv/bin/python scripts/assess_probe.py --backend openvino --model-path models/qwen3-8b-int4-ov --device GPU.0 --runs 1
@@ -17,6 +19,7 @@ import argparse
 import asyncio
 import json
 import platform
+import re
 import sys
 import time
 from collections import Counter
@@ -33,6 +36,7 @@ from app.llm.runtime import BackendPool, CallBudget, ListSink, ModelRuntime, Mod
 from app.llm.tasks import TaskContext, TaskError, run_structured  # noqa: E402
 from app.models import ModelJudgement  # noqa: E402
 from app.tutor import engine, library  # noqa: E402
+from app.tutor.reading import output_language, source_language  # noqa: E402
 from app.tutor.session import TutorService  # noqa: E402
 
 ITEMS = ROOT / "evals" / "assessment" / "items.json"
@@ -45,12 +49,31 @@ def build_case(item: dict) -> tuple[dict, dict]:
     return content, q
 
 
+HAN_RE = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
+
+
+def item_language(item: dict) -> dict:
+    """The session output language the app would pick for this item's material with the default setting."""
+    text = " ".join([item["concept"].get("explanation", ""), item["question"].get("prompt", "")])
+    return output_language("source", source_language(text))
+
+
+def language_check(j: dict | None, lang: dict) -> dict:
+    """Per reader-facing field the model wrote: True when it is in the session's language (judged by whether it has
+    Chinese characters), None when the field is empty."""
+    zh = lang.get("code") == "zh" or lang.get("name") == "中文"
+    return {"expected": lang.get("name"),
+            **{f: (bool(HAN_RE.search(t)) == zh if (t := (j or {}).get(f)) else None) for f in ("feedback", "hint", "probe")}}
+
+
 async def judge_once(rt: ModelRuntime, strategy: dict, item: dict, answer: str) -> dict:
     content, q = build_case(item)
     concept = engine.get_concept(content, q["concept_id"])
     state = engine.initial_state(content)
+    lang = item_language(item)
     no_history = SimpleNamespace(db=SimpleNamespace(list_turns=lambda sid: []))
-    messages, mmeta = TutorService._build_request(no_history, content, strategy, state, q, concept, answer, "probe")
+    messages, mmeta = TutorService._build_request(no_history, content, strategy, state, q, concept, answer, "probe",
+                                                  lang)
     sink = ListSink()
     ctx = TaskContext(rt, CallBudget.for_task("assess"), sink)
     out: dict = {"prompt": messages[0]["content"]}
@@ -61,6 +84,7 @@ async def judge_once(rt: ModelRuntime, strategy: dict, item: dict, answer: str) 
                                     source_ids=[concept["id"]])
         _, msg, decision = engine.decide(state, j, strategy, content)
         out.update(judgement=j.model_dump(), decision=decision, message=msg.model_dump(), error=None)
+        out["language"] = language_check(out["judgement"], lang)
     except TaskError as e:
         out.update(judgement=None, decision=None, message=None, error={"kind": e.kind, "detail": e.detail})
     out["wall_ms"] = round((time.perf_counter() - t0) * 1000)
@@ -84,6 +108,11 @@ def summarise(rows: list[dict], expected: dict[str, list[str]]) -> str:
         lines.append(f"| {k} | {', '.join(expected[k])} | {sum(r['expected_ok'] for r in rs)}/{len(rs)} | "
                      f"{', '.join(f'{a} {n}' for a, n in acts.most_common())} | "
                      f"{', '.join(f'{v} {n}' for v, n in verdicts.most_common())} |")
+    langs = [r["language"] for r in rows if r.get("language")]
+    if langs:
+        per = {f: [x[f] for x in langs if x[f] is not None] for f in ("feedback", "hint", "probe")}
+        lines += ["", f"Reader-facing text in the session's language ({langs[0]['expected']}): "
+                      + ", ".join(f"{f} {sum(v)}/{len(v)}" for f, v in per.items())]
     lat = sorted(r["wall_ms"] for r in rows if r["error"] is None)
     if lat:
         lines += ["", f"Wall time per judgement: median {lat[len(lat) // 2] / 1000:.1f} s, "
