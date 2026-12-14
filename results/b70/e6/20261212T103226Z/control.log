@@ -1,6 +1,0 @@
-2026-12-12T10:32:31
-lookup failed (expected)
-curl: (28) Resolving timed out after 5000 milliseconds
-https://example.com failed (expected)
-curl: (7) Failed to connect to 1.1.1.1 port 443 after 0 ms: Could not connect to server
-https://1.1.1.1 failed (expected)
