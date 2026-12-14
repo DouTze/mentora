@@ -764,7 +764,7 @@ def render_problems(text: str) -> tuple[tuple[str, str], ...]:
     """(formula or line, KaTeX's message or "stray") for what the page would show in red or as raw "$" text. Empty
     when the renderer cannot be run (no bun, no frontend): the check is then left out, never failed."""
     bun = shutil.which("bun")
-    if not text or not re.search(r"[$\\_^]", text) or not bun or not KATEX_CHECK.exists():
+    if not text or not re.search(r"[$\\_^*]", text) or not bun or not KATEX_CHECK.exists():
         return ()
     try:
         r = subprocess.run([bun, str(KATEX_CHECK)], input=json.dumps([text], ensure_ascii=False).encode("utf-8"),
@@ -802,10 +802,16 @@ def unrenderable_as_source(guide: str) -> str:
     """The corrections spent, a formula KaTeX still cannot set is shown as its LaTeX source (code), not in red or with
     the text after it run into it; the reader's note says to check the textbook. Nothing is guessed: the formula is
     exactly what the handout wrote."""
-    broken = {src.strip() for src, error in render_problems(guide) if error != "stray" and not error.startswith("bare: ")}
+    broken = {src.strip() for src, error in render_problems(guide) if error != "stray" and not error.startswith(("bare: ", "markup: "))}
     if broken:
         guide = re.sub(r"\n{3,}", "\n\n", MATH_SPAN_RE.sub(lambda m: _as_source(m, broken), guide)).strip()
-    stray = [src.strip() for src, error in render_problems(guide) if error == "stray" and src.strip()]
+    left = render_problems(guide)
+    marked = [src.strip()[:30] for src, error in left if error.startswith("markup: ") and src.strip()]
+    if marked:   # bold markers that did not pair: the paragraph without bold (the words all there)
+        paras = re.split(r"(\n\s*\n)", guide)
+        guide = "".join(re.sub(r"\*\*|__", "", p) if any(s in p for s in marked) else p for p in paras)
+        left = render_problems(guide)
+    stray = [src.strip() for src, error in left if error == "stray" and src.strip()]
     if not stray:
         return guide
     # a "$" no formula takes pairs the formulas after it wrongly ("$ s $、動作$ a $" set "、動作" as math): in its
@@ -873,18 +879,22 @@ def render_findings(guide: str) -> list[ra.Finding]:
         if error.startswith("bare: "):   # markup in plain text: the sentence where it is
             at = guide.find(src)
             excerpt = _sentence_of(guide, guide.find(error[6:], max(at, 0)))
+        elif error.startswith("markup: "):
+            excerpt = _sentence_of(guide, max(guide.find(src), 0))
         else:
             excerpt = src if error == "stray" else _formula_excerpt(guide, src)
         by_excerpt.setdefault(excerpt, []).append((src, error))
     out = []
     for excerpt, problems in list(by_excerpt.items())[:RENDER_MAX]:
-        broken = [(src, _katex_message(e)) for src, e in problems if e != "stray" and not e.startswith("bare: ")]
+        broken = [(src, _katex_message(e)) for src, e in problems if e != "stray" and not e.startswith(("bare: ", "markup: "))]
         parts = [f"公式 ${src[:100]}$ 網頁無法顯示（{msg[:120]}）" for src, msg in broken]
         parts += [f"公式 {e[6:]} 寫在一般文字裡，沒有用 $…$ 包起來，網頁會照原樣顯示 _、^ 和大括號（整個公式要用 $…$ 包起來）"
                   for _, e in problems if e.startswith("bare: ")]
+        parts += ["粗體標記 ** 沒有配對成功，網頁會把 ** 照原樣顯示、粗體也套到錯的字上（** 的內側不能有空白，要寫成 **粗體**）"
+                  for _ in {e for _, e in problems if e.startswith("markup: ")}]
         if any(e == "stray" for _, e in problems):
             parts.append("有 $ 沒有和公式配對，網頁會把它顯示成原始文字（行內公式寫成 $…$，$ 的內側不能有空白）")
-        detail = "這段講義" + "；".join(parts) + "。要改成網頁能顯示的 LaTeX"
+        detail = "這段講義" + "；".join(parts) + "。要改成網頁能正確顯示的寫法"
         out.append(ra.Finding(code="math_render", check="program", severity="major", detail=detail,
                               draft_excerpt=excerpt))
     return out
@@ -1092,6 +1102,7 @@ def apply_edits(guide: str, edits: list, fields: dict[str, str] | None = None) -
         if broken:   # a correction that breaks a formula ("$$Q_t(a)\\bapprox…$$, \\tag{2.1}$$", CH2 p. 2) is never applied
             src, err = broken[0]
             why = ("多了一個沒有配對的 $" if err == "stray" else f"裡的 {err[6:]} 沒有用 $…$ 包起來" if err.startswith("bare: ")
+                   else "的粗體標記 ** 沒有配對成功（內側不能有空白）" if err.startswith("markup: ")
                    else f"網頁無法顯示（{_katex_message(err)}）")
             skipped.append(f"{e.problem or '?'}：改寫後的公式 {src[:80]} {why}，這次修正沒有套用")
             continue

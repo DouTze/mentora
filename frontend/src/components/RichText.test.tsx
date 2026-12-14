@@ -37,6 +37,13 @@ describe("RichText", () => {
     expect(mathProblems(text)).toEqual([]);
   });
 
+  test("bolds what Chinese text marks, also when the bold ends in full-width punctuation", () => {
+    // CommonMark alone bolded "與" here: a "**" after "）" closes only before a space or punctuation
+    const { container } = render(<RichText text={"界定**代理（agent）**與**環境（environment）**的，**粗*斜*體**，`a**b**c`"} />);
+    expect([...container.querySelectorAll("strong")].map((e) => e.textContent)).toEqual(["代理（agent）", "環境（environment）", "粗斜體"]);
+    expect(container.querySelector("code")?.textContent).toBe("a**b**c");
+  });
+
   test("leaves a lone dollar sign alone", () => {
     const { container } = render(<RichText text="價格是 $5 而已" />);
     expect(container.querySelector(".katex")).toBeNull();
@@ -54,6 +61,7 @@ describe("mathProblems", () => {
     ]);
     expect(mathProblems("公式：G_t = R_{t+1} + γG_{t+1}。")).toEqual([{ src: "公式：G_t = R_{t+1} + γG_{t+1}。", error: "bare: G_t" }]);
     expect(mathProblems("檔名 my_file、https://a.b/c_d、`x_1`、$x_1$")).toEqual([]);
+    expect(mathProblems("類型：** episodic tasks **（回合制任務）和** continuing tasks **。").map((p) => p.error)).toEqual(["markup: **", "markup: **"]);
     expect(mathProblems("政策 $\\backslashpi$")).toEqual([{ src: "\\backslashpi", error: "undefined command \\backslashpi" }]);
     expect(mathProblems("$\\textgamma$ 與 $$\\frac{1}{2}$$ 和 $s$，**粗體 $v_k$ 與 $v_{k+1}$** 和 *斜體 $x$*")).toEqual([]);
   });

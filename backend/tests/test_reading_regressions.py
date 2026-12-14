@@ -483,3 +483,15 @@ def test_a_formula_written_in_plain_text_is_sent_for_correction():
     assert gates.render_findings(ok) == []
     _, applied, skipped = gates.apply_edits("這表示回報。", [Edit(problem="F1", action="replace", old="這表示回報。", new="即 G_t = 1。")])
     assert applied == [] and "沒有用 $…$ 包起來" in skipped[0]
+
+
+@pytest.mark.skipif(shutil.which("bun") is None, reason="the page's renderer needs bun")
+def test_bold_markers_that_do_not_pair_are_sent_for_correction_and_dropped_when_the_corrections_are_spent():
+    """CH3 p. 10: "** episodic tasks **（回合制任務）和** continuing tasks **": with spaces inside, Markdown paired the
+    wrong markers and bolded "（回合制任務）和"; the other markers showed as typed."""
+    g = "前文。\n\n兩種任務類型：** episodic tasks **（回合制任務）和** continuing tasks **（連續任務）。"
+    found = gates.render_findings(g)
+    assert len(found) == 1 and "粗體標記 ** 沒有配對成功" in found[0].detail
+    assert found[0].draft_excerpt == "兩種任務類型：** episodic tasks **（回合制任務）和** continuing tasks **（連續任務）。"
+    assert gates.unrenderable_as_source(g) == "前文。\n\n兩種任務類型： episodic tasks （回合制任務）和 continuing tasks （連續任務）。"
+    assert gates.render_findings("**正常粗體** 與 $a*b$ 與 a * b") == []

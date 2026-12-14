@@ -66,7 +66,23 @@ const mathExtensions: TokenizerAndRendererExtension[] = [
 ];
 
 const md = new Marked({ gfm: true });
-md.use({ extensions: mathExtensions });
+// **bold** as Chinese writes it: CommonMark lets a closing "**" right after punctuation close only before a space or
+// punctuation — a rule made for languages that space their words — so "**代理（agent）**與**環境**" paired the wrong
+// markers and bolded "與". Here a "**" pair holds any text without a space just inside its markers (as Markdown
+// itself asks), whatever stands outside them; "** x **" stays plain text, as in Markdown.
+const STRONG_RE = /^\*\*(?![\s*])((?:\\.|[^*\\]|\*(?!\*))+?)(?<!\s)\*\*/;
+const strongExtension: TokenizerAndRendererExtension = {
+  name: "cjkStrong",
+  level: "inline",
+  start: (src: string) => src.indexOf("**") === -1 ? undefined : src.indexOf("**"),
+  tokenizer(src: string) {
+    const m = STRONG_RE.exec(src);
+    if (m) return { type: "strong", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) };
+  },
+  renderer: () => "",
+};
+
+md.use({ extensions: [...mathExtensions, strongExtension] });
 
 function blockTokens(text: string): Token[] {
   return md.lexer(text.replace(/\r\n/g, "\n"));
@@ -241,6 +257,10 @@ export function mathProblems(text: string): MathProblem[] {
     // LaTeX markup in plain text ("G_t = R_{t+1} + γG_{t+1}", "γ^k", "\gamma"): a formula not set as one, shown as typed
     const bare = BARE_MATH_RE.exec(s);
     if (bare) out.push({ src: decode(s).trim(), error: `bare: ${bare[0]}` });
+    // "** episodic tasks **（…）和** continuing tasks **": bold markers that did not pair are shown as typed, and the
+    // ones that did pair bolded the wrong words
+    const marker = /\*\*|__/.exec(s);
+    if (marker) out.push({ src: decode(s).trim(), error: `markup: ${marker[0]}` });
   };
   const walk = (tokens: Token[] | undefined) => {
     for (const t of tokens ?? []) {
