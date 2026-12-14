@@ -294,7 +294,8 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
             if e.kind in ("unavailable", "budget", "context_overflow"):
                 raise
             return {"intent": None}
-        return {"intent": ti.model_dump()}
+        # every later step writes from these points: a formula slip here is copied into the handout and the reviews
+        return {"intent": {**ti.model_dump(), "teaches": [gates.tidy_line(x) for x in ti.teaches]}}
 
     async def draft(state, ctx):
         t = task(state)
@@ -433,7 +434,7 @@ def build_reading_graph(deps: ReadingDeps, checkpointer=None):
         return {"status": "accepted", "artifact": {
             "guide": state["guide"], "key_points": [gates.tidy_line(p) for p in d.get("key_points") or []],
             "check": gates.tidy_line(d.get("check") or ""),
-            "limits": [], "points": [p for _, p in points_of(state, task(state))], "role": (state.get("intent") or {}).get("role", ""),
+            "limits": [], "points": [gates.tidy_line(p) for _, p in points_of(state, task(state))], "role": (state.get("intent") or {}).get("role", ""),
             "unverified": notes, "warnings": [f.model_dump() for f in fs if f.severity == "minor"],
             "open_findings": [f.model_dump() for f in fs if f.severity == "major"],
             "review_status": "passed_with_notes" if notes else "passed",

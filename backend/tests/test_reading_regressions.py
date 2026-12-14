@@ -524,3 +524,10 @@ def test_an_added_passage_with_a_paragraph_of_the_textbook_pasted_under_chinese_
     assert new == guide and applied == [] and "原文" in skipped[0]
     ok = guide + "\n\n$$v_{\\ast}(h)=\\max\\{r_{search}+\\gamma v_{high}(h), r_{wait}+\\gamma v_{low}(l)\\}$$\n\n這是最優方程式。"
     assert gates.apply_edits(guide, [Edit(problem="F1", action="insert_after", old="", new=ok)])[1]
+
+
+def test_a_backslash_spelled_out_and_glued_to_a_command_is_that_command():
+    """CH3 p. 10: the teaching points wrote "$\\backslashpi$" for π, and the handout copied it everywhere."""
+    g = "政策 $\\backslashpi$ 與 $\\backslashpi(a|s)$，集合 $A \\backslash B$"
+    assert gates.fix_environments(g) == "政策 $\\pi$ 與 $\\pi(a|s)$，集合 $A \\backslash B$"
+    assert gates.tidy_line("理解政策 $\\backslashpi$ 的定義") == "理解政策 $\\pi$ 的定義"

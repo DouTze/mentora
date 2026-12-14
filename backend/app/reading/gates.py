@@ -812,7 +812,13 @@ def latex_delimiters_to_dollars(text: str) -> str:
 MATH_STAR_RE = re.compile(r"(\\[A-Za-z]+\*|\\.|\{[A-Za-z]+\*\})|\*(?=([A-Za-z])?)")
 
 
+# "$\\backslashpi$" (CH3 p. 10): a model spelled a command's backslash out as \\backslash, glued to the name; no command
+# starts so, the only reading is the backslash, then the command
+SPELLED_BACKSLASH_RE = re.compile(r"\\backslash(?=[A-Za-z])")
+
+
 def _math_inside(span: str) -> str:
+    span = SPELLED_BACKSLASH_RE.sub(lambda m: "\\", span)
     return MATH_STAR_RE.sub(lambda m: m.group(1) or "\\ast" + (" " if m.group(2) else ""),   # "$v_\ast $" is no formula
                             LITERAL_NEWLINE_IN_MATH_RE.sub(" ", span))
 
