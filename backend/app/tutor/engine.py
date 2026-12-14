@@ -5,11 +5,23 @@ parameterised by the strategy file so the flow can change without touching the A
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
 from ..models import ModelJudgement, TutorMessage
 
 PHASES = ("diagnostic", "transfer")
+
+# Used when the model leaves the probe or the hint out and the question has no hint of its own. Written in the
+# language of the model's feedback shown just above it: Chinese feedback gets Chinese, any other gets English.
+FALLBACK = {"zh": {"probe": "可以再說明一下你的理由嗎？", "hint": "再想想有沒有其他可能的原因。"},
+            "en": {"probe": "Can you explain your reasoning a little more?",
+                   "hint": "Think again: could there be another possible cause?"}}
+HAN_RE = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
+
+
+def _fallback(kind: str, feedback: str) -> str:
+    return FALLBACK["zh" if HAN_RE.search(feedback or "") or not (feedback or "").strip() else "en"][kind]
 
 
 def initial_state(content: dict) -> dict[str, Any]:
@@ -86,10 +98,10 @@ def decide(state: dict, judgement: ModelJudgement, strategy: dict, content: dict
     msg = TutorMessage(action=action, feedback=judgement.feedback, source_ids=judgement.source_ids or [concept["id"]])
 
     if action == "probe":
-        msg.probe = judgement.probe or "可以再說明一下你的理由嗎？"
+        msg.probe = judgement.probe or _fallback("probe", judgement.feedback)
     elif action == "hint":
         idx = min(s["hint_count"] - 1, len(q.get("hints", [])) - 1)
-        msg.hint = judgement.hint or (q["hints"][idx] if idx >= 0 else "再想想有沒有其他可能的原因。")
+        msg.hint = judgement.hint or (q["hints"][idx] if idx >= 0 else _fallback("hint", judgement.feedback))
     elif action == "explain":
         msg.explanation = concept["explanation"]
         msg.examples = list(concept.get("examples", []))
