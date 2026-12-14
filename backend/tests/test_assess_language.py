@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from app.tutor import engine, library
+from app.tutor.engine import FALLBACK
 from app.tutor.session import TutorService
 
 ITEM = json.loads((Path(__file__).parent.parent / "evals/assessment/items.json").read_text(encoding="utf-8"))["items"][0]
@@ -57,3 +58,19 @@ def test_the_language_stored_when_a_session_starts_reaches_the_prompt(tmp_path):
     messages, _ = TutorService._build_request(SimpleNamespace(db=db), content, strategy, state, q, concept,
                                               "an answer", row["id"])
     assert "用英文" in messages[0]["content"]
+
+
+def _decide(feedback: str, assessment: str, hints: list[str]):
+    from app.models import ModelJudgement
+    _, content, strategy, state, q, _ = build(None)
+    content["questions"][0]["hints"] = hints
+    j = ModelJudgement(assessment=assessment, feedback=feedback)
+    return engine.decide(state, j, strategy, content)[1]
+
+
+def test_the_engines_own_probe_and_hint_follow_the_feedback_language():
+    """When the model leaves the probe or hint out, the engine's stand-in is in the feedback's language."""
+    assert _decide("Your answer is too short to judge.", "unclear", []).probe == FALLBACK["en"]["probe"]
+    assert _decide("You found the link, but not the cause.", "partial", []).hint == FALLBACK["en"]["hint"]
+    assert _decide("你找到了關聯，但還不是原因。", "partial", []).hint == FALLBACK["zh"]["hint"]
+    assert _decide("Close.", "partial", ["What else changes?"]).hint == "What else changes?"   # the question's own hint first
