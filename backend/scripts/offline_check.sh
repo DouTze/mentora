@@ -22,7 +22,7 @@
 set -euo pipefail
 
 GPU=1
-MODEL=qwen3-vl:8b
+MODEL=qwen3-vl:4b   # the model of the demo video (deviation 7 in docs/eval-protocol.md); the 2026-12-12 run used qwen3-vl:8b
 NA=mentora-app
 NS=mentora-sink
 OL_PORT=${OL_PORT:-11434}   # ports inside the app namespace; override only for a dry run of "inner" outside it
