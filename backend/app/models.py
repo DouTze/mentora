@@ -22,14 +22,25 @@ class ModelJudgement(BaseModel):
 
 
 class ModelConfig(BaseModel):
-    backend: Literal["mock", "ollama", "openvino"] = "mock"
+    backend: Literal["mock", "ollama", "remote", "openvino"] = "mock"
     model: str = ""
-    host: str = ""          # ollama host
+    host: str = ""          # ollama host (local / LAN); "remote" uses the endpoint saved in the settings instead
     model_path: str = ""    # openvino model dir
     device: str = "GPU"     # openvino device
     temperature: float = 0.2
     max_tokens: int = 512
     context_tokens: int = 8192
+    # requests the model server may run at once (Ollama: OLLAMA_NUM_PARALLEL; the Colab notebook prints it). Above 1
+    # the reading workflow verifies the sources of the next units while the reader reads. Not part of the session's
+    # model snapshot: it changes speed, not output.
+    parallel: int = Field(default=1, ge=1, le=8)
+
+
+class RemoteEndpointRequest(BaseModel):
+    """The remote model server (Colab or any server behind the same token proxy). An empty token keeps the saved one."""
+
+    url: str = Field(max_length=300)
+    token: str | None = Field(default=None, max_length=300)
 
 
 class CompanionSettings(BaseModel):
@@ -47,6 +58,48 @@ class StartSessionRequest(BaseModel):
     material_id: str | None = None
     start: int | None = None
     end: int | None = None
+    # task contract of a LangGraph reading session (optional; defaults are recorded as defaults)
+    reading_depth: Literal["close", "skim"] | None = None
+    reading_goal: str | None = Field(default=None, max_length=200)
+    reader_background: str | None = Field(default=None, max_length=500)
+
+
+class ReaderAsk(BaseModel):
+    """A question typed in the reader: `at` is the page (PDF) or line (md / txt) being read."""
+
+    at: int = Field(ge=1)
+    question: str = Field(min_length=1, max_length=4000)
+
+
+class ReaderLearn(BaseModel):
+    at: int = Field(ge=1)
+    strategy_id: str = "rules-v1"
+
+
+class TourOpen(BaseModel):
+    """導讀 pressed in the reader at page (line) `at`; `span`: the pages taken on either side (設定 › 導讀)."""
+
+    at: int = Field(ge=1)
+    span: int = Field(default=2, ge=0, le=10)
+
+
+class TourFocus(BaseModel):
+    """The 主題 on screen in the 導讀 mode (`index` in window `session_id`), or a window picked in the sidebar."""
+
+    session_id: str
+    index: int | None = Field(default=None, ge=0)
+    at: int | None = Field(default=None, ge=1)
+
+
+class TourExtend(BaseModel):
+    session_id: str
+    direction: Literal["before", "after"]
+    span: int = Field(default=2, ge=0, le=10)
+
+
+class TourRetry(BaseModel):
+    session_id: str
+    index: int | None = Field(default=None, ge=0)
 
 
 class CategoryRequest(BaseModel):
@@ -56,6 +109,40 @@ class CategoryRequest(BaseModel):
 class MaterialUpdate(BaseModel):
     title: str | None = None
     category_id: str | None = None
+    translate_zh: bool | None = None   # guides of a non-Chinese material in 繁體中文 (default: in the source language)
+
+
+class BookmarkRequest(BaseModel):
+    chapter: str | None = Field(None, max_length=300)
+
+
+class LabelRequest(BaseModel):
+    label: str | None = Field(None, max_length=80)
+
+
+class CategoryOrder(BaseModel):
+    ids: list[str] = Field(max_length=200)
+
+
+class ShelfQuery(BaseModel):
+    text: str = Field(default="", max_length=200)
+
+
+class ShelfRoot(BaseModel):
+    path: str = Field(min_length=1, max_length=1000)
+    enabled: bool = True
+
+
+class ShelfScope(BaseModel):
+    roots: list[ShelfRoot] = Field(max_length=30)
+    exclude: list[str] = Field(default_factory=list, max_length=50)
+
+
+class ShelfImport(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=20)
+    category_name: str | None = Field(default=None, max_length=40)
+    # an existing reading area to put the books in (wins over category_name, which makes or finds one by name)
+    category_id: str | None = Field(default=None, max_length=64)
 
 
 class AnswerRequest(BaseModel):
@@ -124,3 +211,17 @@ class SessionView(BaseModel):
     current_question: QuestionView | None
     turns: list[dict[str, Any]]
     summary: dict[str, Any] | None
+    workflow_runner: str = "legacy"            # which runner owns this session; fixed at creation
+    revision: int = 0                          # business revision (events API expected_revision)
+    workflow: dict[str, Any] | None = None     # langgraph sessions: {waiting, stage, active_command, error, …}
+
+
+class EventRequest(BaseModel):
+    """POST /api/sessions/{sid}/events (langgraph sessions)."""
+
+    command_id: str | None = Field(default=None, max_length=80)
+    type: str
+    expected_revision: int | None = None
+    unit_id: str | None = None
+    question_id: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)

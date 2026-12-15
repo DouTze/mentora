@@ -1,22 +1,26 @@
-// Notion-style settings dialog: a left rail of sections (偏好, 伴讀) and the section's page on the right.
+// Notion-style settings dialog: a left rail of sections (偏好, 導讀, 書櫃範圍, 伴讀) and the section's page on the right.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { api, RequestError } from "../api";
 import { COMPANIONS, seedCompanions, type CompanionId, type CompanionSettings } from "../companions";
-import { LOCALES, useT, type Key, type Locale } from "../i18n";
-import { usePrefs, type Theme } from "../prefs";
-import type { ActiveBackend, ModelConfig } from "../types";
+import { LOCALES, useT, type Key } from "../i18n";
+import { GUIDE_SPANS, usePrefs, type GuideLang, type Theme } from "../prefs";
+import type { ActiveBackend, ModelConfig, RemoteEndpoint, ShelfScope } from "../types";
 import { BackendBadge } from "./BackendBadge";
+import type { CheckResult } from "./CompanionDock";
 import { Icon } from "./Icons";
+import { ComboInput, Select } from "./Select";
 
-export type SettingsTab = "prefs" | "companion";
+export type SettingsTab = "prefs" | "guide" | "shelf" | "companion";
 
 interface Props {
   initialTab?: SettingsTab;
   onClose: () => void;
   onBackendChanged: () => void;
+  /** a check made here: the sidebar's connection light takes its answer */
+  onChecked?: (r: CheckResult) => void;
 }
 
-export function SettingsModal({ initialTab = "prefs", onClose, onBackendChanged }: Props) {
+export function SettingsModal({ initialTab = "prefs", onClose, onBackendChanged, onChecked }: Props) {
   const t = useT();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const dialog = useRef<HTMLDivElement>(null);
@@ -37,6 +41,8 @@ export function SettingsModal({ initialTab = "prefs", onClose, onBackendChanged 
 
   const tabs: { id: SettingsTab; label: Key; icon: ReactNode }[] = [
     { id: "prefs", label: "settings.tab.prefs", icon: <Icon.sliders /> },
+    { id: "guide", label: "settings.tab.guide", icon: <Icon.book /> },
+    { id: "shelf", label: "settings.tab.shelf", icon: <Icon.shelf /> },
     { id: "companion", label: "settings.tab.companion", icon: <Icon.companion /> },
   ];
 
@@ -56,7 +62,7 @@ export function SettingsModal({ initialTab = "prefs", onClose, onBackendChanged 
           <button className="icon-btn settings-close" onClick={onClose} aria-label={t("settings.close")} title={t("settings.close")}>
             <Icon.close />
           </button>
-          {tab === "prefs" ? <PrefsPane /> : <CompanionPane onBackendChanged={onBackendChanged} />}
+          {tab === "prefs" ? <PrefsPane /> : tab === "guide" ? <GuidePane /> : tab === "shelf" ? <ShelfScopePane /> : <CompanionPane onBackendChanged={onBackendChanged} onChecked={onChecked} />}
         </section>
       </div>
     </div>
@@ -75,13 +81,7 @@ function PrefsPane() {
           <div className="pref-label">{t("prefs.language")}</div>
           <div className="muted">{t("prefs.languageHint")}</div>
         </div>
-        <select className="pref-control" aria-label={t("prefs.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
-          {LOCALES.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.label}
-            </option>
-          ))}
-        </select>
+        <Select className="pref-control" label={t("prefs.language")} value={locale} onChange={setLocale} options={LOCALES.map((l) => ({ value: l.id, label: l.label }))} />
       </div>
       <div className="pref-row">
         <div>
@@ -101,9 +101,210 @@ function PrefsPane() {
   );
 }
 
+/** The language guides are written in, for every book (each reader hands it to its book before a reading starts; a
+ * reading keeps the language it started with), and how many pages around the page being read 導讀 prepares. */
+function GuidePane() {
+  const t = useT();
+  const { guideLang, setGuideLang, guideSpan, setGuideSpan } = usePrefs();
+  const langs: GuideLang[] = ["zh", "en"];
+  return (
+    <>
+      <h2 className="settings-h">{t("guide.heading")}</h2>
+      <div className="pref-row">
+        <div>
+          <div className="pref-label">{t("guide.language")}</div>
+          <div className="muted">{t("guide.languageHint")}</div>
+        </div>
+        <Select<GuideLang> className="pref-control" label={t("guide.language")} value={guideLang} onChange={setGuideLang} options={langs.map((id) => ({ value: id, label: t(`guide.language.${id}`) }))} />
+      </div>
+      <div className="pref-row">
+        <div>
+          <div className="pref-label">{t("guide.span")}</div>
+          <div className="muted">{t("guide.spanHint")}</div>
+        </div>
+        <SpanPicker value={guideSpan} onChange={setGuideSpan} />
+      </div>
+    </>
+  );
+}
+
+/** 導讀範圍 drawn as the window it takes: a row of pages with the page being read in the middle, the pages taken on
+ * either side filled in. Dragging (or clicking) across the row, or the arrow keys, widens or narrows the window. */
+function SpanPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const t = useT();
+  const max = GUIDE_SPANS[GUIDE_SPANS.length - 1];
+  const row = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const cells = Array.from({ length: 2 * max + 1 }, (_, i) => i - max);   // offsets from the page being read
+  const text = value === 0 ? t("guide.span.none") : t("guide.span.n", { n: value, total: 2 * value + 1 });
+  /** the span a pointer at clientX asks for: how far its page is from the middle */
+  const spanAt = (x: number, target: EventTarget | null) => {
+    const el = row.current;
+    const r = el?.getBoundingClientRect();
+    if (el && r && r.width > 0) {
+      const i = Math.min(cells.length - 1, Math.max(0, Math.floor(((x - r.left) / r.width) * cells.length)));
+      return Math.abs(cells[i]);
+    }
+    const at = (target as HTMLElement | null)?.closest?.("[data-offset]")?.getAttribute("data-offset");
+    return at == null ? null : Math.abs(Number(at));
+  };
+  const pick = (x: number, target: EventTarget | null) => {
+    const n = spanAt(x, target);
+    if (n !== null && n !== value) onChange(n);
+  };
+  return (
+    <div className="span-pick">
+      <div
+        ref={row}
+        className="span-pages"
+        role="slider"
+        tabIndex={0}
+        aria-label={t("guide.span")}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={text}
+        onPointerDown={(e) => {
+          dragging.current = true;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          pick(e.clientX, e.target);
+        }}
+        onPointerMove={(e) => dragging.current && pick(e.clientX, e.target)}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+        onKeyDown={(e) => {
+          const next = e.key === "ArrowRight" || e.key === "ArrowUp" ? value + 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? value - 1 : e.key === "Home" ? 0 : e.key === "End" ? max : null;
+          if (next === null) return;
+          e.preventDefault();
+          onChange(Math.max(0, Math.min(max, next)));
+        }}
+      >
+        {cells.map((d) => (
+          <span key={d} data-offset={d} className={`span-page ${d === 0 ? "here" : ""} ${Math.abs(d) <= value ? "in" : ""}`} aria-hidden="true" />
+        ))}
+      </div>
+      <div className="span-caption" aria-hidden="true">
+        <span>{text}</span>
+        <span className="span-here">{t("guide.span.here")}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Which folders the bookshelf may look in. Every change is saved at once: the backend forgets what now lies outside
+ * the scope (names, opening text, covers) and chooses a new shelf. */
+function ShelfScopePane() {
+  const t = useT();
+  const [scope, setScope] = useState<ShelfScope | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [addRoot, setAddRoot] = useState("");
+  const [addExclude, setAddExclude] = useState("");
+
+  useEffect(() => {
+    api.shelfScope().then(setScope).catch((e: RequestError) => setMsg({ ok: false, text: e.body.detail }));
+  }, []);
+
+  if (!scope) return <p className="muted">{msg?.text ?? t("companion.loading")}</p>;
+
+  const save = async (roots: { path: string; enabled: boolean }[], exclude: string[]) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      setScope(await api.setShelfScope(roots, exclude));
+      setMsg({ ok: true, text: t("scope.saved") });
+      return true;
+    } catch (e) {
+      setMsg({ ok: false, text: (e as RequestError).body.detail });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const roots = scope.roots.map((r) => ({ path: r.path, enabled: r.enabled }));
+  const excluded = scope.exclude.map((x) => x.path);
+
+  return (
+    <>
+      <h2 className="settings-h">{t("scope.heading")}</h2>
+      <p className="muted settings-lead">{t("scope.lead")}</p>
+
+      <h3 className="settings-sub">{t("scope.roots")}</h3>
+      <ul className="scope-list">
+        {scope.roots.map((r, i) => (
+          <li key={r.path} className={r.enabled ? "" : "off"}>
+            <label className="scope-toggle">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={r.enabled}
+                disabled={busy || (!r.exists && !r.enabled)}
+                onChange={(e) => save(roots.map((x, k) => (k === i ? { ...x, enabled: e.target.checked } : x)), excluded)}
+              />
+              <span className="scope-switch" aria-hidden="true" />
+              <span className="grow">
+                <span className="scope-path">{r.label}</span>
+                {(r.library || r.cloud || !r.exists) && <span className="scope-note">{t(!r.exists ? "scope.missing" : r.library ? "scope.library" : "scope.cloud")}</span>}
+              </span>
+            </label>
+            <button type="button" className="icon-btn" aria-label={t("scope.remove", { path: r.label })} title={t("scope.remove", { path: r.label })} disabled={busy} onClick={() => save(roots.filter((_, k) => k !== i), excluded)}>
+              <Icon.close />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="scope-add"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (addRoot.trim() && (await save([...roots, { path: addRoot.trim(), enabled: true }], excluded))) setAddRoot("");
+        }}
+      >
+        <input value={addRoot} onChange={(e) => setAddRoot(e.target.value)} placeholder={t("scope.addPlaceholder")} aria-label={t("scope.addRoot")} />
+        <button type="submit" disabled={busy || !addRoot.trim()}>
+          {t("scope.addRoot")}
+        </button>
+      </form>
+
+      <h3 className="settings-sub">{t("scope.exclude")}</h3>
+      <p className="muted">{t("scope.excludeHint")}</p>
+      {scope.exclude.length > 0 && (
+        <ul className="scope-list">
+          {scope.exclude.map((x, i) => (
+            <li key={x.path}>
+              <span className="grow scope-path">{x.label}</span>
+              <button type="button" className="icon-btn" aria-label={t("scope.remove", { path: x.label })} title={t("scope.remove", { path: x.label })} disabled={busy} onClick={() => save(roots, excluded.filter((_, k) => k !== i))}>
+                <Icon.close />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="scope-add"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (addExclude.trim() && (await save(roots, [...excluded, addExclude.trim()]))) setAddExclude("");
+        }}
+      >
+        <input value={addExclude} onChange={(e) => setAddExclude(e.target.value)} placeholder={t("scope.excludePlaceholder")} aria-label={t("scope.addExclude")} />
+        <button type="submit" disabled={busy || !addExclude.trim()}>
+          {t("scope.addExclude")}
+        </button>
+      </form>
+
+      {(busy || msg) && (
+        <p className={`scope-msg ${msg && !msg.ok ? "bad" : ""}`} role="status">
+          {busy ? t("scope.saving") : msg?.text}
+        </p>
+      )}
+    </>
+  );
+}
+
 type Health = { ok: boolean; detail: string; available_models?: string[]; [k: string]: unknown };
 
-function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
+function CompanionPane({ onBackendChanged, onChecked }: { onBackendChanged: () => void; onChecked?: (r: CheckResult) => void }) {
   const t = useT();
   const [saved, setSaved] = useState<CompanionSettings | null>(null);
   const [draft, setDraft] = useState<CompanionSettings | null>(null);
@@ -113,6 +314,9 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [models, setModels] = useState<string[]>([]);
+  const [remote, setRemote] = useState<RemoteEndpoint>({ url: "", has_token: false });
+  const [remoteUrl, setRemoteUrl] = useState("");
+  const [remoteToken, setRemoteToken] = useState("");
 
   useEffect(() => {
     Promise.all([api.companions(), api.settings()])
@@ -121,6 +325,10 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
         setSaved(settings);
         setDraft(settings);
         setActive(s.active);
+        if (s.remote) {
+          setRemote(s.remote);
+          setRemoteUrl(s.remote.url);
+        }
       })
       .catch((e: RequestError) => setMsg({ ok: false, text: e.body.detail }));
     // the model picker suggests whatever the local Ollama already has pulled
@@ -158,6 +366,22 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
     setSaving(false);
   };
 
+  const saveRemote = async () => {
+    setMsg(null);
+    try {
+      const r = await api.saveRemote(remoteUrl.trim(), remoteToken.trim());
+      setRemote(r.remote);
+      setRemoteUrl(r.remote.url);
+      setRemoteToken("");
+      setHealth(null);
+      setMsg({ ok: true, text: t("companion.remote.saved") });
+      onBackendChanged();
+    } catch (e) {
+      setMsg({ ok: false, text: (e as RequestError).body.detail });
+    }
+  };
+  const remoteDirty = remoteUrl.trim() !== remote.url || remoteToken.trim() !== "";
+
   // checks the saved backend, so it only makes sense once the draft is saved
   const check = async () => {
     setChecking(true);
@@ -165,8 +389,10 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
       const r = await api.checkSettings();
       setHealth(r.health as Health);
       setModels((r.health.available_models as string[] | undefined) ?? models);
+      onChecked?.(r);
     } catch (e) {
       setHealth({ ok: false, detail: (e as RequestError).body.detail });
+      onBackendChanged();
     }
     setChecking(false);
   };
@@ -213,21 +439,16 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
       <div className="grid2">
         <label className="field">
           {t("companion.backend")}
-          <select value={cfg.backend} onChange={(e) => set("backend", e.target.value as ModelConfig["backend"])}>
-            <option value="mock">{t("companion.backend.mock")}</option>
-            <option value="ollama">{t("companion.backend.ollama")}</option>
-            <option value="openvino">{t("companion.backend.openvino")}</option>
-          </select>
+          <Select<ModelConfig["backend"]>
+            value={cfg.backend}
+            onChange={(v) => set("backend", v)}
+            options={(["mock", "ollama", "remote", "openvino"] as const).map((b) => ({ value: b, label: t(`companion.backend.${b}`) }))}
+          />
         </label>
-        {cfg.backend === "ollama" && (
+        {(cfg.backend === "ollama" || cfg.backend === "remote") && (
           <label className="field">
             {t("companion.modelName")}
-            <input value={cfg.model} onChange={(e) => set("model", e.target.value)} placeholder="qwen3-vl:4b" list="ollama-models" />
-            <datalist id="ollama-models">
-              {models.map((m) => (
-                <option key={m} value={m} />
-              ))}
-            </datalist>
+            <ComboInput value={cfg.model} onChange={(v) => set("model", v)} placeholder="qwen3-vl:4b" suggestions={models} />
           </label>
         )}
         {cfg.backend === "openvino" && (
@@ -238,6 +459,33 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
         )}
       </div>
       {cfg.backend === "mock" && <p className="muted">{t("companion.mockHint")}</p>}
+      {cfg.backend === "remote" && (
+        <div className="remote-endpoint" data-testid="remote-endpoint">
+          <h3 className="settings-sub">{t("companion.remote.heading")}</h3>
+          <p className="muted">{t("companion.remote.hint")}</p>
+          <div className="grid2">
+            <label className="field">
+              {t("companion.remote.url")}
+              <input value={remoteUrl} onChange={(e) => setRemoteUrl(e.target.value)} placeholder="https://….trycloudflare.com" spellCheck={false} />
+            </label>
+            <label className="field">
+              {t("companion.remote.token")}
+              <input
+                type="password"
+                autoComplete="off"
+                value={remoteToken}
+                onChange={(e) => setRemoteToken(e.target.value)}
+                placeholder={remote.has_token ? t("companion.remote.tokenSet") : ""}
+              />
+            </label>
+          </div>
+          <div className="row" style={{ marginTop: 8 }}>
+            <button onClick={saveRemote} disabled={!remoteDirty || !remoteUrl.trim()}>
+              {t("companion.remote.save")}
+            </button>
+          </div>
+        </div>
+      )}
 
       <details className="advanced">
         <summary>
@@ -276,6 +524,19 @@ function CompanionPane({ onBackendChanged }: { onBackendChanged: () => void }) {
             {t("companion.contextTokens")}
             <input type="number" min="512" step="512" value={cfg.context_tokens} onChange={(e) => set("context_tokens", Number(e.target.value))} />
           </label>
+          {cfg.backend !== "mock" && (
+            <label className="field">
+              {t("companion.parallel")}
+              <input
+                type="number"
+                min="1"
+                max="8"
+                value={cfg.parallel ?? 1}
+                onChange={(e) => set("parallel", Math.min(8, Math.max(1, Math.round(Number(e.target.value) || 1))))}
+              />
+              <small>{t("companion.parallelHint")}</small>
+            </label>
+          )}
         </div>
       </details>
 

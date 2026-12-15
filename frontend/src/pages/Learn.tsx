@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, RequestError } from "../api";
 import type { ApiError, SessionView, TutorMessage } from "../types";
 import { TutorBubble } from "../components/TutorBubble";
@@ -9,15 +9,32 @@ import { ReadingPanel } from "../components/ReadingPanel";
 import { RichText } from "../components/RichText";
 import { Working } from "../components/Working";
 import { useT } from "../i18n";
+import { usePrefs } from "../prefs";
+import { CommandRefused, isGraph, useCommands } from "../workflow";
+import { prepared } from "../readerMode";
+
+const PREPARE_POLL_MS = 1500;
 
 interface Props {
   sessionId: string | null;
   onSessionChange: (id: string) => void;
   onOpenMaterial?: (id: string) => void;
+  /** opened by 出題 in the reader: go on to the questions as soon as the first guide is shown */
+  autoQuiz?: boolean;
+  onAutoQuizDone?: () => void;
+  /** shown in the book's reader in place of its pages (閱讀模式): without the head naming the book and range, and
+   *  `view` "guide" keeps to the guides (every one so far, one under another) while "quiz" goes on to the questions */
+  embedded?: boolean;
+  view?: "guide" | "quiz";
+  /** the session as it changes (the reader lists its quotes in the table of contents) */
+  onSession?: (s: SessionView) => void;
+  /** the session could not be read */
+  onError?: () => void;
 }
 
-export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props) {
+export function LearnPage({ sessionId, onSessionChange, onOpenMaterial, autoQuiz, onAutoQuizDone, embedded = false, view, onSession, onError }: Props) {
   const t = useT();
+  const { guideLang } = usePrefs();
   const [session, setSession] = useState<SessionView | null>(null);
   const [answer, setAnswer] = useState("");
   const [last, setLast] = useState<TutorMessage | null>(null);
@@ -25,6 +42,10 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
   const [busy, setBusy] = useState(false);
   const [showSource, setShowSource] = useState(false);
   const [restarting, setRestarting] = useState(false);
+  // LangGraph sessions answer through a command; a failed one can be retried with its own id
+  const quiz = !!session && session.state.phase !== "reading";
+  const cmds = useCommands(session, setSession, quiz ? ["answer", "retry"] : ["answer"]);
+  const [failedAnswer, setFailedAnswer] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -36,8 +57,29 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
         setSession(s);
         setLast(lastMessage(s));
       })
-      .catch((e: RequestError) => setError(e.body));
+      .catch((e: RequestError) => {
+        setError(e.body);
+        onError?.();
+      });
   }, [sessionId]);
+  // in the reader, a mode being prepared is read again until it has something to show: the reader fills the button
+  // by how far it has come, and a workflow that has not reported a job yet is not polled by the reading panel
+  const unprepared = embedded && !!view && !!session && !prepared(view, session);
+  useEffect(() => {
+    if (!unprepared || !sessionId) return;
+    const timer = setInterval(() => {
+      api
+        .session(sessionId)
+        .then(setSession)
+        .catch(() => {});
+    }, PREPARE_POLL_MS);
+    return () => clearInterval(timer);
+  }, [unprepared, sessionId]);
+  const reported = useRef(onSession);
+  reported.current = onSession;
+  useEffect(() => {
+    if (session) reported.current?.(session);
+  }, [session]);
 
   // Restarting a range-based session asks the model for fresh questions on the same range.
   const start = async () => {
@@ -46,6 +88,8 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
     setError(null);
     try {
       const src = session?.source;
+      // a new reading is written in the language of 設定 › 導讀, which the book takes first
+      if (src) await api.updateMaterial(src.material_id, { translate_zh: guideLang === "zh" });
       const s = src ? await api.startFromMaterial(src.material_id, src.start, src.end) : await api.startSession("correlation-causation", "rules-v1");
       setAnswer("");
       setLast(null);
@@ -58,8 +102,33 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
     }
   };
 
+  const submitCommand = async (s: SessionView) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const cmd = failedAnswer
+        ? await cmds.send("retry", { target_command_id: failedAnswer })
+        : await cmds.send("answer", { answer: answer.trim() }, { question_id: s.current_question?.id, expected_revision: s.revision });
+      if (cmd.status === "completed") {
+        setFailedAnswer(null);
+        if (cmd.result?.message) setLast(cmd.result.message);
+        setAnswer("");
+      } else {
+        setFailedAnswer(cmd.command_id);
+        setError({ ...(cmd.error ?? { code: "failed", detail: "" }), retryable: cmd.retryable });
+      }
+    } catch (e) {
+      const body = e instanceof CommandRefused ? e.body : (e as RequestError).body;
+      if (body?.session) setSession(body.session);
+      setError(body);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async () => {
     if (!session || !answer.trim()) return;
+    if (isGraph(session)) return submitCommand(session);
     setBusy(true);
     setError(null);
     try {
@@ -76,6 +145,7 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
     }
   };
 
+  if (!session && embedded) return error ? <div className="error">{error.detail}</div> : <p className="muted">{t("material.loading")}</p>;
   if (!session) {
     return (
       <div className="panel">
@@ -96,8 +166,20 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
   const src = session.source;
   const concepts = Object.fromEntries(session.concepts.map((c) => [c.id, c.title]));
 
+  const reading = session.reading && (view === "guide" || !session.reading.done);
+  if (embedded && view === "guide" && session.reading) {
+    return <ReadingPanel session={session} onSession={setSession} continuous />;
+  }
+
   return (
     <>
+      {embedded ? (
+        quiz && (
+          <div className="row actions">
+            <Progress session={session} concepts={concepts} />
+          </div>
+        )
+      ) : (
       <div className="doc-head">
         <div className="doc-meta">
           {src ? (
@@ -114,15 +196,22 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
         <div className="row actions">
           <Progress session={session} concepts={concepts} />
           <span className="spacer" />
-          <button className="ghost" onClick={start} disabled={busy}>
-            {t(restarting ? "learn.restart.preparing" : src ? "learn.restart.sameRange" : "learn.restart")}
-          </button>
+          {session.status !== "closed" && (
+            <button className="ghost" onClick={start} disabled={busy}>
+              {t(restarting ? "learn.restart.preparing" : src ? "learn.restart.sameRange" : "learn.restart")}
+            </button>
+          )}
           {restarting && <Working label={t("learn.restart.working")} />}
         </div>
       </div>
+      )}
 
-      {session.reading && !session.reading.done ? (
-        <ReadingPanel session={session} onSession={setSession} />
+      {session.status === "closed" ? (
+        <div className="panel notice" data-testid="closed">
+          <p>{t("learn.closed")}</p>
+        </div>
+      ) : reading ? (
+        <ReadingPanel session={session} onSession={setSession} autoFinish={autoQuiz} onAutoFinished={onAutoQuizDone} continuous={embedded} />
       ) : session.status === "completed" && session.summary ? (
         <div className="panel" data-testid="summary">
           <h2>{t("learn.summary.title", { verdict: t(session.summary.verdict === "passed" ? "learn.summary.allPassed" : "learn.summary.needsReview") })}</h2>
@@ -179,7 +268,10 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
                 aria-label={t("learn.answer.label")}
                 placeholder={t("learn.answer.placeholder")}
                 value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
+                onChange={(e) => {
+                  setAnswer(e.target.value);
+                  setFailedAnswer(null); // an edited answer is a new answer, not a retry of the failed one
+                }}
                 disabled={busy}
               />
             </div>
@@ -197,9 +289,9 @@ export function LearnPage({ sessionId, onSessionChange, onOpenMaterial }: Props)
 
       {session.turns.length > 0 && (
       <div className="panel">
-        <h2>{t(session.status === "completed" ? "learn.turns.completed" : "learn.turns.previous")}</h2>
+        <h2>{t(session.status !== "active" ? "learn.turns.completed" : "learn.turns.previous")}</h2>
         {/* while active, the latest tutor message is already shown under the question */}
-        <TurnList turns={session.status === "completed" || !last ? session.turns : session.turns.slice(0, -1)} questions={session.questions} />
+        <TurnList turns={session.status !== "active" || !last ? session.turns : session.turns.slice(0, -1)} questions={session.questions} />
       </div>
       )}
     </>

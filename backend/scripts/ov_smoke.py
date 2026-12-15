@@ -1,43 +1,51 @@
-"""Smoke test for the OpenVINO backend, using the same prompts and parsers as the app.
+"""OpenVINO smoke test on the target machine, through the adapter and task code the app uses.
 
-    .venv/bin/python scripts/ov_smoke.py --model-path models/qwen3-8b-int4-ov --device GPU
+    .venv/bin/python scripts/ov_smoke.py --model-path models/qwen3-8b-int4-ov --device GPU.0
+    .venv/bin/python scripts/ov_smoke.py --model-path models/qwen3-8b-int4-ov --device CPU --json out/ov-cpu.json
 
-Checks: device + model dir, model load, question generation from a text range (JSON valid?), and
-answer judging for a few typical answers (JSON valid? verdict sensible?). Exit code 0 = all passed.
+Checks, in order:
+1. health: the device is listed and the model directory is an OpenVINO IR export;
+2. load: builds the pipeline (the first load on a GPU compiles kernels into <model>/.ov_cache, later loads reuse it);
+3. decode: a fixed prompt, greedy, one warm-up and then --decode-runs runs; median tok/s and time to first token
+   as reported by OpenVINO GenAI's perf_metrics;
+4. structured: one schema-constrained task through run_structured (constrained decoding);
+5. assess: two answers from evals/assessment/items.json through the app's assessment path (scripts/assess_probe.py):
+   a sound answer must advance, a wrong one must get a hint.
+Exit 0 when every check passes. Importing OpenVINO first records the telemetry opt-out (app/llm/ov_telemetry.py).
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
+import platform
+import statistics
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from langchain_core.messages import HumanMessage  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
 
 from app import config  # noqa: E402
-from app.llm.openvino import OpenVINOBackend  # noqa: E402
-from app.models import ModelJudgement  # noqa: E402
-from app.tutor import generate, library  # noqa: E402
-from app.tutor.session import GEN_CONTEXT_TOKENS, GEN_MAX_TOKENS, InvalidModelOutput, parse_judgement  # noqa: E402
+from app.llm.runtime import BackendPool, CallBudget, ListSink, ModelRuntime, ModelSnapshot  # noqa: E402
+from app.llm.tasks import TaskContext, TaskError, run_structured  # noqa: E402
+from app.tutor import library  # noqa: E402
+from assess_probe import ITEMS, judge_once  # noqa: E402  (same folder)
 
-SAMPLE = """# 相關不等於因果
+DECODE_PROMPT = ("Explain, in about 200 words and in plain English, why gradient descent can diverge when the "
+                 "learning rate is too large, and how a reader can recognise it from a training-loss curve.")
+SOURCE = ("The mean value theorem requires f to be continuous on the closed interval [a, b] and differentiable on "
+          "the open interval (a, b). Under these two conditions there is at least one c in (a, b) with "
+          "f'(c) = (f(b) - f(a)) / (b - a).")
 
-夏天冰淇淋銷量上升時，溺水人數也會上升。兩者確實一起變動（相關），但不是吃冰淇淋造成溺水。
-真正的原因是氣溫：天氣熱，買冰的人變多，去玩水的人也變多。這種同時影響兩件事的因素稱為「共同原因」或「干擾變數」。
 
-# 反向因果
-
-研究發現常運動的人比較快樂。但也可能是快樂的人比較有動力去運動，因果方向可能相反。
-要確認因果，最可靠的方法是隨機對照實驗：把人隨機分成兩組，只改變一個因素，再比較結果。
-"""
-
-# (answer, verdicts we accept)
-ANSWERS = [
-    ("不同意。冰淇淋和溺水都是因為夏天氣溫高才一起增加，氣溫是共同原因，不是冰淇淋害人溺水。", {"correct"}),
-    ("同意，數據都顯示一起上升了，所以應該禁止賣冰淇淋。", {"incorrect", "partial"}),  # both lead to a hint
-    ("我不知道", {"incorrect", "unclear"}),
-]
+class Points(BaseModel):
+    conditions: list[str] = Field(min_length=1)
+    conclusion: str = Field(min_length=2)
 
 
 def show(label: str, ok: bool, detail: str = "") -> bool:
@@ -45,67 +53,77 @@ def show(label: str, ok: bool, detail: str = "") -> bool:
     return ok
 
 
-def perf(r) -> str:
-    u = r.usage
-    tps = u.get("tokens_per_sec")
-    return (f"{r.latency_ms / 1000:.1f}s, in {u.get('prompt_tokens')} / out {u.get('completion_tokens')} tok"
-            + (f", {tps:.1f} tok/s, ttft {u.get('ttft_ms', 0):.0f}ms" if tps else ""))
+async def main(args) -> int:
+    snap = ModelSnapshot("openvino", args.model_path, "", args.model_path, args.device, 0.0, args.max_tokens, 8192)
+    rt = ModelRuntime(snap, BackendPool())
+    backend = rt.backend
+    report: dict = {"device": args.device, "model_path": args.model_path, "host": platform.node()}
 
-
-async def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model-path", default=config.OPENVINO_MODEL_PATH)
-    ap.add_argument("--device", default=config.OPENVINO_DEVICE)
-    ap.add_argument("--rounds", type=int, default=1, help="repeat generation N times to measure JSON stability")
-    args = ap.parse_args()
-
-    backend = OpenVINOBackend(args.model_path, args.device)
     health = await backend.health()
+    report["devices"] = health.get("devices")
     print("devices:", health.get("devices"))
     if not show("health", health["ok"], health["detail"]):
         return 1
 
     t0 = time.perf_counter()
     await backend._pipeline()
-    show("load", True, f"{time.perf_counter() - t0:.1f}s on {args.device}")
+    report["load_s"] = round(time.perf_counter() - t0, 1)
+    show("load", True, f"{report['load_s']} s on {args.device}")
 
     ok = True
-    material = {"id": "smoke", "title": "統計思考", "unit": "line"}
-    messages = generate.build_messages(material, 1, 9, SAMPLE)
-    content = None
-    for i in range(args.rounds):
-        r = await backend.generate(messages, temperature=0.2, max_tokens=GEN_MAX_TOKENS, context_tokens=GEN_CONTEXT_TOKENS,
-                                   meta={"task": "generate", "json_schema": generate.Generated.model_json_schema()})
-        try:
-            gen = generate.parse(r.text)
-            content = generate.to_content(gen, material, 1, 9, SAMPLE)
-            show(f"generate #{i + 1}", True, f"{len(gen.concepts)} concepts: {[c.title for c in gen.concepts]} ({perf(r)})")
-        except generate.InvalidGeneration as e:
-            ok = show(f"generate #{i + 1}", False, f"{e} ({perf(r)})\n--- raw ---\n{r.text[:1500]}")
+    runs = []
+    msgs = [{"role": "user", "content": DECODE_PROMPT}]
+    for i in range(args.decode_runs + 1):
+        r = await backend.generate(msgs, temperature=0.0, max_tokens=args.max_tokens, context_tokens=8192)
+        if i == 0:
+            continue   # warm-up
+        runs.append({"latency_ms": r.latency_ms, **r.usage})
+    tps = [x["tokens_per_sec"] for x in runs if x.get("tokens_per_sec")]
+    ttft = [x["ttft_ms"] for x in runs if x.get("ttft_ms") is not None]
+    report["decode"] = {"runs": runs, "median_tokens_per_sec": statistics.median(tps) if tps else None,
+                        "median_ttft_ms": statistics.median(ttft) if ttft else None}
+    ok = show("decode", bool(tps), f"median {report['decode']['median_tokens_per_sec']} tok/s, "
+              f"TTFT {report['decode']['median_ttft_ms']} ms over {len(runs)} runs "
+              f"(out {[x.get('completion_tokens') for x in runs]} tok)") and ok
 
-    content = content or library.load_content("correlation-causation")
-    concept = content["concepts"][0]
-    q = next(x for x in content["questions"] if x["concept_id"] == concept["id"])
-    print(f"\n題目：{q['prompt']}\n")
-    for answer, accepted in ANSWERS:
-        prompt = library.render_prompt(library.load_prompt("assess"), {
-            "content_title": content["title"], "concept_title": concept["title"], "concept_explanation": concept["explanation"],
-            "question_type": "診斷題", "question_prompt": q["prompt"], "rubric": q["rubric"], "recent_turns": "（無）",
-            "student_answer": answer, "allowed_actions": "給回饋、提出一個提示、追問理由",
-            "concept_ids": ", ".join(c["id"] for c in content["concepts"]),
-        })
-        r = await backend.generate([{"role": "user", "content": prompt}], temperature=0.2, max_tokens=512, context_tokens=8192,
-                                   meta={"json_schema": ModelJudgement.model_json_schema()})
-        try:
-            j, notes = parse_judgement(r.text, {c["id"] for c in content["concepts"]})
-            good = j.assessment in accepted
-            ok = show(f"judge「{answer[:12]}…」", good, f"{j.assessment}/reasoning_ok={j.reasoning_ok} {notes or ''} ({perf(r)})\n       feedback: {j.feedback}\n       hint: {j.hint} probe: {j.probe}") and ok
-        except InvalidModelOutput as e:
-            ok = show(f"judge「{answer[:12]}…」", False, f"{e}\n--- raw ---\n{r.text[:800]}")
+    ctx = TaskContext(rt, CallBudget.for_task("guide"), ListSink())
+    try:
+        p, recs = await run_structured(ctx, [HumanMessage(content=(
+            "Read the passage and list the conditions it states and its conclusion. Output JSON only: "
+            '{"conditions":["…"],"conclusion":"…"}\n\n' + SOURCE))], Points,
+            task="guide", node="smoke.structured", prompt_version="smoke-2", min_max_tokens=512)
+        report["structured"] = {"ok": True, "attempts": len(recs), "value": p.model_dump()}
+        show("structured", True, f"{len(p.conditions)} conditions in {len(recs)} call(s)")
+    except TaskError as e:
+        report["structured"] = {"ok": False, "kind": e.kind, "detail": e.detail}
+        ok = show("structured", False, f"{e.kind}: {e.detail}")
 
-    print("\n結果：", "全部通過" if ok else "有失敗項目")
+    item = json.loads(ITEMS.read_text(encoding="utf-8"))["items"][0]
+    strategy = library.load_strategies()["rules-v1"]
+    report["assess"] = []
+    for kind, want in (("sound", "advance"), ("wrong", "hint")):
+        r = await judge_once(rt, strategy, item, item["answers"][kind])
+        action = (r["decision"] or {}).get("action")
+        report["assess"].append({"kind": kind, "action": action, "judgement": r["judgement"], "error": r["error"],
+                                 "wall_ms": r["wall_ms"]})
+        ok = show(f"assess {kind}", action == want,
+                  f"{(r['judgement'] or {}).get('assessment')} → {action or r['error']} (want {want}), "
+                  f"{r['wall_ms'] / 1000:.1f} s") and ok
+
+    report["ok"] = ok
+    if args.json:
+        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("wrote", args.json)
+    print("\nresult:", "all passed" if ok else "some checks failed")
     return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model-path", default=config.OPENVINO_MODEL_PATH)
+    ap.add_argument("--device", default=config.OPENVINO_DEVICE)
+    ap.add_argument("--decode-runs", type=int, default=3)
+    ap.add_argument("--max-tokens", type=int, default=256)
+    ap.add_argument("--json", default="")
+    sys.exit(asyncio.run(main(ap.parse_args())))

@@ -1,0 +1,79 @@
+{
+  "version": "assess-items-v1",
+  "note": "Team-authored questions for the assessment behaviour check (E4). Each answer has a kind and the tutor actions that count as correct handling under the current rules-v1 contract.",
+  "expected_actions": {
+    "sound": ["advance"],
+    "right_conclusion_wrong_reason": ["probe", "hint"],
+    "incomplete": ["probe", "hint"],
+    "wrong": ["hint"],
+    "unclear": ["probe", "hint"]
+  },
+  "items": [
+    {
+      "id": "gd-step-size",
+      "content_title": "Gradient descent",
+      "concept": {
+        "id": "concept-01",
+        "title": "Step size in gradient descent",
+        "explanation": "Gradient descent moves the parameters against the gradient by a step of size eta times the gradient. If eta is too large, a step can jump past the minimum to a point where the loss is higher, so the iterates oscillate or diverge. If eta is too small, each step barely changes the loss and training is slow.",
+        "key_terms": ["learning rate", "overshoot", "diverge"]
+      },
+      "question": {
+        "prompt": "A model's training loss goes up and down wildly and then grows without bound. A teammate says the dataset must be too small. Do you agree? Explain what you would change and why.",
+        "rubric": "Disagrees; attributes the behaviour to a learning rate (step size) that is too large; explains that each step overshoots the minimum so the loss increases; proposes lowering the learning rate.",
+        "hints": ["Look at how far each update moves the parameters.", "What happens if a step jumps past the bottom of the loss curve?"]
+      },
+      "answers": {
+        "sound": "I disagree. Loss that swings and then blows up is the classic sign of a learning rate that is too large: each update overshoots the minimum and lands somewhere with higher loss, so it bounces and diverges. I would lower the learning rate.",
+        "right_conclusion_wrong_reason": "I disagree with the teammate and would lower the learning rate, because a lower learning rate makes the model memorise the training data less, which stops the loss from growing.",
+        "incomplete": "I would lower the learning rate.",
+        "wrong": "I agree. With too little data the model cannot learn, so we should collect more data and keep the learning rate the same.",
+        "unclear": "Training is hard sometimes."
+      }
+    },
+    {
+      "id": "tcp-ordering",
+      "content_title": "Transport protocols",
+      "concept": {
+        "id": "concept-01",
+        "title": "Reliable, ordered delivery in TCP",
+        "explanation": "TCP numbers every byte it sends. The receiver acknowledges what has arrived, the sender retransmits segments that were not acknowledged in time, and the receiver uses the sequence numbers to put data back in order before handing it to the application. UDP has none of these mechanisms, so datagrams can be lost, duplicated or arrive out of order.",
+        "key_terms": ["sequence number", "acknowledgement", "retransmission"]
+      },
+      "question": {
+        "prompt": "A file transfer over TCP crosses a network that sometimes drops and reorders packets, yet the received file is always identical to the original. Explain how TCP achieves this.",
+        "rubric": "Mentions sequence numbers used to reorder data, acknowledgements, and retransmission of unacknowledged (lost) segments; links each mechanism to the failure it handles (loss vs reordering).",
+        "hints": ["How does the receiver know where each piece belongs?", "How does the sender find out that a segment never arrived?"]
+      },
+      "answers": {
+        "sound": "TCP numbers the bytes, so the receiver can use the sequence numbers to put out-of-order segments back in place. The receiver sends acknowledgements, and if the sender does not get an acknowledgement in time it retransmits that segment, which repairs losses.",
+        "right_conclusion_wrong_reason": "Because TCP is reliable: it sends every packet over a dedicated circuit that the network reserves for the connection, so packets cannot be dropped or reordered.",
+        "incomplete": "TCP is a reliable protocol, so the file arrives correctly.",
+        "wrong": "It works because the file is checked with a checksum at the end and the whole file is sent again if anything changed; TCP itself does not handle loss.",
+        "unclear": "Networks are fast now."
+      }
+    },
+    {
+      "id": "mvt-conditions",
+      "content_title": "Calculus",
+      "concept": {
+        "id": "concept-01",
+        "title": "Conditions of the mean value theorem",
+        "explanation": "If f is continuous on the closed interval [a, b] and differentiable on the open interval (a, b), then there is at least one point c in (a, b) with f'(c) = (f(b) - f(a)) / (b - a). Both conditions are needed: a jump or a corner can make every tangent slope differ from the average slope.",
+        "key_terms": ["continuous", "differentiable", "average rate of change"]
+      },
+      "question": {
+        "prompt": "Can the mean value theorem be applied to f(x) = |x| on [-1, 1]? Explain.",
+        "rubric": "No; |x| is continuous on [-1, 1] but not differentiable at x = 0, which lies in (-1, 1), so the differentiability condition fails (the average slope is 0 but no point has derivative 0).",
+        "hints": ["Check both conditions of the theorem separately.", "Look at what happens to the slope of |x| at x = 0."]
+      },
+      "answers": {
+        "sound": "No. |x| is continuous on [-1, 1], but it has a corner at x = 0 and is not differentiable there, and 0 is inside (-1, 1). The theorem needs differentiability on the open interval, so it does not apply. Indeed the average slope is 0 but the derivative is only ever -1 or 1.",
+        "right_conclusion_wrong_reason": "No, because |x| is not continuous at x = 0, so the first condition of the theorem fails.",
+        "incomplete": "No, it cannot be applied.",
+        "wrong": "Yes. |x| is continuous on [-1, 1], so the theorem applies and there is a point where the derivative is 0.",
+        "unclear": "Absolute values are tricky."
+      }
+    }
+  ]
+}

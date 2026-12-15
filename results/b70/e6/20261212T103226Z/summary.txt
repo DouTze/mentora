@@ -1,0 +1,6 @@
+control: 22 packets; outbound attempts 9 (DNS 8, TCP 1, other 0); ARP 4, ICMPv6 housekeeping 2
+  dns_queries: A example.com
+  dns_queries: AAAA example.com
+  tcp_connects: 1.1.1.1:443
+app: 8 packets; outbound attempts 0 (DNS 0, TCP 0, other 0); ARP 0, ICMPv6 housekeeping 8
+verdict: PASS {"control_captured": true, "app_outbound_attempts": 0, "pass": true}

@@ -29,8 +29,90 @@ class MockBackend(LLMBackend):
         hint_idx = min(meta.get("hint_count", 0), max(len(hints) - 1, 0))
         next_hint = hints[hint_idx] if hints else "想想有沒有第三個因素同時影響兩者？"
 
+        step = meta.get("step")
         if meta.get("force_invalid_output"):
             text = "這不是 JSON"
+        elif step == "segment_blocks":
+            text = json.dumps(self._segment_blocks(meta.get("blocks", [])), ensure_ascii=False)
+        elif step == "segment_split":
+            text = json.dumps(self._segment_split(meta.get("blocks", [])), ensure_ascii=False)
+        elif step == "segment_topic_summary":   # simulated: every paragraph on one topic (no understanding involved)
+            text = json.dumps({"paragraphs": [{"topic": "（模擬）同一主題", "aspect": f"第 {k} 段"}
+                                              for k in range(1, int(meta.get("paragraphs", 1)) + 1)]}, ensure_ascii=False)
+        elif step == "segment_outline":   # simulated: a 區塊 under a heading is about that heading's subject
+            n, heads, topic, out = int(meta.get("paragraphs", 1)), meta.get("headings") or [], "（模擬）同一主題", []
+            for k in range(1, n + 1):
+                topic = (heads[k - 1] if k - 1 < len(heads) else "") or topic
+                out.append({"topic": topic, "aspect": f"第 {k} 段", "summary": f"（模擬）第 {k} 段"})
+            text = json.dumps({"paragraphs": out}, ensure_ascii=False)
+        elif step == "segment_matter":   # simulated: every paragraph is a lesson
+            text = json.dumps({"labels": ["lesson"] * int(meta.get("paragraphs", 1))}, ensure_ascii=False)
+        elif step == "segment_boundaries":   # simulated: a new unit where the topic wording changes
+            ts = meta.get("topics") or []
+            text = json.dumps({"boundaries": ["same" if a == b else "new" for a, b in zip(ts, ts[1:])]}, ensure_ascii=False)
+        elif step == "segment_topic":   # simulated: a new topic where the topic wording changes
+            ts = meta.get("topics") or []
+            text = json.dumps({"new_topic_at": [k for k in range(2, len(ts) + 1) if ts[k - 1] != ts[k - 2]]},
+                              ensure_ascii=False)
+        elif step == "reading_topic":
+            text = json.dumps({"summary": "（模擬）這個主題的概要。", "key_points": ["（模擬）重點"],
+                               "check": "你能用自己的話說出這個主題的重點嗎？"}, ensure_ascii=False)
+        elif step == "context":
+            text = json.dumps({"action": "ready", "calls": [], "reason": "（模擬）不需要補充"}, ensure_ascii=False)
+        elif step == "intent":   # simulated: this 導讀段 teaches what its summary says
+            pts = [p for _, p in meta.get("points") or []] or [self._first_sentence(meta.get("quote_text", ""))]
+            role = "(Simulated) This passage introduces its topic." if self._writes_source_language(meta) else "（模擬）介紹這一段的主題。"
+            text = json.dumps({"role": role, "teaches": pts[:3]}, ensure_ascii=False)
+        elif step == "draft":   # simulated 講義 in the session's output language: the 區塊's point, its equations
+            pts = [p for _, p in meta.get("points") or []]
+            lead = (pts[0] if pts else self._first_sentence(meta.get("quote_text", ""))).replace("$", "")[:60]
+            if self._writes_source_language(meta):
+                # the passage's sentence as text: a PDF formula in it can hold glyphs no renderer sets
+                body = ("(Simulated handout) The point of this passage: "
+                        + self._first_sentence(meta.get("quote_text", "")).replace("$", ""))
+                body += "".join(f"\n\n$${f}$$\n\n(Simulated handout) The equation above relates the terms." for f in
+                                meta.get("evidence_formulas") or [])
+                check = "Can you state the point in your own words?"
+            else:
+                body = f"（模擬講義）這一段要學會的是：{lead}。"
+                body += "".join(f"\n\n$${f}$$\n\n（模擬講義）上式說明了這一段的關係。" for f in meta.get("evidence_formulas") or [])
+                body += "\n\n（模擬講義）讀完後，試著用自己的話說一次這個重點。"
+                check = "你能用自己的話說出這一段的重點嗎？"
+            text = json.dumps({"guide": body, "key_points": [lead[:40]], "check": check}, ensure_ascii=False)
+        elif step == "review_points":   # simulated review A: every point taught, quoting the handout's first sentence
+            first = self._first_sentence(meta.get("guide", ""))
+            text = json.dumps({"points": [{"id": i, "taught": "yes", "guide_quote": first} for i, _ in meta.get("points") or []]},
+                              ensure_ascii=False)
+        elif step == "review_conflicts":   # simulated review B: every paragraph says what the textbook says
+            text = json.dumps({"paragraphs": [{"id": f"P{k}", "guide_says": "", "source_quote": "", "source_says": "",
+                                               "relation": "consistent"} for k in range(1, int(meta.get("paragraphs", 1)) + 1)]},
+                              ensure_ascii=False)
+        elif step == "fix":   # simulated correction: each problem's suggested text added at the end
+            mark = "(Simulated fix) " if self._writes_source_language(meta) else "（模擬修正）"
+            text = json.dumps({"edits": [{"problem": f"F{k}", "action": "insert_after", "old": "",
+                                          "new": f"{mark}{p.get('suggested_fix') or p.get('detail', '')}"[:200]}
+                                         for k, p in enumerate(meta.get("problems") or [], 1)]}, ensure_ascii=False)
+        elif step in ("notes", "notes_revise"):   # simulated notes: one per verified claim, its statement as is
+            text = json.dumps({"notes": [{"id": f"N{i}", "kind": "point", "text": st, "claim_refs": [k]}
+                                         for i, (k, st) in enumerate((meta.get("claims_map") or {}).items(), 1)]},
+                              ensure_ascii=False)
+        elif step == "notes_audit":
+            text = json.dumps({"notes": [{"id": i, "verdict": "faithful", "note": ""} for i in meta.get("note_ids") or []]},
+                              ensure_ascii=False)
+        elif step == "quiz_generate":
+            cs = []
+            for t in meta.get("plan") or []:
+                b = t["basis"][:2]
+                q = lambda kind: {"prompt": f"（模擬出題）請說明「{t['label'][:20]}」的{kind}並說明理由。",
+                                  "rubric": "回答需涵蓋依據中的條件與結論。", "hints": ["先回想依據的第一個重點？", "條件是什麼？"],
+                                  "basis": b}
+                cs.append({"topic": t["id"], "title": t["label"][:20], "explanation": "（模擬）依已核對的筆記整理。",
+                           "examples": [], "key_terms": self._terms(t["label"], 3), "basis": b,
+                           "diagnostic": q("重點"), "transfer": q("應用")})
+            text = json.dumps({"title": "（模擬）已讀範圍", "concepts": cs}, ensure_ascii=False)
+        elif step == "quiz_audit":
+            text = json.dumps({"questions": [{"id": i, "verdict": "ok", "note": ""} for i in meta.get("question_ids") or []]},
+                              ensure_ascii=False)
         elif meta.get("task") == "generate":
             text = json.dumps(self._generate(meta.get("range_text", ""), meta.get("reading_questions", [])), ensure_ascii=False)
         elif meta.get("task") == "guide":
@@ -76,9 +158,15 @@ class MockBackend(LLMBackend):
                 "feedback": "你已經找到兩者的關聯，還需要想想其他可能原因。", "hint": next_hint}
 
     @staticmethod
+    def _writes_source_language(meta: dict) -> bool:
+        """A session writing the source's own language, for a source with no CJK text: the simulated text is English."""
+        return meta.get("language") == "src" and not re.search(r"[一-鿿]", meta.get("quote_text", ""))
+
+    @staticmethod
     def _first_sentence(text: str) -> str:
         flat = re.sub(r"\s+", " ", text).strip()
-        return (re.split(r"(?<=[。！？.!?])", flat, maxsplit=1)[0] or flat)[:80]
+        first = (re.split(r"(?<=[。！？.!?])", flat, maxsplit=1)[0] or flat)[:80]
+        return first.replace("$", "") if first.count("$") % 2 else first   # never half a $…$ formula
 
     @staticmethod
     def _terms(text: str, n: int = 5) -> list[str]:
@@ -107,6 +195,32 @@ class MockBackend(LLMBackend):
             else:
                 units.append({"atoms": [i], "title": None})
         return {"units": units}
+
+    @staticmethod
+    def _segment_blocks(blocks: list[dict]) -> dict[str, Any]:
+        """Simulated block planning: follows the program's glue marks, a heading opens a unit, a sentence of the
+        same rebuilt PDF paragraph or a short paragraph joins the previous one. No understanding involved."""
+        units: list[dict[str, Any]] = []
+        glued = False
+        for b in blocks:
+            join = units and (glued or (b["kind"] != "heading" and (b["chars"] < 40 or b.get("same_para"))
+                                        and units[-1]["blocks"]))
+            if join and not (b["kind"] == "heading" and not glued):
+                units[-1]["blocks"].append(b["label"])
+            else:
+                units.append({"blocks": [b["label"]], "title": None, "reason": "（模擬）新段落"})
+            glued = b.get("glue_next", False) or b["kind"] == "heading"
+        return {"units": units}
+
+    @staticmethod
+    def _segment_split(blocks: list[dict]) -> dict[str, Any]:
+        """Simulated focused split: two halves, cut at the first boundary past the middle that is not glued."""
+        labels = [b["label"] for b in blocks]
+        cut = next((k for k in range(len(blocks) // 2, len(blocks)) if k and not blocks[k - 1]["glue_next"]), None)
+        if cut is None:
+            return {"units": [{"blocks": labels, "title": None, "reason": "（模擬）無法拆開"}]}
+        return {"units": [{"blocks": labels[:cut], "title": None, "reason": "（模擬）前半"},
+                          {"blocks": labels[cut:], "title": None, "reason": "（模擬）後半"}]}
 
     @classmethod
     def _compact(cls, text: str) -> dict[str, Any]:

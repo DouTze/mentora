@@ -10,7 +10,9 @@
     "i18n:translate": "bun scripts/i18n-translate.ts"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.12",
     "katex": "^0.18.7",
+    "marked": "^18.4.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

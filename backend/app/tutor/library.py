@@ -23,8 +23,11 @@ def load_strategies() -> dict[str, dict]:
     return _load_dir(config.STRATEGY_DIR)
 
 
-def load_prompt(prompt_id: str) -> str:
-    return (config.PROMPT_DIR / f"{prompt_id}.md").read_text(encoding="utf-8")
+def load_prompt(prompt_id: str, out: dict | None = None) -> str:
+    """A tutor prompt with its language fields filled for `out` (a session's output language, see
+    reading.output_language); 繁體中文 when it is not given, as for the legacy tutor."""
+    from .reading import with_language
+    return with_language({"p": (config.PROMPT_DIR / f"{prompt_id}.md").read_text(encoding="utf-8")}, out)["p"]
 
 
 def render_prompt(template: str, fields: dict[str, str]) -> str:
