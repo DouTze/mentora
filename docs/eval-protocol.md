@@ -125,3 +125,8 @@ cost comparison with cloud services.
    console output that holds its numbers) instead of the raw JSON/CSV, logs and `SHA256SUMS`. The raw files hold the
    fixtures' text, prompts, model outputs and packet captures; the team keeps them, including the runs excluded in
    deviations 1–3. The E2 whole-guide summary is computed from them with `backend/scripts/b70_report.py`.
+6. **Demo model and an added E4 run (2026-12-14).** The demo video now uses `qwen3-vl:4b` instead of `qwen3-vl:8b`,
+   because the reading pipeline was tuned on the 4B model. The setup's main model is unchanged for E1, E2 and E6,
+   whose runs stay as they are. E4 was run once more with `qwen3-vl:4b` (`e4/20261214T125707Z`, same code `6ca62d3`,
+   same items and rules) so that the reported judging matches the model on screen; the `qwen3-vl:8b` run
+   (`e4/20261214T093855Z`) is reported next to it, not replaced.
