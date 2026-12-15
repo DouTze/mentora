@@ -130,3 +130,10 @@ cost comparison with cloud services.
    whose runs stay as they are. E4 was run once more with `qwen3-vl:4b` (`e4/20261214T125707Z`, same code `6ca62d3`,
    same items and rules) so that the reported judging matches the model on screen; the `qwen3-vl:8b` run
    (`e4/20261214T093855Z`) is reported next to it, not replaced.
+7. **Reruns with the demo model and code (2026-12-15).** E6 (`e6/20261215T042339Z`) and E1 (`e1/20261215T042609Z`)
+   were run again with `qwen3-vl:4b` on `6ca62d3`, the code used to record the demo video, which includes the
+   corrected `pdf-symbols` fixture. E1 ran only the 4B configuration. The only script change is the model in
+   `offline_check.sh`. Between the first E1 run and `6ca62d3` the reading pipeline changed (one handout per topic,
+   review changes, formula display checks), so the two E1 runs measure different code; both are reported, and the
+   2026-12-12 runs are kept. In both E6 runs the raw `backend.log` does not match `SHA256SUMS`: the backend writes its
+   shutdown lines a few milliseconds after the checksums are taken. The capture and summary files match.
